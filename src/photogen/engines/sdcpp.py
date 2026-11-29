@@ -20,7 +20,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .. import config, models, refs
+from .. import config, models, placement, refs
 from ..library import Library
 from ..spec import Spec, assemble_prompt, draft_size
 from .base import Cancelled, JobContext
@@ -36,7 +36,7 @@ _help_cache: str | None = None
 
 
 def binary() -> str | None:
-    return shutil.which("sd-cli")
+    return shutil.which("sd-cli") or shutil.which("sd")
 
 
 def cli_help() -> str:
@@ -135,7 +135,8 @@ class SDCpp:
                 notes.append(f"Copy the exact body pose and arrangement of the people in image {add(img, 'pose')}.")
             elif r.role in ("location_inspiration", "location_exact", "location_layout"):
                 verb = "Place them in the exact location shown in" if r.role != "location_inspiration" else "Set the scene in a place similar to"
-                notes.append(f"{verb} image {add(img, 'location')}.")
+                where = f" They are {placement.box_phrase(r.box)}." if (r.role == "location_exact" and r.box) else ""
+                notes.append(f"{verb} image {add(img, 'location')}.{where}")
             elif r.role == "outfit":
                 notes.append(f"They wear the outfit shown in image {add(img, 'outfit')}.")
         return paths, notes
@@ -180,8 +181,16 @@ class SDCpp:
                 ctx.stage("Loading models", f"{RECIPES[name]['label']}: {len(ref_paths)} reference image(s)")
                 self._run(cmd, ctx, out)
                 ctx.stage("Decoding")
+                if not out.exists():                       # some builds add a suffix: take the newest non-reference PNG
+                    cand = [p for p in tmp.glob("*.png") if not p.name.startswith("ref")]
+                    if cand:
+                        out = max(cand, key=lambda p: p.stat().st_mtime)
                 img = Image.open(out).convert("RGB")
                 img.load()
+                for r in s.refs:                           # exact place: keep the real location photo outside the box
+                    if r.role == "location_exact" and r.box and refs.exists(r.id):
+                        img = placement.composite_into_location(img, Image.open(refs.image_path(r.id)), r.box)
+                        break
             ctx.stage("Saving")
             results.append((img, time.time() - t0))
         return results
@@ -214,6 +223,6 @@ class SDCpp:
             raise
         code = proc.wait()
         log.write_text("\n".join(tail))
-        if code != 0 or not out.exists():
+        if code != 0 or not (out.exists() or list(out.parent.glob("out*.png"))):
             hint = " (out of memory? close other apps, use a smaller size, or add swap)" if code in (-9, 137) else ""
             raise RuntimeError(f"sd-cli failed with exit code {code}{hint}. Last output:\n" + "\n".join(tail[-8:]))

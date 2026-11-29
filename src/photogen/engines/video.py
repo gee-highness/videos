@@ -48,7 +48,7 @@ PY_MOVES = {
 class VideoSpec(BaseModel):
     id: str = ""
     source: str | None = None                 # gallery item id ("2026-11-28/name"); required except for wan_t2v
-    mode: Literal["pan_zoom", "wan_i2v", "wan_t2v"] = "pan_zoom"
+    mode: Literal["pan_zoom", "parallax", "wan_i2v", "wan_t2v"] = "pan_zoom"
     move: str = "push_in"                     # pan_zoom preset
     prompt: str = ""                          # wan: what moves ("she turns and smiles, hair moves in the wind")
     seconds: float = Field(3.0, ge=1, le=12)
@@ -103,6 +103,9 @@ def wan_frames(seconds: float, fps: int = 16) -> int:
 
 def estimate_video(v: VideoSpec, settings: dict | None = None) -> dict:
     s = settings or config.load_settings()
+    if v.mode == "parallax":
+        n = v.seconds * v.fps
+        return {"seconds": round(10 + n * 0.15), "minutes": round((10 + n * 0.15) / 60, 1), "peak_ram_gb": 0.8, "frames": round(n), "note": "2.5D depth move: a minute or less"}
     if v.mode == "pan_zoom":
         secs = 5 + v.seconds * v.fps * 0.05 + (v.seconds * 30 * 0.25 if v.smooth else 0)
         return {"seconds": round(secs), "minutes": round(secs / 60, 1), "peak_ram_gb": 0.5, "frames": round(v.seconds * v.fps), "note": "ffmpeg camera move: seconds, not minutes"}
@@ -121,6 +124,7 @@ def estimate_video(v: VideoSpec, settings: dict | None = None) -> dict:
 def available_modes() -> dict[str, tuple[bool, str]]:
     ff, problem = ffmpeg_status()
     out = {"pan_zoom": (True, "ready" if ff else f"{problem}. Meanwhile it makes an animated WebP instead of an MP4")}
+    out["parallax"] = (True, "ready (uses a depth model if installed, otherwise an estimate)")
     have_cli = bool(sdcpp.binary())
     for mode, keys in (("wan_i2v", ("wan_i2v", "wan_i2v_vae", "wan_t5")), ("wan_t2v", ("wan_t2v", "wan_t5"))):
         miss = [k for k in keys if not models.present(next(m for m in models.MANIFEST if m.key == k))]
@@ -143,8 +147,10 @@ class VideoEngine:
         with tempfile.TemporaryDirectory(prefix="pg-vid-") as td:
             tmp = Path(td)
             src = self._source(v, tmp) if v.source else None
-            raw = tmp / ("raw.webp" if (v.mode == "pan_zoom" and not ffmpeg()) else "raw.mp4")
-            if v.mode == "pan_zoom":
+            raw = tmp / ("raw.webp" if (v.mode in ("pan_zoom", "parallax") and not ffmpeg()) else "raw.mp4")
+            if v.mode == "parallax":
+                self._parallax(v, src, raw, tmp, ctx)
+            elif v.mode == "pan_zoom":
                 ctx.stage("Preparing")
                 self._pan_zoom(v, src, raw, ctx)
             else:
@@ -207,6 +213,29 @@ class VideoEngine:
                   ctx)
         ctx.progress(n, n, None)
 
+    def _parallax(self, v: VideoSpec, src: Path | None, out: Path, tmp: Path, ctx: JobContext) -> None:
+        if not src:
+            raise RuntimeError("Parallax needs a picture. Pick one from the gallery.")
+        from .. import parallax
+        n = max(2, min(360, round(v.seconds * v.fps)))
+        depth = models.find("depth", "*.png") if any(m.key == "depth" for m in models.MANIFEST) else None
+        ctx.stage("Rendering", "Depth parallax")
+        fr = []
+        for i, f in enumerate(parallax.frames(Image.open(src), n, depth)):
+            fr.append(Image.fromarray(f))
+            ctx.progress(i + 1, n, None)
+            ctx.check()
+        if not ffmpeg():
+            fr[0].save(out, save_all=True, append_images=fr[1:], duration=round(1000 / v.fps), loop=0, quality=88, method=4)
+            return
+        d = tmp / "pf"
+        d.mkdir()
+        for i, f in enumerate(fr):
+            f.save(d / f"{i:04d}.png")
+        w, h = fr[0].size
+        self._run([ffmpeg(), "-y", "-loglevel", "error", "-framerate", str(v.fps), "-i", str(d / "%04d.png"), "-vf", f"scale={(w // 2) * 2}:{(h // 2) * 2},format=yuv420p",
+                   "-c:v", "libx264", "-crf", "16", "-movflags", "+faststart", str(out)], ctx)
+
     def _pan_zoom_webp(self, v: VideoSpec, src: Path, out: Path, ctx: JobContext) -> None:
         """No working ffmpeg: render the same camera move with Pillow into an animated WebP (plays in any browser)."""
         zf, xf, yf = PY_MOVES.get(v.move, PY_MOVES["push_in"])
@@ -261,5 +290,20 @@ class VideoEngine:
         if not ffmpeg():
             shutil.copy(src, out)
             return
+        rife = shutil.which("rife-ncnn-vulkan")
+        if rife:                                   # neural interpolation (Vulkan): far cleaner than minterpolate
+            try:
+                d = out.parent / "rife"
+                (d / "in").mkdir(parents=True, exist_ok=True)
+                (d / "out").mkdir(exist_ok=True)
+                self._run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(src), str(d / "in" / "%05d.png")], ctx)
+                n = len(list((d / "in").glob("*.png")))
+                self._run([rife, "-i", str(d / "in"), "-o", str(d / "out"), "-n", str(n * 2)], ctx)
+                fps = 48                                   # RIFE doubles the frame count; the filter below resamples to 30 fps
+                self._run([ffmpeg(), "-y", "-loglevel", "error", "-framerate", str(fps), "-i", str(d / "out" / "%08d.png"), "-vf", "fps=30,format=yuv420p",
+                           "-c:v", "libx264", "-crf", "16", "-movflags", "+faststart", str(out)], ctx)
+                return
+            except Exception:
+                pass                                # fall back to minterpolate
         self._run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(src), "-vf", "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,format=yuv420p",
                    "-c:v", "libx264", "-crf", "16", "-movflags", "+faststart", str(out)], ctx)

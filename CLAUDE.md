@@ -60,4 +60,4 @@ Only generate images of real people who consented. Refuse sexual or degrading im
 - Server/CLI stdlib-only; UI vanilla JS (`web/app.js` shell + Create, `web/views.js` People/Queue/Gallery/Video/Settings). Video falls back to animated WebP when ffmpeg is unusable.
 - Test the UI headlessly with Chromium (`/usr/bin/chromium`, driver pattern: CDP over WebSocket from Node) against a throwaway data dir: `PHOTOGEN_ROOT=<tmp> PYTHONPATH=src python3 -m photogen serve --no-browser --port 7861`.
 - Gotchas: NTFS project drive (no symlinks; `bash photogen`). `config.WEB` always points at the project's `web/`. Never `pkill -f`/`pgrep -f` a pattern that appears in your own command (kills the shell); use `ss -ltnp`. `PHOTOGEN_MODELS` moves models to another disk.
-- Not built: Phase-4 exact-place compositing in the engines (placement box UI exists; klein handles "place them in image N" via the prompt instead), depth parallax, RIFE.
+- Added (untested on real models): exact-place compositing (`placement.py`), depth parallax mode (`parallax.py`), RIFE smoothing (needs `rife-ncnn-vulkan` on PATH, else ffmpeg minterpolate). Not built: parallax UI button, depth model download.

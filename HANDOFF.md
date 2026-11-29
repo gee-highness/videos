@@ -15,7 +15,7 @@ Local, offline, photorealistic image and video generator with a saved Character 
 1. **Try the v_me bridge on real renders** once the engines work (see "v_me and videos"); then add a UI for it and real avatar-pose tracking.
 2. On the laptop, in a normal terminal: `sudo pacman -Syu` (fixes ffmpeg: libjxl 0.12 vs 0.13), `bash install-deps.sh`, `./photogen models install --group klein`, `--group tools`, `./photogen doctor`, `./photogen bench`. Then debug the first real render.
 3. Optional model groups: `--group zimage` (6.5 GB), `--group video` (about 10 GB). `PHOTOGEN_MODELS=/path` moves models to another disk.
-4. Not built: exact-place compositing in the engines, depth parallax, RIFE interpolation.
+4. Added: exact-place compositing, depth parallax (API only, no UI button yet), RIFE smoothing. All unrun on real models.
 
 ## v_me and videos (built 2026-11-29, `src/photogen/vme.py`, tests in `tests/test_vme.py`)
 - **`v_me`** (local: `/run/media/gee/STUFF/Code/v_me`; origin `https://github.com/gdongorere/v_me.git`): Angular + three.js app with a VRM avatar and a walkable apartment. It acts scripted `*.vme.json` performances. The local copy has no `performer:render` script; the renderer is documented in the videos repo (`docs/v_me/PERFORMER_MODE.md`, `AI_SCRIPT_AUTHORING_GUIDE.md`) and is not run from here.

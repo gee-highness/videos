@@ -470,3 +470,9 @@ klein group 5.3 GB, tools 0.3 GB, zimage 6.5 GB, video 10 GB, sd15 (everything) 
 - Qwen-Image-Edit / FLUX.2 klein 9B / LTX video: too large for 5.7 GB RAM, even quantized.
 - Remote GPU worker (opt-in, breaks "offline"): would make everything 10x to 50x faster; the Engine interface already allows it.
 - Depth parallax video, RIFE (Vulkan) interpolation instead of ffmpeg `minterpolate`.
+
+---
+
+## 16. Roadmap to "best possible" (added 2026-11-29)
+
+See `docs/ROADMAP.md`: R1 real-hardware proof (selftest), R2 quality (likeness retry, detail pass, upscale), R3 UI/UX, R4 performance, R5 reliability and packaging, R6 consent and safety in code. Its "Order of work" section is the build order.

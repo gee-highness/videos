@@ -178,3 +178,43 @@ def test_pan_zoom_falls_back_to_animated_webp_when_ffmpeg_is_broken(monkeypatch)
     assert not [g for g in outputs.gallery() if g["kind"] == "video"]
     outputs.restore(item["id"])
     assert [g for g in outputs.gallery() if g["kind"] == "video"]
+
+
+def test_ramguard_and_worst_case():
+    from photogen import ramguard
+    ok, _ = ramguard.check(2.0, {"total_gb": 5.7, "available_gb": 3.0, "swap_free_gb": 8})
+    assert ok
+    ok, msg = ramguard.check(3.0, {"total_gb": 5.7, "available_gb": 1.0, "swap_free_gb": 1})
+    assert not ok and "free" in msg
+    ok, msg = ramguard.check(4.5, {"total_gb": 16, "available_gb": 12, "swap_free_gb": 0})
+    assert not ok and "limit" in msg
+
+
+def test_queue_survives_restart_and_never_auto_reruns():
+    import json
+    from photogen import config
+    from photogen.jobs import Job, JobManager
+    j = Job({"id": "x", "output": {"count": 1}, "characters": []}, "final", "mock", {"seconds": 5})
+    j.status = "running"
+    (config.JOBS / j.id).mkdir(parents=True)
+    (config.JOBS / j.id / "job.json").write_text(json.dumps(j.record()))
+    m = JobManager(lambda n: None)
+    assert m.jobs[j.id].status == "interrupted"            # not restarted behind the user's back
+    m.resume(j.id)
+    assert m.jobs[j.id].status in ("queued", "running", "error")
+
+
+def test_draft_and_final_differ_only_in_size_and_steps(monkeypatch, tmp_path):
+    from pathlib import Path
+    from photogen.engines import sdcpp
+    from photogen.spec import Spec
+    monkeypatch.setattr(sdcpp, "binary", lambda: "sd-cli")
+    monkeypatch.setattr(sdcpp, "supports", lambda f: False)
+    f = {k: Path("/m/" + k) for k in ("diffusion", "llm", "vae")}
+    monkeypatch.setattr(sdcpp, "recipe_files", lambda n: f)
+    s = Spec.model_validate({"prompt": {"subject": "x"}, "allow_anonymous": True, "model": "klein", "sampling": {"seed": 5}})
+    e = sdcpp.SDCpp()
+    a = e.command("klein", s, "draft", tmp_path / "o.png", [], "p", 5, 384, 640)
+    b = e.command("klein", s, "final", tmp_path / "o.png", [], "p", 5, 512, 832)
+    diff = {x for x in range(len(a)) if a[x] != b[x]}
+    assert {a[i - 1] for i in diff} <= {"--steps", "-W", "-H"}      # same seed, prompt, models, refs

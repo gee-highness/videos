@@ -413,7 +413,7 @@ function paintReview(open) {
       <div class="facts">
         <div class="fact"><b>${c.spec.output.width}×${c.spec.output.height}</b><span>${c.spec.output.count} image${c.spec.output.count > 1 ? 's' : ''}</span></div>
         <div class="fact"><b>${fmtMin(d.minutes)}</b><span>Draft (${d.size.join('×')}, ${d.steps} steps)</span></div>
-        <div class="fact"><b>${fmtMin(f.minutes)}</b><span>Final (${f.steps} steps)</span></div>
+        <div class="fact"><b>${fmtMin(f.minutes)}</b><span>Final (${f.steps} steps)${f.max_retries ? `. Up to ${fmtMin(f.worst_case_seconds / 60)} if the face needs ${f.max_retries} re-tr${f.max_retries > 1 ? 'ies' : 'y'}` : ''}</span></div>
         <div class="fact"><b>~${f.peak_ram_gb} GB</b><span>peak RAM</span></div>
         <div class="fact"><div class="row"><b class="mono" style="font-size:14px">${c.spec.sampling.seed}</b><button class="btn ghost sm iconbtn" data-act="newseed" aria-label="New seed">${icon('dice')}</button></div><span>seed (same seed → same composition)</span></div>
       </div>

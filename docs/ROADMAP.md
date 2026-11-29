@@ -1,6 +1,8 @@
 # PhotoGen Roadmap: making it the best it can be
 
 Companion to `PLAN.md` (§16 links here). Ordered by dependency: each phase unlocks the next.
+**Status (2026-11-29):** steps 1–5 of "Order of work" are built and tested on the demo engine: selftest (R1.2/1.3), likeness retry on by default with candidates + worst-case time (R2.1, R3.5), consent gate (R6.1–6.3), approval card with worst-case time (R3.1), parallax mode + strength slider (R3.4, no live preview yet), draft/final fidelity test (R2.4), RAM guard (R4.1), persistent queue with Resume (R5.1), CI (R5.3). Everything needing the real machine (R1.1, R1.4, R1.5, R4.3, R4.4) and R2.2, R2.3, R3.2, R3.3, R4.2, R5.2, R5.4–5.6, R6.4–6.5 is still todo.
+
 Status key: ☐ todo · ◐ partial · ☑ done. Size: S (<1 h) · M (half day) · L (1–2 days).
 Rules from CLAUDE.md still apply: peak RAM ≤ 3.5 GB, offline runtime, logic in `photogen.core`, nothing renders without approval.
 

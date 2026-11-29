@@ -54,6 +54,7 @@ class VideoSpec(BaseModel):
     seconds: float = Field(3.0, ge=1, le=12)
     fps: int = Field(24, ge=8, le=30)
     smooth: bool = False                      # interpolate to 30 fps
+    strength: float = Field(0.03, ge=0.005, le=0.08)   # parallax depth strength
     width: int = 480
     height: int = 832
     seed: int = 42
@@ -221,7 +222,7 @@ class VideoEngine:
         depth = models.find("depth", "*.png") if any(m.key == "depth" for m in models.MANIFEST) else None
         ctx.stage("Rendering", "Depth parallax")
         fr = []
-        for i, f in enumerate(parallax.frames(Image.open(src), n, depth)):
+        for i, f in enumerate(parallax.frames(Image.open(src), n, depth, v.strength)):
             fr.append(Image.fromarray(f))
             ctx.progress(i + 1, n, None)
             ctx.check()

@@ -61,3 +61,5 @@ Only generate images of real people who consented. Refuse sexual or degrading im
 - Test the UI headlessly with Chromium (`/usr/bin/chromium`, driver pattern: CDP over WebSocket from Node) against a throwaway data dir: `PHOTOGEN_ROOT=<tmp> PYTHONPATH=src python3 -m photogen serve --no-browser --port 7861`.
 - Gotchas: NTFS project drive (no symlinks; `bash photogen`). `config.WEB` always points at the project's `web/`. Never `pkill -f`/`pgrep -f` a pattern that appears in your own command (kills the shell); use `ss -ltnp`. `PHOTOGEN_MODELS` moves models to another disk.
 - Added (untested on real models): exact-place compositing (`placement.py`), depth parallax mode (`parallax.py`), RIFE smoothing (needs `rife-ncnn-vulkan` on PATH, else ffmpeg minterpolate). Not built: parallax UI button, depth model download.
+
+- 2026-11-29: see HANDOFF.md 'Added 2026-11-29' (selftest, consent gate, RAM guard, persistent queue). 36 tests.

@@ -154,6 +154,14 @@ def cmd_doctor(a):
     print("Active engine:", engines.get_engine().name)
 
 
+def cmd_selftest(a):
+    from . import selftest
+    print("PhotoGen selftest (real-model checks skip when the model or binary is missing):")
+    r = selftest.run(a.only)
+    print(f"\n{r['passed']} passed, {r['failed']} failed, {r['skipped']} skipped. Saved to {config.JOBS / 'selftest.json'}")
+    raise SystemExit(1 if r["failed"] else 0)
+
+
 def cmd_bench(a):
     """Phase 0 benchmark: time one small real render and calibrate the time estimates."""
     from . import engines
@@ -240,6 +248,7 @@ def main(argv=None):
     p = vs.add_parser("assemble"); p.add_argument("manifest"); p.add_argument("--fps", type=int, default=24); p.add_argument("--final-only", action="store_true"); p.set_defaults(fn=cmd_vme)
     p = vs.add_parser("export"); p.add_argument("images", nargs="+"); p.add_argument("--videos", required=True); p.add_argument("--project", required=True); p.add_argument("--include-people", action="store_true"); p.set_defaults(fn=cmd_vme)
     sub.add_parser("doctor").set_defaults(fn=cmd_doctor)
+    p = sub.add_parser("selftest", help="check every feature end to end"); p.add_argument("--only", help="run checks whose name contains this"); p.set_defaults(fn=cmd_selftest)
     sub.add_parser("bench").set_defaults(fn=cmd_bench)
     a = ap.parse_args(argv)
     a.fn(a)

@@ -36,3 +36,9 @@ Local, offline, photorealistic image and video generator with a saved Character 
 ## Moving this folder into a git repo
 - Copy everything **except `code/`**: it holds a nested clone of `videos` (about 117 MB, with its own `.git`). `code/` is listed in `.gitignore`, but plain `cp -r` does not honour that. Use `rsync -a --exclude code/ photogen/ <repo>/photogen/`.
 - If the user wants this inside the `videos` repo, put it in its own folder (for example `tools/photogen/`) and add a line for it to that repo's `INDEX.md`.
+
+## Added 2026-11-29 (demo-engine tested only)
+- `photogen selftest` (checks every feature, real-model checks skip cleanly). Run it first on the real machine.
+- Consent is now enforced: each person needs a consent record (People modal) before any render; export to the public videos repo needs publish consent (`--include-people` no longer overrides).
+- Likeness auto-retry defaults to 2 for single finals with a saved person; all attempts show in the Queue. RAM guard blocks jobs that would swap. Queue persists in `.jobs/<id>/job.json`; a job running at shutdown becomes Interrupted and waits for Resume.
+- Roadmap: `docs/ROADMAP.md`. CI: `.github/workflows/ci.yml`. Arch packages: `.github/workflows/arch-packages.yml`.

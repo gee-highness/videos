@@ -151,6 +151,12 @@ def api_job_cancel(h, q, body, jid):
     return {"ok": True}
 
 
+@route("POST", "/api/jobs/([A-Za-z0-9_-]+)/resume")
+def api_job_resume(h, q, body, jid):
+    JOBS.resume(jid)
+    return {"ok": True}
+
+
 @route("POST", "/api/jobs/clear")
 def api_jobs_clear(h, q, body):
     JOBS.clear_finished()

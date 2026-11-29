@@ -69,7 +69,7 @@ class Post(BaseModel):
     restore_fidelity: float = Field(0.7, ge=0, le=1)
     upscale: Literal["none", "1.5x", "2x"] = "none"
     verify_likeness: bool = True      # score the face against the saved person after rendering
-    auto_retry: int = Field(0, ge=0, le=2)   # re-render with a new seed if the likeness score is too low
+    auto_retry: int = Field(2, ge=0, le=2)   # re-render with a new seed if the likeness score is too low
 
 
 class Spec(BaseModel):

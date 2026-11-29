@@ -95,15 +95,16 @@ function paintQueue() {
   if (!S.jobs.length) { el.innerHTML = `<div class="empty">${icon('queue')}<h2>Nothing running</h2><p>Set up an image in <a href="#/compose" style="color:var(--accent-2)">Create</a> and it shows up here with a live preview.</p></div>`; return; }
   el.innerHTML = S.jobs.map(j => {
     const pct = j.status === 'done' ? 100 : j.total ? Math.round(j.step / j.total * 100) : 0;
-    const label = { queued: 'Waiting', running: j.stage || 'Starting', done: 'Finished', error: 'Failed', cancelled: 'Cancelled' }[j.status];
+    const label = { queued: 'Waiting', running: j.stage || 'Starting', done: 'Finished', error: 'Failed', cancelled: 'Cancelled', interrupted: 'Interrupted' }[j.status];
     return `<div class="card job"><div class="pv">${j.preview ? `<img src="${j.preview}" alt="Live preview">` : j.outputs[0] ? `<img src="${j.outputs[0].thumb}" alt="Result">` : icon('img')}</div>
       <div class="col" style="gap:10px"><div class="row"><h2 class="grow">${esc(j.title || j.id)}</h2><span class="chip ${j.status === 'done' ? 'ok' : j.status === 'error' ? 'bad' : j.status === 'running' ? 'on' : ''}">${j.kind === 'video' ? 'Video' : j.mode === 'draft' ? 'Draft' : 'Final'} · ${label}</span></div>
         ${j.status === 'running' || j.status === 'queued' ? `<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>
           <div class="row small muted"><span>${j.detail ? esc(j.detail) + ' · ' : ''}${j.total ? `step ${j.step}/${j.total}` : ''}</span><span class="grow"></span><span>${fmtSec(j.elapsed)} elapsed${j.eta ? ` · ~${fmtSec(j.eta)} left` : ''}</span></div>` : ''}
         <div class="timeline">${j.stages.map(s => `<span class="chip ${s.state}">${s.state === 'done' ? '✓ ' : ''}${esc(s.name)}</span>`).join('')}</div>
         ${j.error ? `<div class="qcard block"><div class="q">${icon('alert')}<span>${esc(j.error)}</span></div></div>` : ''}
+        ${(j.candidates || []).length > 1 ? `<div><div class="small muted" style="margin-bottom:4px">Every attempt, with how well the face matched. The best was kept.</div><div class="thumbs">${j.candidates.map(c => `<figure style="margin:0;text-align:center"><img src="${c.url}" alt="Attempt, face match ${Math.round(c.score * 100)}%" ${c.chosen ? 'style="outline:2px solid var(--accent)"' : ''}><figcaption class="small ${c.chosen ? '' : 'muted'}">${Math.round(c.score * 100)}%${c.chosen ? ' ✓ kept' : ''}</figcaption></figure>`).join('')}</div></div>` : ''}
         ${j.outputs.length ? `<div class="thumbs">${j.outputs.map(o => `<img src="${o.thumb}" alt="Result" data-act="lbid" data-id="${esc(o.id)}">`).join('')}</div>` : ''}
-        <div class="row">${j.status === 'running' || j.status === 'queued' ? `<button class="btn danger" data-act="canceljob" data-id="${j.id}">Cancel</button>` : ''}
+        <div class="row">${j.status === 'interrupted' ? `<button class="btn primary" data-act="resumejob" data-id="${j.id}">Resume</button>` : ''}${j.status === 'running' || j.status === 'queued' ? `<button class="btn danger" data-act="canceljob" data-id="${j.id}">Cancel</button>` : ''}
           ${j.outputs.length ? `<button class="btn" data-act="nav" data-route="gallery">Open in gallery</button>` : ''}</div></div></div>`;
   }).join('');
 }
@@ -118,6 +119,7 @@ Object.assign(viewActions, {
     if (S.route === 'library') paintLibrary();
   }),
   opench: safe(async el => { S.charOpen = await api('GET', '/api/characters/' + el.dataset.slug); paintCharModal(true); }),
+  resumejob: safe(async el => { await api('POST', `/api/jobs/${el.dataset.id}/resume`); toast('Back in the queue.'); }),
   canceljob: safe(async el => { await api('POST', `/api/jobs/${el.dataset.id}/cancel`); toast('Cancelling…'); }),
   clearjobs: safe(async () => { await api('POST', '/api/jobs/clear'); S.jobs = S.jobs.filter(j => j.status === 'running' || j.status === 'queued'); paintQueue(); paintNav(); }),
   lbid: safe(async el => { await refreshGallery(); const i = S.gallery.findIndex(g => g.id === el.dataset.id); if (i >= 0) openLightbox(i); }),
@@ -134,6 +136,10 @@ function paintCharModal(open) {
       ${c.health.tips.map(t => `<div class="qcard warn"><div class="q">${icon('alert')}<span>${esc(t)}</span></div></div>`).join('')}
       <div class="row between"><h3>Photos</h3><button class="btn sm" data-act="addmore" data-slug="${c.slug}">${icon('plus')} Add photos of ${esc(c.name)}</button></div>
       <div class="facegrid">${c.face_list.map(f => `<div class="facecell"><img src="${f.url}" alt="Face"><button class="btn sm danger iconbtn" data-act="rmface" data-id="${f.id}" aria-label="Remove photo">${icon('trash')}</button><div class="q">${esc(f.angle.replace('_', ' '))} · ${Math.round(f.quality * 100)}%${f.issues.length ? ' ⚠' : ''}</div></div>`).join('')}</div>
+      <h3>Consent</h3>
+      <div class="card pad col" style="gap:8px"><label class="row" style="gap:8px"><input type="checkbox" data-consent="private" ${(c.consent || {}).given ? 'checked' : ''}> <span>${esc(c.name)} agreed to be in generated images <span class="faint">(required before any render)</span></span></label>
+        <label class="row" style="gap:8px"><input type="checkbox" data-consent="publish" ${((c.consent || {}).scope || []).includes('publish') ? 'checked' : ''}> <span>Their pictures may be published <span class="faint">(allows export to the public videos repo)</span></span></label>
+        ${(c.consent || {}).date ? `<div class="small muted">Recorded ${esc(c.consent.date)}${c.consent.by ? ' · by ' + esc(c.consent.by) : ''}</div>` : ''}</div>
       <h3>Description <span class="faint" style="text-transform:none;letter-spacing:0">(helps the image match; the face itself always comes from the photos)</span></h3>
       <div class="facts" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${TAGS.map(([k, l, ph]) => `<div class="field"><label>${l}</label><input type="text" data-tag="${k}" value="${esc(c.tags[k] || '')}" placeholder="${ph}"></div>`).join('')}</div>
       <div class="facts" style="grid-template-columns:1fr 1fr"><div class="field"><label>Name</label><input type="text" data-cname value="${esc(c.name)}"></div>
@@ -152,6 +158,12 @@ let saveTimer; const saveChar = () => { clearTimeout(saveTimer); saveTimer = set
   const c = await api('PATCH', '/api/characters/' + S.charOpen.slug, patch); S.charOpen = { ...S.charOpen, ...c };
   await loadState(); const n = $('#saved-note'); if (n) n.textContent = 'Saved ✓'; if (S.route === 'library') paintLibrary();
 }), 500); };
+document.addEventListener('change', safe(async e => {
+  if (!e.target.matches('#modal [data-consent]') || !S.charOpen) return;
+  const m = $('#modal'), pub = $('[data-consent=publish]', m).checked, priv = $('[data-consent=private]', m).checked || pub;
+  const c = await api('PATCH', '/api/characters/' + S.charOpen.slug, { consent: { given: priv, scope: pub ? ['publish'] : ['private'], by: S.charOpen.name } });
+  S.charOpen = { ...S.charOpen, ...c }; await loadState(); paintCharModal(); toast(priv ? 'Consent recorded.' : 'Consent removed: this person can no longer be rendered.');
+}));
 document.addEventListener('input', e => { if (e.target.closest('#modal [data-tag], #modal [data-cname], #modal [data-aliases], #modal [data-cnotes]')) saveChar(); });
 Object.assign(viewActions, {
   addmore: el => pickFiles(f => uploadFaces(f, el.dataset.slug)),
@@ -217,6 +229,7 @@ Object.assign(viewActions, {
 
 /* ================= VIDEO ================= */
 const VMODES = [
+  ['parallax', 'Depth parallax', 'The picture gains depth: near things drift more than far things. A minute or less, no extra models.'],
   ['pan_zoom', 'Camera move', 'A cinematic push, pull or pan over the picture. Takes seconds.'],
   ['wan_i2v', 'Animate with AI', 'The people and scene actually move (Wan 2.2). Takes hours on this machine: start it and leave it.'],
   ['wan_t2v', 'AI video from text', 'No picture needed (Wan 2.1). Lower detail. Also very slow.'],
@@ -225,7 +238,7 @@ const VMOVES = [['push_in', 'Push in'], ['pull_out', 'Pull out'], ['pan_left', '
 function openVideoModal(g) {
   const long = g && g.width ? Math.max(g.width, g.height) : 832;
   const k = 480 / long, w = Math.max(256, Math.round((g?.width || 480) * k / 16) * 16), h = Math.max(256, Math.round((g?.height || 832) * k / 16) * 16);
-  S.video = { spec: { source: g ? g.id : null, mode: 'pan_zoom', move: 'push_in', prompt: '', seconds: 3, fps: 24, smooth: false, width: w, height: h, seed: rnd() }, check: null, srcUrl: g?.thumb_url };
+  S.video = { spec: { source: g ? g.id : null, mode: 'pan_zoom', strength: 0.03, move: 'push_in', prompt: '', seconds: 3, fps: 24, smooth: false, width: w, height: h, seed: rnd() }, check: null, srcUrl: g?.thumb_url };
   paintVideo(true); runVideoCheck();
 }
 let vTimer; const scheduleVideoCheck = () => { clearTimeout(vTimer); vTimer = setTimeout(runVideoCheck, 250); };
@@ -234,15 +247,16 @@ async function runVideoCheck() {
   try { const r = await api('POST', '/api/video/check', { spec: S.video.spec }); S.video.check = r; S.video.spec.id = r.spec.id; paintVideo(); } catch (e) { toast(e.message, { err: true }); }
 }
 function paintVideo(open) {
-  const v = S.video, c = v.check, sp = v.spec, wan = sp.mode !== 'pan_zoom';
+  const v = S.video, c = v.check, sp = v.spec, wan = sp.mode.startsWith('wan');
   const modes = c?.modes || {}, est = c?.estimate;
   const html = `<div class="modal" role="dialog" aria-modal="true" aria-label="Make a video">
     <header>${v.srcUrl ? `<img src="${v.srcUrl}" alt="" style="height:44px;border-radius:6px">` : ''}<h2 class="grow">Make a video</h2><button class="btn ghost iconbtn" data-act="vclose" aria-label="Close">${icon('x')}</button></header>
     <div class="body">
       <div class="col">${VMODES.filter(m => m[0] !== 'wan_t2v' || true).map(([k, l, d]) => { const r = modes[k]; return `<label class="card pad row" style="gap:12px;cursor:pointer;${sp.mode === k ? 'border-color:var(--accent)' : ''}"><input type="radio" name="vmode" value="${k}" ${sp.mode === k ? 'checked' : ''} data-vbind="mode"><div class="grow"><b>${l}</b><div class="small muted">${d}</div>${r && !r.ready ? `<div class="small" style="color:var(--warn)">Not ready: ${esc(r.reason)}</div>` : (r && k === 'pan_zoom' && r.reason !== 'ready' ? `<div class="small" style="color:var(--warn)">${esc(r.reason)}</div>` : '')}</div></label>`; }).join('')}</div>
-      ${!wan ? `<div class="field"><label>Camera</label><div class="row wrap" style="gap:6px">${VMOVES.map(([k, l]) => `<button class="chip ${sp.move === k ? 'on' : ''}" data-act="vmove" data-k="${k}">${l}</button>`).join('')}</div></div>`
-        : `<div class="field"><label>What should happen? <span class="faint">(movement, expression, camera)</span></label><textarea data-vbind="prompt" placeholder="she turns toward the camera and smiles, her hair moves in the wind">${esc(sp.prompt)}</textarea></div>
-           <div class="field"><label>Frame size</label><div class="seg">${[[320, 'Small'], [480, 'Standard']].map(([n, l]) => `<button data-act="vsize" data-n="${n}" class="${Math.max(sp.width, sp.height) === n ? 'on' : ''}">${l}</button>`).join('')}</div><div class="hint">${sp.width}×${sp.height}. Every extra pixel and second multiplies the time.</div></div>`}
+      ${sp.mode === 'parallax' ? `<div class="field"><label>Depth strength <span data-out>${Math.round(sp.strength * 1000) / 10}%</span></label><input type="range" min="0.01" max="0.08" step="0.005" value="${sp.strength}" data-vbind="strength" data-vtype="num" data-fmt="pct"></div>` : ''}
+      ${sp.mode === 'pan_zoom' ? `<div class="field"><label>Camera</label><div class="row wrap" style="gap:6px">${VMOVES.map(([k, l]) => `<button class="chip ${sp.move === k ? 'on' : ''}" data-act="vmove" data-k="${k}">${l}</button>`).join('')}</div></div>`
+        : wan ? `<div class="field"><label>What should happen? <span class="faint">(movement, expression, camera)</span></label><textarea data-vbind="prompt" placeholder="she turns toward the camera and smiles, her hair moves in the wind">${esc(sp.prompt)}</textarea></div>
+           <div class="field"><label>Frame size</label><div class="seg">${[[320, 'Small'], [480, 'Standard']].map(([n, l]) => `<button data-act="vsize" data-n="${n}" class="${Math.max(sp.width, sp.height) === n ? 'on' : ''}">${l}</button>`).join('')}</div><div class="hint">${sp.width}×${sp.height}. Every extra pixel and second multiplies the time.</div></div>` : ''}
       <div class="row" style="gap:16px"><div class="field grow"><label>Length <span data-out>${sp.seconds}s</span></label><input type="range" min="1" max="${wan ? 5 : 10}" step="0.5" value="${sp.seconds}" data-vbind="seconds" data-vtype="num" data-fmt="s"></div>
         <div class="field"><label>Frame rate</label><select data-vbind="fps" data-vtype="num">${[16, 24, 30].map(f => `<option ${sp.fps === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div></div>
       <div class="row between"><div><b>Smooth motion</b><div class="small muted">Adds in-between frames (30 fps). Slower.</div></div><button class="sw ${sp.smooth ? 'on' : ''}" data-act="vsmooth" role="switch" aria-checked="${sp.smooth}" aria-label="Smooth motion"></button></div>
@@ -256,8 +270,8 @@ document.addEventListener('input', e => {
   const b = e.target.closest('[data-vbind]'); if (!b || !S.video) return;
   let v = b.value; if (b.dataset.vtype === 'num') v = parseFloat(v);
   S.video.spec[b.dataset.vbind] = v;
-  const out = b.parentElement.querySelector('[data-out]'); if (out) out.textContent = b.dataset.fmt === 's' ? v + 's' : v;
-  if (b.dataset.vbind === 'mode') { if (v !== 'pan_zoom') S.video.spec.seconds = Math.min(S.video.spec.seconds, 3); paintVideo(); }
+  const out = b.parentElement.querySelector('[data-out]'); if (out) out.textContent = b.dataset.fmt === 's' ? v + 's' : b.dataset.fmt === 'pct' ? Math.round(v * 1000) / 10 + '%' : v;
+  if (b.dataset.vbind === 'mode') { if (v.startsWith('wan')) S.video.spec.seconds = Math.min(S.video.spec.seconds, 3); paintVideo(); }
   scheduleVideoCheck();
 });
 Object.assign(viewActions, {

@@ -86,6 +86,16 @@ def check(spec_dict: dict) -> dict:
     people = pose["people"] if pose else 0
     profiles = lib.profiles()
     est_final, est_draft = estimate(s, "final", people, settings), estimate(s, "draft", people, settings)
+    if eng.name != "mock":
+        from . import ramguard
+        ok, msg = ramguard.check(est_final.get("peak_ram_gb", 0))
+        if not ok:
+            w, h = ramguard.smaller_size(s.output.width, s.output.height)
+            from .check import Question, _opt
+            questions.append(Question("ram", "block", msg, "output", [_opt(f"Use {w}x{h}", ("output.width", w), ("output.height", h))]))
+    retries = s.post.auto_retry if (s.post.verify_likeness and s.characters and s.output.count == 1) else 0
+    est_final["worst_case_seconds"] = round(est_final["seconds"] * (1 + retries))
+    est_final["max_retries"] = retries
     blocking = [q for q in questions if q.severity == "block"]
     return {
         "spec": s.model_dump(mode="json"),

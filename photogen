@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# PhotoGen launcher. Works from anywhere:  ./photogen serve   |  ./photogen doctor
+# Uses the project venv if it exists (only created for packages pacman/AUR can't provide).
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONPATH="$DIR/src${PYTHONPATH:+:$PYTHONPATH}"
+export PHOTOGEN_ROOT="${PHOTOGEN_ROOT:-$DIR}"
+PY=python3
+[ -x "$DIR/.venv/bin/python" ] && PY="$DIR/.venv/bin/python"
+exec "$PY" -m photogen "$@"

@@ -1,21 +1,63 @@
-# Notes for Claude
+# CLAUDE.md: PhotoGen
 
-**When the user says "continue videos":** read `docs/HANDOFF.md` first and do the first unchecked item in its "Next" list (then the next), committing and pushing after each. Keep that file current: tick what is done and add what comes next before you stop.
+Local, offline, photorealistic character image generator. **Read `PLAN.md` first.** It is the source of truth for architecture, phases and acceptance criteria. Update its **Status** line and phase checkboxes as work progresses.
 
-This repository holds every video the user plans and the tools that make them, for every project and repo (see `INDEX.md` for where everything lives). Video work done in another repo is copied here and sorted by brand.
-- `TRACKER.md`: every video and its status. Read it first and keep it current.
-- Lessons from every job: `docs/LESSONS.md` (read first, add after).
-- Stories about real people or events: research first with `.claude/skills/research-desk/` (project `research.md`, FACT / CLAIM / UNVERIFIED).
-- Video essays (documentary style): `essay/essay.cjs`, scripts in `projects/<id>/script.md`, guide `docs/ESSAYS.md`, skill `.claude/skills/essay-studio/`.
-- Cartoon shorts: `toons/` (kit copied from the gss-lms repository's `scripts/toons/`), skill `.claude/skills/cartoon-studio/` (read its lessons and feedback first).
-- Voices are made by the user in Termux with edge-tts (the cloud session cannot reach the Edge voices). Never fake a voice or claim to have listened to audio.
-- Renders go to `projects/<id>/out/` and `toons/out/` (not committed). Send finished files to the user as zips.
-- The user likes replies in the voice of Jarvis, and short.
-- Voices: the main narrator is a woman: en-US-AvaMultilingualNeural (the user's choice, the most natural Edge voice; British alternative en-GB-SoniaNeural). Andrew (en-US-AndrewMultilingualNeural) for a male voice (Andrew sometimes returns empty files; the Termux script retries). The user generates them in Termux and pastes only the say block (no setup lines needed).
-- The channel host is confidential: her photos, look and notes are NOT in this public repo (private repo `gee-highness/v_me`, `hosts/kuina/`; copy to `hosts/kuina/` locally, git-ignored). Never commit them, never describe her appearance in public files. Videos use `dress.png` (glam but covered).
+## Machine constraints (don't forget)
+- Ryzen 3 3250U (2C/4T), **5.7 GB RAM** (~2 GB free normally), 11 GB swap, Vega 3 iGPU (unused). CPU-only inference.
+- Project drive is **NTFS (fuseblk)** with ~15 GB free, so avoid symlinks and keep models within the ~9 GB budget. Root `/` has ~18 GB free.
+- Python 3.14 (system). Arch Linux.
 
-**Music (standing rule from the user):** the music must be the best it can be in every video. Choose or compose a bed that fits the mood of each section, shape it (intro, build, drop under the voice, outro), duck it under speech, mix it cleanly, and check the loudness. Never ship a flat generic loop. Record what worked in `docs/LESSONS.md`.
+## User preferences
+- **Install with pacman first**, then AUR via `yay`. A `--system-site-packages` venv only for packages that are in neither, and record it in `docs/INSTALL_LOG.md`. Don't use curl-pipe-sh installers (uv etc.).
+- `sudo pacman` / `yay` commands need the user. Give them the exact command to run with the `!` prefix, then continue.
+- Wants the **best possible UI/UX** and **full control before generating**. Never start a render they haven't explicitly approved.
+- Photorealism over everything else. Slow is acceptable.
+- Chose: SD 1.5 realistic stack now, designed to swap to SDXL/Flux on a GPU later. Both web app and Claude Code workflow.
 
-**Set (standing rule from the user):** every video is made in the v_me default house: v_me scripts use `"scene": "apartment-default"` and `"background": "apartment"` (repo `gee-highness/v_me`, renderer `npm run performer:render`).
+## Generation workflow when the user asks for an image via Claude Code
+1. **Identify people.** New photos go to `inbox/`. Run `photogen library match inbox/*`. For any face that's uncertain (0.35–0.55), unknown, or conflicting, **ask the user** who it is, showing crops (SendUserFile when remote). Never assign silently.
+2. **Clarify.** Ask until every one of these is known or explicitly defaulted: which character(s); which reference is pose / location / outfit; location mode (inspiration vs exact place); framing (headshot / medium / full body); outfit; expression; lighting/time of day; aspect ratio and size; how many images. Batch the questions (AskUserQuestion, at most 4 per round). Don't ask about things the user already stated.
+3. **Write the spec** to `specs/<id>.json` (schema in PLAN.md §6.3). Run `photogen check specs/<id>.json`. Every blocking question must be resolved with the user. Don't guess.
+4. **Confirm.** Show a plain-English summary, the assembled prompt, and the time estimate. Wait for an explicit "go"/"yes".
+5. **Draft first** (`photogen draft`) unless the user said to skip it. Send the draft and ask whether to proceed to the final.
+6. **Final** (`photogen render`). Run it in the background, since it takes a long time. Send the result when it's done.
+7. If the result is wrong, ask what's off and adjust the spec. Reuse the seed when only small changes are wanted.
 
-**UI/UX (standing rule from the user):** every video has the best UI and UX it can: captions and stickers big enough to read on a phone, inside safe areas, never overlapping faces or key content; clear hierarchy and consistent layout between shots; strong contrast; pacing a first-time viewer can follow; and the 9:16 version designed for the phone, not just cropped. Check every shot of both formats at phone size (frames) before sending, and fix what looks cramped, small or cluttered.
+## Engineering rules
+- Peak RAM ≤ 3.5 GB: staged model loading, free after each stage (`del`, `gc.collect()`). Only one worker process.
+- Runtime is offline (`HF_HUB_OFFLINE=1`). Only `photogen models install` touches the network.
+- The web UI and CLI share `photogen.core`, so put logic in core, not in routes.
+- The server must refuse render jobs without `confirmed: true` and a valid `spec_hash`.
+- Embed the full spec in PNG metadata and in a sidecar JSON for every output.
+- Frontend: Preact + htm vendored in `web/vendor/`, no npm build step.
+- Tests: unit-test the spec checker, prompt assembler and face matching (pure logic). Smoke-test the pipeline at tiny size.
+
+## Handoff
+Read `HANDOFF.md` first in a new session; it has the current state and next steps.
+
+## v_me / videos bridge
+`photogen vme storyboard|refs|assemble|export` (see HANDOFF.md). Storyboards only write draft specs: every render still needs the user's confirmation. Exports to the public videos repo exclude saved people unless the user says all consented.
+
+## Commands (once built)
+```
+./photogen serve                 # web app on localhost:7860
+./photogen library match <imgs>  # recognize/assign faces
+./photogen library list
+./photogen check <spec.json>     # ambiguity checker
+./photogen draft <spec.json>     # fast LCM preview
+./photogen render <spec.json>    # final
+./photogen models install --phase N
+```
+
+## Responsible use
+Only generate images of real people who consented. Refuse sexual or degrading imagery of real identifiable people without consent, and anything sexualizing minors.
+
+## Current state (2026-11-28, second pass)
+- **Built and tested on the demo engine** (placeholder images): `./photogen serve`. 24 tests pass (`python3 -m pytest tests -q -p no:cacheprovider`), 1 skipped (MP4 end-to-end, because ffmpeg is broken here).
+- **Read PLAN.md §15.** Main engine is now `sdcpp` (FLUX.2 klein takes the saved faces/pose/location as reference images; Z-Image-Turbo for text-only realism; Wan for video). The diffusers SD1.5 engine (`sd15_cpu`) is the lighter fallback.
+- **Nothing real is installed.** User must run, in a normal terminal (sudo/yay need a TTY): `sudo pacman -Syu` (fixes the broken ffmpeg: libjxl 0.12 vs 0.13), `bash install-deps.sh`, `./photogen models install --group klein`, `./photogen models install --group tools`, `./photogen doctor`, `./photogen bench`.
+- **Never run yet:** `engines/sdcpp.py`, Wan modes, MP4 path, real-ESRGAN, `bench`. Expect small fixes on first run (sd-cli flags, progress regex `N/M - x s/it`, output path). `doctor` lists any `sd-cli` flag that is not in `--help`.
+- Server/CLI stdlib-only; UI vanilla JS (`web/app.js` shell + Create, `web/views.js` People/Queue/Gallery/Video/Settings). Video falls back to animated WebP when ffmpeg is unusable.
+- Test the UI headlessly with Chromium (`/usr/bin/chromium`, driver pattern: CDP over WebSocket from Node) against a throwaway data dir: `PHOTOGEN_ROOT=<tmp> PYTHONPATH=src python3 -m photogen serve --no-browser --port 7861`.
+- Gotchas: NTFS project drive (no symlinks; `bash photogen`). `config.WEB` always points at the project's `web/`. Never `pkill -f`/`pgrep -f` a pattern that appears in your own command (kills the shell); use `ss -ltnp`. `PHOTOGEN_MODELS` moves models to another disk.
+- Not built: Phase-4 exact-place compositing in the engines (placement box UI exists; klein handles "place them in image N" via the prompt instead), depth parallax, RIFE.

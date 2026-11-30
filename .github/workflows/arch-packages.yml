@@ -1,0 +1,35 @@
+# Builds PhotoGen AUR deps as Arch packages; download the artifact, then: sudo pacman -U ./*.pkg.tar.zst
+name: arch-packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [ccr-81a6f128-hcoe5x]
+    paths: [.github/workflows/arch-packages.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Prepare builder
+        run: |
+          pacman -Syu --noconfirm git sudo
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+      - name: Build packages
+        run: |
+          mkdir -p /home/builder/out && chown -R builder /home/builder
+          su builder -c '
+            cd ~
+            for p in stable-diffusion.cpp-vulkan-bin python-insightface realesrgan-ncnn-vulkan; do
+              git clone https://aur.archlinux.org/$p.git
+              (cd $p && makepkg -s --noconfirm && cp ./*.pkg.tar.zst ~/out/) || echo "FAILED: $p"
+            done
+            ls -l ~/out'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photogen-arch-packages
+          path: /home/builder/out/*.pkg.tar.zst
+          if-no-files-found: error

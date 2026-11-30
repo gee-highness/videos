@@ -78,6 +78,14 @@ def test_export_blocks_people(tmp_path):
     p = outputs.save_image(Image.new("RGB", (64, 64)), {"id": "x", "characters": [{"slug": "ann"}]}, "final", "mock", 0)
     with pytest.raises(vme.ExportRefused):
         vme.export_to_videos([p], repo, "es99")
-    assert vme.export_to_videos([p], repo, "es99", include_people=True)
+    with pytest.raises(vme.ExportRefused):                      # the old override flag no longer works
+        vme.export_to_videos([p], repo, "es99", include_people=True)
+    from photogen.library import Library
+    lib = Library(); lib.create("Ann")
+    lib.update("ann", {"consent": {"given": True, "scope": ["private"]}})
+    with pytest.raises(vme.ExportRefused):                      # private consent is not publish consent
+        vme.export_to_videos([p], repo, "es99")
+    lib.update("ann", {"consent": {"given": True, "scope": ["publish"]}})
+    assert vme.export_to_videos([p], repo, "es99")
     with pytest.raises(vme.ExportRefused):
-        vme.export_to_videos([p], tmp_path / "nope", "es99", include_people=True)
+        vme.export_to_videos([p], tmp_path / "nope", "es99")

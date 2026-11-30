@@ -68,6 +68,13 @@ def run_checks(spec: Spec, lib: Library, settings: dict, engine_available: bool 
             qs.append(Question(f"fewfaces:{c.slug}", "warn",
                                f"{profiles[c.slug]['name']} has only {profiles[c.slug]['health']['usable']} usable photo(s). Likeness is better with 3+ varied photos."))
 
+    for c in sel:
+        p = profiles.get(c.slug)
+        if p and not (p.get("consent") or {}).get("given"):
+            qs.append(Question(f"consent:{c.slug}", "block",
+                               f"{p['name']} has no consent recorded. Only generate real people who agreed to it: open People, tick the consent box for them, then continue.",
+                               "characters"))
+
     if not sel and not spec.allow_anonymous and PERSON_WORDS.search(low):
         opts = [_opt(f"Use {p['name']}", ("characters", [{"slug": p["slug"], "pose_slot": None, "identity_strength": 0.8}]))
                 for p in list(profiles.values())[:4]]

@@ -1,6 +1,7 @@
 """Single-worker job queue with live progress, previews, cancellation and change notification."""
 from __future__ import annotations
 
+import json
 import queue
 import threading
 import time
@@ -30,6 +31,21 @@ class Job:
         self.created = time.time()
         self.started = self.finished = None
         self.cancel = threading.Event()
+        self.candidates: list[dict] = []   # every likeness attempt: {url, score, seed, chosen}
+
+    def record(self) -> dict:
+        """What survives a restart."""
+        return {"id": self.id, "spec": self.spec, "mode": self.mode, "engine": self.engine_name, "estimate": self.estimate, "kind": self.kind,
+                "status": self.status, "outputs": self.outputs, "error": self.error, "created": self.created, "started": self.started,
+                "finished": self.finished, "candidates": self.candidates, "stage": self.stage}
+
+    @classmethod
+    def from_record(cls, r: dict) -> "Job":
+        j = cls(r["spec"], r["mode"], r["engine"], r["estimate"], r.get("kind", "image"))
+        j.id, j.status, j.outputs, j.error = r["id"], r["status"], r.get("outputs", []), r.get("error", "")
+        j.created, j.started, j.finished = r.get("created", time.time()), r.get("started"), r.get("finished")
+        j.candidates, j.stage = r.get("candidates", []), r.get("stage", "")
+        return j
 
     def snapshot(self) -> dict:
         elapsed = (time.time() - self.started) if self.started and not self.finished else ((self.finished or 0) - (self.started or 0))
@@ -42,6 +58,7 @@ class Job:
             "preview": f"/files/jobs/{self.id}/preview.jpg?v={self.preview_v}" if self.preview_v else None,
             "outputs": self.outputs, "error": self.error, "created": self.created, "elapsed": round(elapsed or 0),
             "estimate": self.estimate, "eta": eta, "engine": self.engine_name,
+            "candidates": self.candidates,
         }
 
 
@@ -54,7 +71,46 @@ class JobManager:
         self.version = 0
         self.cond = threading.Condition()
         self._last_notify = 0.0
+        self._load()
         threading.Thread(target=self._worker, daemon=True, name="photogen-worker").start()
+
+    # ---- persistence: a restart never loses the queue and never silently re-runs an interrupted render ----
+    def _save(self, job: Job) -> None:
+        try:
+            d = config.JOBS / job.id
+            d.mkdir(parents=True, exist_ok=True)
+            tmp = d / "job.json.tmp"
+            tmp.write_text(json.dumps(job.record()))
+            tmp.replace(d / "job.json")
+        except OSError:
+            pass
+
+    def _load(self) -> None:
+        recs = []
+        for f in config.JOBS.glob("*/job.json"):
+            try:
+                recs.append(json.loads(f.read_text()))
+            except (OSError, ValueError):
+                continue
+        for r in sorted(recs, key=lambda r: r.get("created", 0)):
+            j = Job.from_record(r)
+            if j.status == "running":
+                j.status, j.error = "interrupted", "The app stopped while this was rendering. Press Resume to run it again."
+                self._save(j)
+            self.jobs[j.id] = j
+            self.order.append(j.id)
+            if j.status == "queued":
+                self.q.put(j.id)
+
+    def resume(self, job_id: str) -> None:
+        job = self.jobs[job_id]
+        if job.status != "interrupted":
+            raise ValueError("Only an interrupted job can be resumed")
+        job.status, job.error, job.step, job.total = "queued", "", 0, 0
+        job.cancel.clear()
+        self._save(job)
+        self.q.put(job.id)
+        self._bump()
 
     # ---- notifications -------------------------------------------------------------------
     def _bump(self, force: bool = True) -> None:
@@ -76,6 +132,7 @@ class JobManager:
         job = Job(spec, mode, engine.name, estimate, kind)
         self.jobs[job.id] = job
         self.order.append(job.id)
+        self._save(job)
         self.q.put(job.id)
         self._bump()
         return job
@@ -85,13 +142,21 @@ class JobManager:
         job.cancel.set()
         if job.status == "queued":
             job.status, job.finished = "cancelled", time.time()
+            self._save(job)
         self._bump()
 
     def list(self) -> list[dict]:
         return [self.jobs[i].snapshot() for i in reversed(self.order)]
 
     def clear_finished(self) -> None:
-        self.order = [i for i in self.order if self.jobs[i].status in ("queued", "running")]
+        keep = ("queued", "running", "interrupted")
+        for i in self.order:
+            if self.jobs[i].status not in keep:
+                try:
+                    (config.JOBS / i / "job.json").unlink()
+                except OSError:
+                    pass
+        self.order = [i for i in self.order if self.jobs[i].status in keep]
         self.jobs = {i: self.jobs[i] for i in self.order}
         self._bump()
 
@@ -109,7 +174,7 @@ class JobManager:
         spec, final = job.spec, job.mode != "draft"
         p = spec.get("post", {}) or {}
         retries = int(p.get("auto_retry", 0)) if (final and spec["output"]["count"] == 1 and p.get("verify_likeness")) else 0
-        best = None
+        best, attempts = None, []
         for attempt in range(retries + 1):
             used = {**spec, "sampling": {**spec["sampling"], "seed": spec["sampling"]["seed"] + SEED_STEP * attempt}}
             results = engine.render(used, job.mode, ctx)
@@ -124,6 +189,7 @@ class JobManager:
                     scores = post_mod.likeness(img, used["characters"])
                 processed.append((img, secs, scores))
             quality = min([min(s["score"] for s in sc) for _, _, sc in processed if sc] or [1.0])
+            attempts.append((quality, processed, used))
             if best is None or quality > best[0]:
                 best = (quality, processed, used)
             if all(post_mod.likeness_ok(sc) for _, _, sc in processed):
@@ -131,10 +197,21 @@ class JobManager:
             if attempt < retries:
                 job.detail = f"Face matched only {quality:.0%}. Trying again ({attempt + 1}/{retries})"
                 self._bump()
+        if len(attempts) > 1:                       # show every try so the user can promote another one
+            jdir = config.JOBS / job.id
+            jdir.mkdir(parents=True, exist_ok=True)
+            job.candidates = []
+            for k, (q, proc, used) in enumerate(attempts):
+                f = jdir / f"cand{k}.jpg"
+                th = proc[0][0].copy()
+                th.thumbnail((512, 512))
+                th.convert("RGB").save(f, quality=85)
+                job.candidates.append({"url": f"/files/jobs/{job.id}/{f.name}", "score": round(q, 3), "seed": used["sampling"]["seed"], "chosen": used is best[2]})
         return best[1], best[2]
 
     def _run(self, job: Job) -> None:
         job.status, job.started = "running", time.time()
+        self._save(job)
         engine = self.get_engine(job.engine_name)
         jdir = config.JOBS / job.id
         jdir.mkdir(parents=True, exist_ok=True)
@@ -188,4 +265,5 @@ class JobManager:
             job.status, job.error = "error", f"{type(e).__name__}: {e}"
             (jdir / "error.log").write_text(traceback.format_exc())
         job.finished = time.time()
+        self._save(job)
         self._bump()

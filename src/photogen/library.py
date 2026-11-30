@@ -16,6 +16,9 @@ ANGLES = ("front", "three_quarter", "profile")
 TAG_KEYS = ("gender", "age", "hair", "eyes", "skin", "build")
 
 
+NO_CONSENT = {"given": False, "scope": [], "by": "", "date": ""}      # scope: "private" (render) and/or "publish" (export)
+
+
 class Library:
     def __init__(self, root: Path | None = None, settings: dict | None = None):
         self.root = Path(root) if root else config.CHARS
@@ -57,13 +60,18 @@ class Library:
         (d / "refs").mkdir(parents=True)
         (d / "faces").mkdir()
         prof = {"slug": slug, "name": name, "aliases": [], "notes": "", "tags": {k: "" for k in TAG_KEYS},
-                "faces": [], "created": time.time()}
+                "faces": [], "created": time.time(), "consent": dict(NO_CONSENT)}
         self._write(slug, prof)
         np.save(d / "embeddings.npy", np.zeros((0, 512), dtype=np.float32))
         return self.get(slug)
 
+    def has_consent(self, slug: str, scope: str = "private") -> bool:
+        c = self._read(slug).get("consent") or NO_CONSENT
+        return bool(c.get("given")) and (scope in c.get("scope", []) or ("publish" in c.get("scope", []) and scope == "private"))
+
     def get(self, slug: str) -> dict:
         prof = self._read(slug)
+        prof.setdefault("consent", dict(NO_CONSENT))
         prof["health"] = self.health(slug, prof)
         c = self.cover(slug, prof)
         prof["cover"] = c
@@ -87,6 +95,12 @@ class Library:
             prof["aliases"] = [a.strip() for a in patch["aliases"] if a.strip()]
         if "notes" in patch:
             prof["notes"] = patch["notes"]
+        if "consent" in patch:
+            c = patch["consent"] or {}
+            given = bool(c.get("given"))
+            scope = [x for x in c.get("scope", ["private"]) if x in ("private", "publish")] if given else []
+            prof["consent"] = {"given": given, "scope": scope or (["private"] if given else []), "by": str(c.get("by", ""))[:80],
+                               "date": time.strftime("%Y-%m-%d") if given else ""}
         if "tags" in patch:
             prof["tags"].update({k: str(v) for k, v in patch["tags"].items() if k in TAG_KEYS})
         self._write(slug, prof)

@@ -15,7 +15,7 @@ Local, offline, photorealistic image and video generator with a saved Character 
 1. **Try the v_me bridge on real renders** once the engines work (see "v_me and videos"); then add a UI for it and real avatar-pose tracking.
 2. On the laptop, in a normal terminal: `sudo pacman -Syu` (fixes ffmpeg: libjxl 0.12 vs 0.13), `bash install-deps.sh`, `./photogen models install --group klein`, `--group tools`, `./photogen doctor`, `./photogen bench`. Then debug the first real render.
 3. Optional model groups: `--group zimage` (6.5 GB), `--group video` (about 10 GB). `PHOTOGEN_MODELS=/path` moves models to another disk.
-4. Not built: exact-place compositing in the engines, depth parallax, RIFE interpolation.
+4. Added: exact-place compositing, depth parallax (API only, no UI button yet), RIFE smoothing. All unrun on real models.
 
 ## v_me and videos (built 2026-11-29, `src/photogen/vme.py`, tests in `tests/test_vme.py`)
 - **`v_me`** (local: `/run/media/gee/STUFF/Code/v_me`; origin `https://github.com/gdongorere/v_me.git`): Angular + three.js app with a VRM avatar and a walkable apartment. It acts scripted `*.vme.json` performances. The local copy has no `performer:render` script; the renderer is documented in the videos repo (`docs/v_me/PERFORMER_MODE.md`, `AI_SCRIPT_AUTHORING_GUIDE.md`) and is not run from here.
@@ -36,3 +36,9 @@ Local, offline, photorealistic image and video generator with a saved Character 
 ## Moving this folder into a git repo
 - Copy everything **except `code/`**: it holds a nested clone of `videos` (about 117 MB, with its own `.git`). `code/` is listed in `.gitignore`, but plain `cp -r` does not honour that. Use `rsync -a --exclude code/ photogen/ <repo>/photogen/`.
 - If the user wants this inside the `videos` repo, put it in its own folder (for example `tools/photogen/`) and add a line for it to that repo's `INDEX.md`.
+
+## Added 2026-11-29 (demo-engine tested only)
+- `photogen selftest` (checks every feature, real-model checks skip cleanly). Run it first on the real machine.
+- Consent is now enforced: each person needs a consent record (People modal) before any render; export to the public videos repo needs publish consent (`--include-people` no longer overrides).
+- Likeness auto-retry defaults to 2 for single finals with a saved person; all attempts show in the Queue. RAM guard blocks jobs that would swap. Queue persists in `.jobs/<id>/job.json`; a job running at shutdown becomes Interrupted and waits for Resume.
+- Roadmap: `docs/ROADMAP.md`. CI: `.github/workflows/ci.yml`. Arch packages: `.github/workflows/arch-packages.yml`.

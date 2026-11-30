@@ -61,7 +61,11 @@ def test_full_workflow(base):
     q = next(q for q in r["questions"] if q["id"] == "no_character")
     _, spec2 = call(base, "POST", "/api/spec/patch", {"spec": r["spec"], "patch": q["options"][0]["patch"]})
     _, r2 = call(base, "POST", "/api/spec/check", {"spec": spec2})
-    assert r2["blocking"] == 0 and "maya" in [c["slug"] for c in r2["spec"]["characters"]]
+    assert "maya" in [c["slug"] for c in r2["spec"]["characters"]]
+    assert [q["id"] for q in r2["questions"] if q["severity"] == "block"] == ["consent:maya"]   # no consent, no render
+    call(base, "PATCH", "/api/characters/maya", {"consent": {"given": True, "scope": ["private"], "by": "Maya"}})
+    _, r2 = call(base, "POST", "/api/spec/check", {"spec": spec2})
+    assert r2["blocking"] == 0
     # confirmed draft renders
     code, job = call(base, "POST", "/api/jobs", {"spec": r2["spec"], "mode": "draft", "spec_hash": r2["spec_hash"], "confirmed": True})
     assert code == 200

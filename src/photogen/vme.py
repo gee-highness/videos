@@ -351,13 +351,19 @@ def export_to_videos(images: list[str | Path], videos_repo: str | Path, project:
         raise ExportRefused(f"{repo} does not look like the videos repo (no projects/ folder).")
     img_dir = proj / "img"
     img_dir.mkdir(parents=True, exist_ok=True)
-    blocked = []
+    from .library import Library
+    lib, blocked = Library(), []
     for p in images:
-        if _sidecar(Path(p)).get("spec", {}).get("characters") and not include_people:
-            blocked.append(Path(p).name)
+        for c in _sidecar(Path(p)).get("spec", {}).get("characters", []) or []:
+            try:
+                ok = lib.has_consent(c["slug"], "publish")
+            except KeyError:
+                ok = False
+            if not ok:
+                blocked.append(f"{Path(p).name} ({c['slug']})")
     if blocked:
-        raise ExportRefused("These pictures contain saved people, and the videos repo is public: " + ", ".join(blocked) +
-                            ". Re-run with --include-people only if every person consented to being published.")
+        raise ExportRefused("The videos repo is public and these people have no publish consent recorded: " + ", ".join(sorted(set(blocked))) +
+                            ". Tick 'may be published' for them in People first. (--include-people no longer overrides this.)")
     taken = [int(m.group(1)) for f in img_dir.glob("*.jpg") if (m := re.match(r"(\d+)", f.stem))]
     n = start if start is not None else (max(taken, default=0) + 1)
     done, rows = [], []

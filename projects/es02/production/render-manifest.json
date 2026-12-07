@@ -7,7 +7,7 @@
    "set": "dundee_house",
    "cls": "B",
    "seconds": 2.91,
-   "frames": 35
+   "frames": 70
   },
   {
    "id": "01b",
@@ -21,7 +21,7 @@
    "set": "dundee_house",
    "cls": "B",
    "seconds": 1.29,
-   "frames": 15
+   "frames": 31
   },
   {
    "id": "02b",
@@ -35,7 +35,7 @@
    "set": "dundee_house",
    "cls": "B",
    "seconds": 2.58,
-   "frames": 31
+   "frames": 62
   },
   {
    "id": "03b",
@@ -56,7 +56,7 @@
    "set": "vault_room",
    "cls": "A",
    "seconds": 3.3,
-   "frames": 40
+   "frames": 79
   },
   {
    "id": "05",
@@ -77,7 +77,7 @@
    "set": "dundee_street_drive",
    "cls": "A",
    "seconds": 2.31,
-   "frames": 28
+   "frames": 55
   },
   {
    "id": "06b",
@@ -91,7 +91,7 @@
    "set": "study_desk",
    "cls": "A",
    "seconds": 1.27,
-   "frames": 15
+   "frames": 30
   },
   {
    "id": "07b",
@@ -126,7 +126,7 @@
    "set": "compounding_gallery",
    "cls": "A",
    "seconds": 2.75,
-   "frames": 33
+   "frames": 66
   },
   {
    "id": "09b",
@@ -154,7 +154,7 @@
    "set": "omaha_tower_night",
    "cls": "B",
    "seconds": 2.87,
-   "frames": 34
+   "frames": 69
   },
   {
    "id": "11",
@@ -168,14 +168,14 @@
    "set": "study_desk",
    "cls": "A",
    "seconds": 4.14,
-   "frames": 50
+   "frames": 99
   },
   {
    "id": "12",
    "set": "giving_night",
    "cls": "A",
    "seconds": 3.79,
-   "frames": 45
+   "frames": 91
   },
   {
    "id": "12b",
@@ -189,7 +189,7 @@
    "set": "giving_night",
    "cls": "A",
    "seconds": 1.26,
-   "frames": 15
+   "frames": 30
   },
   {
    "id": "12d",
@@ -203,7 +203,7 @@
    "set": "dundee_house",
    "cls": "B",
    "seconds": 2.31,
-   "frames": 28
+   "frames": 55
   },
   {
    "id": "14b",
@@ -220,7 +220,8 @@
    "frames": 1
   }
  ],
- "animation_fps_rendered": 12,
- "animation_resolution": "720x1280 (upscaled to 1080x1920)",
- "still_resolution": "1080x1920"
+ "animation_fps_rendered": 24,
+ "animation_resolution": "1080x1920",
+ "still_resolution": "1080x1920",
+ "engine": "eevee"
 }

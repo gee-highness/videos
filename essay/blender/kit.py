@@ -109,7 +109,25 @@ def keyframe(obj, frame, **props):
     for k, v in props.items(): setattr(obj, k, v); obj.keyframe_insert(k, frame=frame)
 
 # ---------- render and encode ----------
-def configure(w, h, samples, frames, motion_blur=True, device="cpu"):
+def configure_eevee(w, h, samples, frames):
+    """Eevee (real-time) profile for the laptop (MX330, 2 GB VRAM): ray-traced reflections, fast GI, virtual shadows, volumetrics, DOF, motion blur.
+    Every setting is guarded: names differ slightly between Blender versions. Engine id is BLENDER_EEVEE (5.x) or BLENDER_EEVEE_NEXT (4.2-4.5)."""
+    sc = bpy.context.scene; eng = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items if "EEVEE" in e.identifier]; sc.render.engine = eng[0] if eng else "BLENDER_EEVEE"
+    ev = sc.eevee
+    def S(**kw):
+        for key, v in kw.items():
+            try: setattr(ev, key, v)
+            except Exception: pass
+    S(taa_render_samples=samples, use_raytracing=True, ray_tracing_method="SCREEN", use_shadows=True, shadow_ray_count=2, shadow_step_count=8, use_fast_gi=True, fast_gi_method="GLOBAL_ILLUMINATION",
+      fast_gi_ray_count=2, fast_gi_step_count=8, gi_diffuse_bounces=3, volumetric_samples=64, volumetric_tile_size="2", use_volumetric_shadows=True, volumetric_shadow_samples=24, bokeh_max_size=100.0, motion_blur_steps=4, use_taa_reprojection=False)
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100; sc.render.fps = FPS; sc.frame_start, sc.frame_end = 1, frames + 1
+    sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5; sc.view_settings.view_transform = "AgX"; sc.render.use_overwrite = False
+    for look in ("AgX - Medium High Contrast", "AgX - Punchy", "Medium High Contrast"):
+        try: sc.view_settings.look = look; break
+        except Exception: pass
+    return "EEVEE"
+def configure(w, h, samples, frames, motion_blur=True, device="cpu", engine="cycles"):
+    if engine == "eevee": return configure_eevee(w, h, samples, frames)
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = samples; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
     try: sc.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception: pass

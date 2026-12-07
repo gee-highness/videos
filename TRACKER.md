@@ -10,7 +10,7 @@ Status: `idea` → `scripted` → `voiced` (voice files in) → `images` (all im
 |---|---|---|---|---|---|---|
 | es01 | The Real Housewives of London: How a Mews House Became the Most Famous Read of 2026 | london-glam | 10:08 | voiced (Ava, 67 lines in); pictures in (60 Creative Commons photos, credited in image-credits.md); final render | optional: 4 post screenshots, 3 Hayu clips | First full demo: chapters, cards, quote cards, mood music, sound effects, press screenshots and Hayu clips. Facts in `research.md`; media in `media.md` and `media-notes.md` |
 | es00 | The AI Takeover Quietly Stalled (pipeline pilot) | retro-office | ~2.2 min | scripted | voices and images | Check every figure against the MIT NANDA 2025 report before posting |
-| es02 | He Died Worth $160 Billion. Look at the House. (Buffett) | archive-noir | ~1:17 | scripted (research and pacing check pass) | voices (termux.sh) and 13 images (prompts.md) | News hook: died 1 Dec 2026. Facts in `research.md` |
+| es02 | He Died Worth $160 Billion. Look at the House. (Buffett) | archive-noir | ~1:17 | rendered (vertical 9x16 and wide, 72 s; Blender 3D sets) | listen to the audio, then post | News hook: died 1 Dec 2026. Facts in `research.md` |
 
 ### Essay ideas (pick, then I script them)
 | Working title | Angle | Style |

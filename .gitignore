@@ -12,3 +12,5 @@ code/
 packaging/arch/*.pkg.tar.*
 packaging/arch/pkg/
 packaging/arch/src/
+projects/*/out/*.mp4
+projects/*/.work/

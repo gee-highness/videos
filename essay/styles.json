@@ -5,6 +5,7 @@
     "aspect": "9:16",
     "placeholder": "0x161616",
     "grade": "eq=contrast=1.04:saturation=0.96:gamma=1.06",
+    "accentAss": "&H008AD5FF",
     "zoom": 0.06,
     "moves": ["in", "out", "in", "hold"],
     "pause": 0.45,

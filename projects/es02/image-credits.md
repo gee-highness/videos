@@ -1,3 +1,7 @@
+# es02 picture credits
+The 31 pictures in `img/` are original 3D renders (`blender/stills/`): no photos, downloaded models or textures were used, so no credit is needed.
+The list below is what the unused set plan would fetch.
+
 # es02 asset credits (Poly Haven, CC0, no credit required)
 - model anthurium_botany_01
 - model baseball_bat

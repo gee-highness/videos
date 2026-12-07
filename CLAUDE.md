@@ -80,3 +80,6 @@ Only generate images of real people who consented. Refuse sexual or degrading im
 **Media (standing rule from the user):** for every video, get as much relevant, licensed media as possible (images and short video) with `essay/media-kit.cjs` (guide `docs/MEDIA.md`): write a media brief, give the user the Termux download block, ingest the zip, look at the contact sheets, then use the best material as word-timed cuts and credited cutaways. Always credit; keep borrowed footage short.
 
 **Series brand (decided by the user):** the show is "Kuina's Neighbourhood", Reels only for now (`docs/SERIES.md`). The cartoon street on her TV is fictional; use `#KuinasNeighbourhood` and the brand on cards and covers from the next episode.
+
+## Preferences
+Voices and the video form the user likes: `docs/PREFERENCES.md` (read first; update when they state a new preference).

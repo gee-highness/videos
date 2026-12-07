@@ -109,15 +109,17 @@ def keyframe(obj, frame, **props):
     for k, v in props.items(): setattr(obj, k, v); obj.keyframe_insert(k, frame=frame)
 
 # ---------- render and encode ----------
-def configure(w, h, samples, frames, motion_blur=True):
+def configure(w, h, samples, frames, motion_blur=True, device="cpu"):
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = samples; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
     try: sc.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception: pass
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100; sc.render.fps = FPS; sc.frame_start, sc.frame_end = 1, frames + 1
+    sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.02; sc.cycles.sample_clamp_indirect = 10.0; sc.cycles.texture_limit_render = "2048"; sc.render.use_persistent_data = True; sc.render.use_overwrite = False   # laptop profile: 2 GB VRAM, resumable
     sc.render.use_motion_blur = motion_blur; sc.render.motion_blur_shutter = 0.5; sc.view_settings.view_transform = "AgX"
     for look in ("AgX - Medium High Contrast", "AgX - Punchy", "Medium High Contrast"):
         try: sc.view_settings.look = look; break
         except Exception: pass
+    if device == "cpu": sc.cycles.device = "CPU"; return "CPU"
     try:
         dev = bpy.context.preferences.addons["cycles"].preferences; dev.refresh_devices()
         for t in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
@@ -129,9 +131,13 @@ def configure(w, h, samples, frames, motion_blur=True):
     sc.cycles.device = "CPU"; return "CPU"
 GRADE = ("split[a][b];[b]gblur=sigma=26:steps=2,eq=brightness=-0.06[bl];[a][bl]blend=all_mode=screen:all_opacity=0.30,"
          "eq=contrast=1.07:saturation=0.82,vignette=PI/5,noise=alls=6:allf=t,format=yuv420p")
-def render_sequence(outdir, name, fps=FPS, grade=GRADE):
+def render_sequence(outdir, name, fps=FPS, grade=GRADE, interp=False):
+    if interp: grade = "minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1," + grade   # class B: rendered at 12 fps, motion-interpolated to 24
     sc = bpy.context.scene; fr = os.path.join(outdir, name + "_frames"); os.makedirs(fr, exist_ok=True); sc.render.image_settings.file_format = "PNG"; sc.render.filepath = os.path.join(fr, "f_")
     bpy.ops.render.render(animation=True)
+    want = range(sc.frame_start, sc.frame_end + 1, sc.frame_step)
+    if any(not os.path.exists(os.path.join(fr, "f_%04d.png" % f)) for f in want):   # GPU ran out of its 2 GB: finish on the CPU, keeping finished frames
+        print("some frames missing: continuing on CPU", flush=True); sc.cycles.device = "CPU"; bpy.ops.render.render(animation=True)
     mp4 = os.path.join(outdir, name + ".mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", os.path.join(fr, "f_%04d.png"), "-vf", grade, "-c:v", "libx264", "-crf", "16", "-preset", "medium", mp4], check=True); return mp4
 

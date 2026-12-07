@@ -25,3 +25,6 @@ We work as the specialist who would design the real thing:
 ## Quality bar
 Realism where the story is factual (a real house looks like that house); stylisation only when the video's style calls for it, and then consistently. If a result looks like primitives, flat colours or a single light, it is not finished.
 Honest limit: the studio-grade look needs assets and compute a CPU container does not have; final renders go to a GPU machine.
+
+## Laptop budget (render machine: NVIDIA 2 GB VRAM, 12 GB RAM, i7 10th gen)
+Keep every set renderable in 12 GB RAM and, for GPU use, under about 1.5 GB VRAM: textures 2k maximum, HDRI 2k, heavy assets (house, car, tower) instanced once, tris under the request budget, volumetrics thin. Default render device is the CPU; a GTX/MX card can help light sets through CUDA (no RTX features: no OptiX). Always render resumable (`use_overwrite = False`) and measure s/frame before queuing a whole video.

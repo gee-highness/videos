@@ -51,7 +51,8 @@ def test_build_refs_names_each_image(monkeypatch, tmp_path):
 
 def test_stage_lists_match_engines():
     s = {"post": {"upscale": "2x", "verify_likeness": True}, "characters": [{"slug": "a"}]}
-    assert "Identity lock" not in stages_for("final", "sdcpp", s) and "Upscaling" in stages_for("final", "sdcpp", s)
+    assert "Identity lock" in stages_for("final", "sdcpp", s) and "Upscaling" in stages_for("final", "sdcpp", s)
+    assert "Identity lock" not in stages_for("final", "sdcpp", {**s, "post": {"identity_lock": False}})
     assert "Identity lock" in stages_for("final", "sd15_cpu", s) and "Checking likeness" in stages_for("final", "mock", s)
     assert stages_for("draft", "sdcpp", s) == ["Preparing faces", "Loading models", "Sampling", "Decoding", "Saving"]
     assert stages_for("final", "video", {"smooth": True}, "video") == ["Preparing", "Rendering", "Smoothing", "Saving"]
@@ -218,3 +219,11 @@ def test_draft_and_final_differ_only_in_size_and_steps(monkeypatch, tmp_path):
     b = e.command("klein", s, "final", tmp_path / "o.png", [], "p", 5, 512, 832)
     diff = {x for x in range(len(a)) if a[x] != b[x]}
     assert {a[i - 1] for i in diff} <= {"--steps", "-W", "-H"}      # same seed, prompt, models, refs
+
+
+def test_require_free_blocks_low_ram():
+    from photogen import ramguard
+    ok, msg = ramguard.require_free(2.7, "FLUX", {"total_gb": 5.7, "available_gb": 0.7, "swap_free_gb": 8})
+    assert not ok and "0.7 GB" in msg and "Close" in msg
+    assert ramguard.require_free(2.7, "FLUX", {"total_gb": 5.7, "available_gb": 3.1})[0]
+    assert ramguard.require_free(2.7, "FLUX", {"total_gb": 0})[0]          # unreadable meminfo never blocks

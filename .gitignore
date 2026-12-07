@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 code/
+packaging/arch/*.pkg.tar.*
+packaging/arch/pkg/
+packaging/arch/src/

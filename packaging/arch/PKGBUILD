@@ -1,0 +1,44 @@
+# Maintainer: gee-highness
+# Builds from the local checkout (no tarball): run `makepkg -sf` in this directory,
+# then `sudo pacman -U photogen-*.pkg.tar.zst`.
+pkgname=photogen
+pkgver=0.1.0
+pkgrel=10
+pkgdesc='Local, offline, photorealistic character image generator (web app + CLI)'
+arch=('any')
+url='https://github.com/gee-highness'
+license=('custom')
+depends=(
+  'python' 'python-numpy' 'python-scipy' 'python-pillow' 'python-opencv'
+  'python-scikit-image' 'python-tqdm' 'python-requests' 'python-huggingface-hub'
+  'python-onnx' 'python-onnxruntime'
+  'python-insightface'               # AUR (built by the arch-packages workflow)
+  'stable-diffusion.cpp-vulkan-bin'  # AUR (built by the arch-packages workflow)
+  'vulkan-icd-loader'
+)
+optdepends=(
+  'ffmpeg: MP4 video output (without it, camera moves are written as animated WebP)'
+  'realesrgan-ncnn-vulkan: better upscaling (AUR)'
+  'vulkan-tools: vulkaninfo, used by photogen doctor'
+  'python-pytorch: SD 1.5 fallback engine (sd15_cpu)'
+  'python-diffusers: SD 1.5 fallback engine (sd15_cpu)'
+)
+source=()
+_root="$(cd "$startdir/../.." && pwd)"
+
+check() {
+  cd "$_root"
+  PYTHONPATH=src python -c 'import photogen, photogen.config' 
+}
+
+package() {
+  cd "$_root"
+  install -d "$pkgdir/usr/lib/photogen/src"
+  cp -r src/photogen "$pkgdir/usr/lib/photogen/src/"
+  cp -r web "$pkgdir/usr/lib/photogen/"
+  find "$pkgdir/usr/lib/photogen" -name __pycache__ -type d -prune -exec rm -rf {} +
+  chmod -R u+rwX,go+rX,go-w "$pkgdir/usr/lib/photogen"
+  install -Dm755 "$startdir/photogen.sh" "$pkgdir/usr/bin/photogen"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/photogen/README.md"
+  install -Dm644 PLAN.md "$pkgdir/usr/share/doc/photogen/PLAN.md"
+}

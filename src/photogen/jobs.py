@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import queue
+import shutil
 import threading
 import time
 import traceback
@@ -58,7 +59,7 @@ class Job:
             "preview": f"/files/jobs/{self.id}/preview.jpg?v={self.preview_v}" if self.preview_v else None,
             "outputs": self.outputs, "error": self.error, "created": self.created, "elapsed": round(elapsed or 0),
             "estimate": self.estimate, "eta": eta, "engine": self.engine_name,
-            "candidates": self.candidates,
+            "candidates": self.candidates, "spec": self.spec if self.status in ("error", "cancelled") else None,
         }
 
 
@@ -152,10 +153,7 @@ class JobManager:
         keep = ("queued", "running", "interrupted")
         for i in self.order:
             if self.jobs[i].status not in keep:
-                try:
-                    (config.JOBS / i / "job.json").unlink()
-                except OSError:
-                    pass
+                shutil.rmtree(config.JOBS / i, ignore_errors=True)
         self.order = [i for i in self.order if self.jobs[i].status in keep]
         self.jobs = {i: self.jobs[i] for i in self.order}
         self._bump()
@@ -166,13 +164,20 @@ class JobManager:
             job = self.jobs.get(self.q.get())
             if job is None or job.status != "queued":
                 continue
-            self._run(job)
+            try:
+                self._run(job)
+            except Exception as e:             # the worker must outlive any single job
+                job.status, job.error, job.finished = "error", f"{type(e).__name__}: {e}", time.time()
+                self._save(job)
+                self._bump()
 
     def _render_images(self, job: Job, engine, ctx: JobContext):
         """Render, upscale, score the likeness, and retry with a new seed while the face looks wrong.
         Returns (processed, spec_used) where processed = [(image, seconds, likeness_scores)]."""
         spec, final = job.spec, job.mode != "draft"
-        p = spec.get("post", {}) or {}
+        p = dict(spec.get("post", {}) or {})
+        if spec.get("model") == "realistic":          # no face reference is used, so a likeness score (and retries on it) would be noise
+            p["verify_likeness"] = False
         retries = int(p.get("auto_retry", 0)) if (final and spec["output"]["count"] == 1 and p.get("verify_likeness")) else 0
         best, attempts = None, []
         for attempt in range(retries + 1):
@@ -212,7 +217,6 @@ class JobManager:
     def _run(self, job: Job) -> None:
         job.status, job.started = "running", time.time()
         self._save(job)
-        engine = self.get_engine(job.engine_name)
         jdir = config.JOBS / job.id
         jdir.mkdir(parents=True, exist_ok=True)
         names = [s["name"] for s in job.stages]
@@ -243,6 +247,7 @@ class JobManager:
 
         ctx = JobContext(on_stage, on_progress, job.cancel.is_set)
         try:
+            engine = self.get_engine(job.engine_name)
             if job.kind == "video":
                 for path, secs in engine.render(job.spec, job.mode, ctx):
                     ctx.check()

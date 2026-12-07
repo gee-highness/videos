@@ -22,6 +22,8 @@ class Face:
     det_score: float = 1.0
     angle: str = "front"                # front | three_quarter | profile
     issues: list[str] = field(default_factory=list)
+    gender: str = ""                    # "woman" | "man" | "" (unknown)
+    age: int = 0                        # estimated years, 0 = unknown
 
 
 def _normalize(v: np.ndarray) -> np.ndarray:
@@ -72,6 +74,22 @@ class MockBackend:
         return out
 
 
+def angle_from_kps(kps) -> str:
+    """Head turn from the 5 detector landmarks (eyes, nose, mouth corners): how far the nose sits off the midpoint between the eyes,
+    relative to the eye distance. ~0 facing the camera, ~0.3 three-quarter, 0.6+ profile."""
+    try:
+        (lx, ly), (rx, ry), (nx, ny) = [(float(p[0]), float(p[1])) for p in list(kps)[:3]]
+        eye = ((rx - lx) ** 2 + (ry - ly) ** 2) ** 0.5
+        if eye < 1:
+            return "front"
+        # project the nose offset onto the eye line so a tilted head is not read as a turned one
+        ux, uy = (rx - lx) / eye, (ry - ly) / eye
+        off = abs(((nx - (lx + rx) / 2) * ux + (ny - (ly + ry) / 2) * uy) / eye)
+    except Exception:
+        return "front"
+    return "front" if off < 0.15 else "three_quarter" if off < 0.45 else "profile"
+
+
 class InsightFaceBackend:
     name = "insightface"
 
@@ -81,7 +99,7 @@ class InsightFaceBackend:
 
         root = config.MODELS / "insightface"
         self.app = FaceAnalysis(name="buffalo_l", root=str(root), providers=["CPUExecutionProvider"],
-                                allowed_modules=["detection", "recognition"])
+                                allowed_modules=["detection", "recognition", "genderage"])
         self.app.prepare(ctx_id=-1, det_size=(640, 640))
 
     def detect(self, img: Image.Image) -> list[Face]:
@@ -94,35 +112,40 @@ class InsightFaceBackend:
             q, issues = quality_score(crop, min(x1 - x0, y1 - y0))
             if f.det_score < 0.6:
                 issues.append("low detection confidence")
-            yaw = abs(float(getattr(f, "pose", [0, 0, 0])[1])) if getattr(f, "pose", None) is not None else 0.0
-            angle = "front" if yaw < 20 else "three_quarter" if yaw < 50 else "profile"
+            angle = angle_from_kps(getattr(f, "kps", None))
             if angle == "profile":
                 issues.append("face turned away")
+            g = getattr(f, "gender", None)
             out.append(Face((x0, y0, x1, y1), _normalize(np.asarray(f.normed_embedding, dtype=np.float32)),
-                            q, float(f.det_score), angle, issues))
+                            q, float(f.det_score), angle, issues,
+                            "" if g is None else ("man" if int(g) == 1 else "woman"), int(getattr(f, "age", 0) or 0)))
         return out
 
 
 _backend = None
+backend_error = ""
 
 
 def get_backend(force: str | None = None):
-    """insightface if it imports and its models are present, else the demo backend."""
-    global _backend
+    """insightface if it imports and its models are present, else the demo backend.
+    Only the real backend is cached: the demo one is re-checked, so installing the models takes effect without a restart."""
+    global _backend, backend_error
     want = force or config.load_settings().get("engine", "auto")
-    if _backend is not None and (force is None):
+    if _backend is not None and force is None:
         return _backend
     if want != "mock":
-        try:
-            if (config.MODELS / "insightface" / "models" / "buffalo_l").exists():
+        if (config.MODELS / "insightface" / "models" / "buffalo_l").exists():
+            try:
                 _backend = InsightFaceBackend()
+                backend_error = ""
                 return _backend
-        except Exception:
-            pass
-    _backend = MockBackend()
-    return _backend
+            except Exception as e:
+                backend_error = f"{type(e).__name__}: {e}"
+        else:
+            backend_error = "face model not installed (photogen models install --group tools)"
+    return MockBackend()
 
 
 def reset_backend() -> None:
-    global _backend
-    _backend = None
+    global _backend, backend_error
+    _backend, backend_error = None, ""

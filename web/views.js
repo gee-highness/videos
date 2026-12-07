@@ -104,7 +104,7 @@ function paintQueue() {
         ${j.error ? `<div class="qcard block"><div class="q">${icon('alert')}<span>${esc(j.error)}</span></div></div>` : ''}
         ${(j.candidates || []).length > 1 ? `<div><div class="small muted" style="margin-bottom:4px">Every attempt, with how well the face matched. The best was kept.</div><div class="thumbs">${j.candidates.map(c => `<figure style="margin:0;text-align:center"><img src="${c.url}" alt="Attempt, face match ${Math.round(c.score * 100)}%" ${c.chosen ? 'style="outline:2px solid var(--accent)"' : ''}><figcaption class="small ${c.chosen ? '' : 'muted'}">${Math.round(c.score * 100)}%${c.chosen ? ' ✓ kept' : ''}</figcaption></figure>`).join('')}</div></div>` : ''}
         ${j.outputs.length ? `<div class="thumbs">${j.outputs.map(o => `<img src="${o.thumb}" alt="Result" data-act="lbid" data-id="${esc(o.id)}">`).join('')}</div>` : ''}
-        <div class="row">${j.status === 'interrupted' ? `<button class="btn primary" data-act="resumejob" data-id="${j.id}">Resume</button>` : ''}${j.status === 'running' || j.status === 'queued' ? `<button class="btn danger" data-act="canceljob" data-id="${j.id}">Cancel</button>` : ''}
+        <div class="row">${(j.status === 'error' || j.status === 'cancelled') && j.kind !== 'video' && j.spec ? `<button class="btn primary" data-act="retryjob" data-id="${j.id}">Edit &amp; try again</button>` : ''}${j.status === 'interrupted' ? `<button class="btn primary" data-act="resumejob" data-id="${j.id}">Resume</button>` : ''}${j.status === 'running' || j.status === 'queued' ? `<button class="btn danger" data-act="canceljob" data-id="${j.id}">Cancel</button>` : ''}
           ${j.outputs.length ? `<button class="btn" data-act="nav" data-route="gallery">Open in gallery</button>` : ''}</div></div></div>`;
   }).join('');
 }
@@ -119,9 +119,13 @@ Object.assign(viewActions, {
     if (S.route === 'library') paintLibrary();
   }),
   opench: safe(async el => { S.charOpen = await api('GET', '/api/characters/' + el.dataset.slug); paintCharModal(true); }),
+  retryjob: el => { const j = S.jobs.find(x => x.id === el.dataset.id); if (!j?.spec) return; S.spec = clone(j.spec); S.spec.id = ''; store.set('spec', S.spec); S.check = null; go('compose'); toast('Opened the same settings so you can adjust them and try again.'); },
   resumejob: safe(async el => { await api('POST', `/api/jobs/${el.dataset.id}/resume`); toast('Back in the queue.'); }),
   canceljob: safe(async el => { await api('POST', `/api/jobs/${el.dataset.id}/cancel`); toast('Cancelling…'); }),
   clearjobs: safe(async () => { await api('POST', '/api/jobs/clear'); S.jobs = S.jobs.filter(j => j.status === 'running' || j.status === 'queued'); paintQueue(); paintNav(); }),
+  rescan: safe(async el => { el.disabled = true; el.textContent = 'Scanning…'; const r = await api('POST', '/api/characters/' + el.dataset.slug + '/rescan', {}); S.charOpen = { ...S.charOpen, ...r.character }; await loadState(); paintCharModal(false); if (S.route === 'library') paintLibrary(); toast && toast(`Re-scanned ${r.faces} photos: ${r.rebuilt} faces found, ${r.no_face_found} without a face.`); }),
+  describe: safe(async el => { el.disabled = true; el.textContent = 'Describing…'; const r = await api('POST', '/api/characters/' + el.dataset.slug + '/describe', {}); S.charOpen = { ...S.charOpen, ...r.character }; await loadState(); paintCharModal(false);
+    const n = $('#describe-note'); if (n) n.textContent = (Object.keys(r.tags).length ? 'Filled: ' + Object.entries(r.tags).map(([k, v]) => k + ' = ' + v).join(', ') + '. ' : 'Nothing new to fill. ') + r.notes.join(' '); }),
   lbid: safe(async el => { await refreshGallery(); const i = S.gallery.findIndex(g => g.id === el.dataset.id); if (i >= 0) openLightbox(i); }),
 });
 
@@ -134,13 +138,14 @@ function paintCharModal(open) {
     <header>${c.cover ? `<img class="avatar lg" src="${c.cover}" alt="">` : ''}<div class="grow"><h2>${esc(c.name)}</h2><div class="small muted">${c.health.usable} usable of ${c.health.faces} photos</div></div><button class="btn ghost iconbtn" data-act="close" aria-label="Close">${icon('x')}</button></header>
     <div class="body">
       ${c.health.tips.map(t => `<div class="qcard warn"><div class="q">${icon('alert')}<span>${esc(t)}</span></div></div>`).join('')}
-      <div class="row between"><h3>Photos</h3><button class="btn sm" data-act="addmore" data-slug="${c.slug}">${icon('plus')} Add photos of ${esc(c.name)}</button></div>
+      <div class="row between"><h3>Photos</h3><div class="row" style="gap:6px"><button class="btn sm" data-act="rescan" data-slug="${c.slug}" title="Find the faces again in the original photos with the real face model">Re-scan photos</button><button class="btn sm" data-act="addmore" data-slug="${c.slug}">${icon('plus')} Add photos of ${esc(c.name)}</button></div></div>
       <div class="facegrid">${c.face_list.map(f => `<div class="facecell"><img src="${f.url}" alt="Face"><button class="btn sm danger iconbtn" data-act="rmface" data-id="${f.id}" aria-label="Remove photo">${icon('trash')}</button><div class="q">${esc(f.angle.replace('_', ' '))} · ${Math.round(f.quality * 100)}%${f.issues.length ? ' ⚠' : ''}</div></div>`).join('')}</div>
       <h3>Consent</h3>
       <div class="card pad col" style="gap:8px"><label class="row" style="gap:8px"><input type="checkbox" data-consent="private" ${(c.consent || {}).given ? 'checked' : ''}> <span>${esc(c.name)} agreed to be in generated images <span class="faint">(required before any render)</span></span></label>
         <label class="row" style="gap:8px"><input type="checkbox" data-consent="publish" ${((c.consent || {}).scope || []).includes('publish') ? 'checked' : ''}> <span>Their pictures may be published <span class="faint">(allows export to the public videos repo)</span></span></label>
         ${(c.consent || {}).date ? `<div class="small muted">Recorded ${esc(c.consent.date)}${c.consent.by ? ' · by ' + esc(c.consent.by) : ''}</div>` : ''}</div>
-      <h3>Description <span class="faint" style="text-transform:none;letter-spacing:0">(helps the image match; the face itself always comes from the photos)</span></h3>
+      <div class="row between"><h3>Description <span class="faint" style="text-transform:none;letter-spacing:0">(Realistic Vision relies on this; FLUX.2 klein also uses the photos)</span></h3><button class="btn sm" data-act="describe" data-slug="${c.slug}">Describe from photos</button></div>
+      <div class="small muted" id="describe-note">Fills empty fields from age, gender, hair and skin colour measured in the photos. Check them: lighting changes colours, and eyes and build can't be read.</div>
       <div class="facts" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${TAGS.map(([k, l, ph]) => `<div class="field"><label>${l}</label><input type="text" data-tag="${k}" value="${esc(c.tags[k] || '')}" placeholder="${ph}"></div>`).join('')}</div>
       <div class="facts" style="grid-template-columns:1fr 1fr"><div class="field"><label>Name</label><input type="text" data-cname value="${esc(c.name)}"></div>
         <div class="field"><label>Also called <span class="faint">(comma separated; used when you type a name in a prompt)</span></label><input type="text" data-aliases value="${esc(c.aliases.join(', '))}"></div></div>
@@ -295,8 +300,8 @@ function mountSettings() {
   const cmd = (c, note) => `<div class="row" style="gap:8px"><code class="promptbox mono grow" style="padding:6px 10px">${esc(c)}</code><button class="btn sm" data-act="copy" data-t="${esc(c)}">Copy</button></div>${note ? `<div class="hint" style="margin:-4px 0 4px">${note}</div>` : ''}`;
   $('#main').innerHTML = `<div class="page" style="max-width:900px"><div class="col" style="gap:16px">
     <div class="card pad col"><h3>Image engine</h3>
-      ${['auto', ...e.available.map(a => a.name)].map(n => { const a = e.available.find(x => x.name === n); return `<label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="eng" value="${n}" ${s.engine === n ? 'checked' : ''} data-setting="engine"><div><b>${n === 'auto' ? 'Automatic' : esc(a.label)}</b><div class="small ${a && !a.available ? '' : 'muted'}" style="${a && !a.available ? 'color:var(--warn)' : ''}">${n === 'auto' ? 'Real engine when everything is installed, otherwise the demo engine.' : a.available ? 'Ready.' : 'Not ready: ' + esc(a.reason)}</div></div></label>`; }).join('')}
-      <div class="hint">Active now: <b>${esc(e.label)}</b></div></div>
+      ${['auto', ...e.available.map(a => a.name)].map(n => { const a = e.available.find(x => x.name === n); return `<label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="eng" value="${n}" ${s.engine === n ? 'checked' : ''} ${a && !a.available && s.engine !== n ? 'disabled' : ''} data-setting="engine"><div><b>${n === 'auto' ? 'Automatic' : esc(a.label)}</b><div class="small ${a && !a.available ? '' : 'muted'}" style="${a && !a.available ? 'color:var(--warn)' : ''}">${n === 'auto' ? 'Real engine when everything is installed, otherwise the demo engine.' : a.available ? 'Ready.' : 'Not ready: ' + esc(a.reason) + ' (cannot be chosen)'}</div></div></label>`; }).join('')}
+      <div class="hint">Active now: <b>${esc(e.label)}</b></div>${S.state.engine_problem ? `<div class="demo" style="margin-top:8px">${esc(S.state.engine_problem)} Pick “Automatic” to clear this.</div>` : ''}</div>
     <div class="card pad col"><h3>Setup (offline image generation)</h3>
       <div class="hint">Run these in a normal terminal in the project folder. Steps that use sudo or yay will ask for your password.</div>
       ${S.state.video_modes?.pan_zoom && !/ready/.test(S.state.video_modes.pan_zoom.reason) ? `<div class="qcard block"><div class="q">${icon('alert')}<span>${esc(S.state.video_modes.pan_zoom.reason)}</span></div></div>` : ''}
@@ -304,19 +309,21 @@ function mountSettings() {
       ${cmd('bash install-deps.sh', '1. Recommended: sd-cli (runs FLUX.2 / Z-Image / Wan on CPU or the Vulkan iGPU), face recognition, ffmpeg. Add "sd15" for the older PyTorch route')}
       ${cmd('./photogen models install --group klein', '2. FLUX.2 klein, the main model: ~5 GB. The only step that uses the internet')}
       ${cmd('./photogen models install --group tools', '3. Face recognition model (~0.3 GB)')}
+      ${cmd('./photogen models install --group identity', 'Optional: face swap model (~0.55 GB). Puts the saved person\'s real face on Realistic Vision and FLUX images')}
+      ${cmd('./photogen models install --group realistic', 'Optional: Realistic Vision (SD 1.5), ~2.4 GB. Fast photoreal model that handles adult and nude subjects')}
       ${cmd('./photogen doctor', '4. Shows what is ready and what is missing')}
       ${cmd('./photogen bench', '5. Times a small render and calibrates the estimates')}
       <div class="hint">Optional later: <code>--group zimage</code> (max realism, ~6.5 GB) · <code>--group video</code> (Wan, ~10 GB) · <code>PHOTOGEN_MODELS=/path</code> to keep models on another disk.</div>
       <table class="t"><thead><tr><th></th><th>Model</th><th>Group</th><th>Size</th><th>License</th></tr></thead><tbody>${mods.map(m => `<tr><td>${m.installed ? '<span class="chip ok">✓</span>' : '<span class="chip">·</span>'}</td><td>${esc(m.label)}</td><td>${esc(m.group)}</td><td>${m.gb} GB</td><td class="small muted">${esc(m.license)}</td></tr>`).join('')}</tbody></table></div>
     <div class="card pad col"><h3>Performance</h3>
       <div class="row between"><div><b>CPU threads</b><div class="small muted">This machine has 4.</div></div><input type="number" min="1" max="16" value="${s.threads}" data-setting="threads" style="width:80px"></div>
-      <div class="row between"><div><b>Precision</b><div class="small muted">bf16 uses half the RAM. fp32 may be faster on CPUs without bf16 support. Benchmark both.</div></div><div class="seg">${['bf16', 'fp32'].map(d => `<button data-act="setdtype" data-v="${d}" class="${s.dtype === d ? 'on' : ''}">${d}</button>`).join('')}</div></div>
-      <div class="row between"><div><b>Seconds per step per megapixel</b><div class="small muted">Used for time estimates. Set by <code>./photogen bench</code>.</div></div><input type="number" step="1" min="1" value="${s.sec_per_step_mp}" data-setting="sec_per_step_mp" style="width:100px"></div></div>
+      ${S.state.engine.active === 'sdcpp' ? `<div class="row between"><div><b>Seconds per 1000 image tokens per step</b><div class="small muted">Used for time estimates with FLUX.2 / Z-Image. Set by <code>photogen bench</code>.</div></div><input type="number" step="1" min="1" value="${s.sdcpp_sec_per_ktok_step}" data-setting="sdcpp_sec_per_ktok_step" style="width:100px"></div>` : `<div class="row between"><div><b>Precision</b><div class="small muted">bf16 uses half the RAM. fp32 may be faster on CPUs without bf16 support. Benchmark both.</div></div><div class="seg">${['bf16', 'fp32'].map(d => `<button data-act="setdtype" data-v="${d}" class="${s.dtype === d ? 'on' : ''}">${d}</button>`).join('')}</div></div>
+      <div class="row between"><div><b>Seconds per step per megapixel</b><div class="small muted">Used for time estimates. Set by <code>./photogen bench</code>.</div></div><input type="number" step="1" min="1" value="${s.sec_per_step_mp}" data-setting="sec_per_step_mp" style="width:100px"></div>`}</div>
     <div class="card pad col"><h3>Face matching</h3>
       <div class="field"><label>Auto-assign when at least <span data-out>${Math.round(s.match_auto * 100)}%</span> similar</label><input type="range" min="0.3" max="0.9" step="0.01" value="${s.match_auto}" data-setting="match_auto" data-pct></div>
       <div class="field"><label>Ask me when at least <span data-out>${Math.round(s.match_ask * 100)}%</span> similar (below that: new person)</label><input type="range" min="0.1" max="0.7" step="0.01" value="${s.match_ask}" data-setting="match_ask" data-pct></div>
       <div class="field"><label>Ignore face photos below quality <span data-out>${Math.round(s.min_face_quality * 100)}%</span></label><input type="range" min="0" max="0.8" step="0.01" value="${s.min_face_quality}" data-setting="min_face_quality" data-pct></div>
-      <div class="hint">Face detection backend: <b>${esc(S.state.face_backend)}</b></div></div>
+      <div class="hint">Face detection backend: <b>${esc(S.state.face_backend)}</b>${S.state.face_backend === 'mock' && S.state.face_backend_error ? ` <span class="muted">(${esc(S.state.face_backend_error)})</span>` : ''}</div></div>
     <div class="card pad col"><h3>Other</h3><div class="row between"><div><b>Notify when a render finishes</b></div><button class="sw ${s.notify ? 'on' : ''}" data-act="setnotify" role="switch" aria-checked="${s.notify}" aria-label="Notifications"></button></div>
       <div class="small muted">Shortcuts: <kbd>/</kbd> focus prompt · <kbd>D</kbd> draft · <kbd>G</kbd> generate (in review) · <kbd>Esc</kbd> close · <kbd>←</kbd><kbd>→</kbd> gallery</div></div>
   </div></div>`;
@@ -325,10 +332,11 @@ let setTimer; document.addEventListener('input', e => {
   const t = e.target.closest('[data-setting]'); if (!t) return;
   const v = t.type === 'range' || t.type === 'number' ? parseFloat(t.value) : t.value;
   const out = t.parentElement.querySelector('[data-out]'); if (out) out.textContent = t.hasAttribute('data-pct') ? Math.round(v * 100) + '%' : v;
-  clearTimeout(setTimer); setTimer = setTimeout(() => saveSetting(t.dataset.setting, v), 400);
+  if (typeof v === 'number' && Number.isNaN(v)) return;          // field is mid-edit (empty): wait for a real number
+  clearTimeout(setTimer); setTimer = setTimeout(() => saveSetting(t.dataset.setting, v, false), 400);
 });
 document.addEventListener('change', e => { const t = e.target.closest('[data-setting][type=radio]'); if (t) saveSetting(t.dataset.setting, t.value); });
-const saveSetting = safe(async (k, v) => { await api('POST', '/api/settings', { [k]: v }); await loadState(); paintTop(); if (S.route === 'settings') { const y = $('#main').scrollTop; mountSettings(); $('#main').scrollTop = y; } });
+const saveSetting = safe(async (k, v, remount = true) => { await api('POST', '/api/settings', { [k]: v }); await loadState(); paintTop(); if (remount && S.route === 'settings') { const y = $('#main').scrollTop; mountSettings(); $('#main').scrollTop = y; } });
 Object.assign(viewActions, {
   copy: el => copy(el.dataset.t), setdtype: el => saveSetting('dtype', el.dataset.v), setnotify: () => saveSetting('notify', !S.state.settings.notify),
 });

@@ -40,6 +40,20 @@ def cmd_library_list(a):
         print("(library is empty)")
 
 
+def cmd_library_rescan(a):
+    """photogen library rescan [slug]: re-detect faces in the original photos (needs the real face model)."""
+    from . import faces
+    from .library import Library
+    b = faces.get_backend()
+    if b.name == "mock":
+        raise SystemExit("The real face model (insightface) isn't available, so there is nothing to repair with: " + (faces.backend_error or "run ./photogen models install --group tools"))
+    lib = Library()
+    for c in lib.list():
+        if a.slug and c["slug"] != a.slug:
+            continue
+        print(lib.redetect(c["slug"], b))
+
+
 def cmd_library_match(a):
     """Detect + propose identities for photos. Add --add NAME=slug,... style via the web UI or
     `library add`. Prints JSON so Claude Code can ask about uncertain faces."""
@@ -235,13 +249,14 @@ def main(argv=None):
     p = sub.add_parser("serve", help="start the web app"); p.add_argument("--port", type=int); p.add_argument("--no-browser", action="store_true"); p.set_defaults(fn=cmd_serve)
     lib = sub.add_parser("library"); ls = lib.add_subparsers(dest="sub", required=True)
     ls.add_parser("list").set_defaults(fn=cmd_library_list)
+    p = ls.add_parser("rescan"); p.add_argument("slug", nargs="?"); p.set_defaults(fn=cmd_library_rescan)
     p = ls.add_parser("match"); p.add_argument("images", nargs="+"); p.set_defaults(fn=cmd_library_match)
     p = ls.add_parser("add"); p.add_argument("image"); p.add_argument("face", type=int); p.add_argument("name"); p.set_defaults(fn=cmd_library_add)
     p = sub.add_parser("check"); p.add_argument("spec"); p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_check)
     for mode in ("draft", "render"):
         p = sub.add_parser(mode); p.add_argument("spec"); p.add_argument("--yes", action="store_true", help="confirm: start the render")
         p.set_defaults(fn=(lambda a, m=("draft" if mode == "draft" else "final"): _run(a, m)))
-    p = sub.add_parser("models"); p.add_argument("action", choices=["status", "install"]); p.add_argument("--phase", type=int, default=1); p.add_argument("--only"); p.add_argument("--group", choices=["sd15", "klein", "zimage", "video", "tools"]); p.set_defaults(fn=cmd_models)
+    p = sub.add_parser("models"); p.add_argument("action", choices=["status", "install"]); p.add_argument("--phase", type=int, default=1); p.add_argument("--only"); p.add_argument("--group", choices=["sd15", "klein", "zimage", "video", "tools", "realistic", "identity"]); p.set_defaults(fn=cmd_models)
     v = sub.add_parser("vme", help="v_me avatar scripts and the videos repo"); vs = v.add_subparsers(dest="sub", required=True)
     p = vs.add_parser("storyboard"); p.add_argument("script"); p.add_argument("--character"); p.add_argument("--name"); p.add_argument("--max-shots", type=int, default=12); p.set_defaults(fn=cmd_vme)
     p = vs.add_parser("refs"); p.add_argument("kind", choices=["room", "pose"]); p.add_argument("images", nargs="+"); p.set_defaults(fn=cmd_vme)

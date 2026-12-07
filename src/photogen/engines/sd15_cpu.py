@@ -27,7 +27,7 @@ def _missing_modules() -> list[str]:
 
 class SD15CPU:
     name = "sd15_cpu"
-    label = "Realistic Vision SD1.5 (CPU)"
+    label = "Diffusers SD 1.5 (CPU, needs torch)"
     capabilities = {"pose", "faceid", "location_inspiration", "outfit"}
 
     def available(self) -> tuple[bool, str]:

@@ -61,10 +61,16 @@ MANIFEST = [
 
 
 def present(m: Model) -> bool:
+    """True only when every declared file is on disk. (snapshot_download creates `.cache/` bookkeeping files
+    as soon as it starts, so a half-finished download must not count.)"""
     d = config.MODELS / m.dest
     if m.kind == "insightface":
-        return (d / "models" / "buffalo_l").exists()
-    return d.exists() and any(d.rglob("*.*"))
+        return any((d / "models" / "buffalo_l").glob("*.onnx"))
+    if not d.is_dir():
+        return False
+    if not m.files:
+        return any(f.is_file() for f in d.rglob("*") if ".cache" not in f.relative_to(d).parts)
+    return all(any(f.is_file() and ".cache" not in f.relative_to(d).parts for f in d.glob(pat)) for pat in m.files)
 
 
 def status() -> list[dict]:
@@ -74,7 +80,7 @@ def status() -> list[dict]:
 
 def find(dest: str, pattern: str) -> Path | None:
     """Locate a downloaded file under models/<dest> (hub downloads keep sub-folders like split_files/)."""
-    hits = sorted((config.MODELS / dest).rglob(pattern))
+    hits = sorted(f for f in (config.MODELS / dest).rglob(pattern) if f.is_file() and ".cache" not in f.parts)
     return hits[0] if hits else None
 
 
@@ -84,6 +90,13 @@ def install(phase: int, only: list[str] | None = None, log=print, group: str | N
     except ImportError:
         raise SystemExit("huggingface_hub is not installed. Run: sudo pacman -S python-huggingface-hub")
     free_gb = shutil.disk_usage(config.MODELS).free / 1e9
+    if group == "realistic":                       # SD 1.5 photoreal checkpoint + VAE only, for sd-cli (not the whole diffusers stack)
+        only = ["base", "vae"]
+        group = None
+    if group == "identity":                        # face swap model only (same face on FLUX and Realistic Vision output)
+        only = ["inswapper"]
+        phase = 99                                  # inswapper is a phase-2 model: do not let the default phase filter skip it
+        group = None
     todo = [m for m in MANIFEST if (m.group == group if group else (m.phase <= phase and m.group in ('sd15', 'tools'))) and (not only or m.key in only) and not present(m)]
     need = sum(m.approx_gb for m in todo)
     log(f"Models to download: {len(todo)}  (~{need:.1f} GB, {free_gb:.1f} GB free)")

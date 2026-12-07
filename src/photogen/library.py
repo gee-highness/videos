@@ -110,6 +110,44 @@ class Library:
         self._read(slug)
         shutil.rmtree(self._dir(slug))
 
+    def redetect(self, slug: str, backend) -> dict:
+        """Re-scan a person's original photos with the real face model and rebuild each saved face (crop, quality, angle, fingerprint).
+        People saved while the demo backend was active have fixed centre-box 'faces' that are not faces. Photos where no face is found are
+        kept but marked unusable. The previous data is copied to .backup-before-rescan first."""
+        prof = self._read(slug)
+        d = self._dir(slug)
+        bak = d / ".backup-before-rescan"
+        if not bak.exists():
+            bak.mkdir()
+            for name in ("profile.json", "embeddings.npy"):
+                if (d / name).exists():
+                    shutil.copy2(d / name, bak / name)
+            shutil.copytree(d / "faces", bak / "faces")
+        old = self._embeddings(slug)
+        rows, changed, nofind = [], 0, 0
+        for i, f in enumerate(prof["faces"]):
+            vec = old[i] if i < len(old) else np.zeros(512, dtype=np.float32)
+            ref = d / "refs" / f.get("ref", "")
+            found = backend.detect(Image.open(ref).convert("RGB")) if ref.is_file() else []
+            if not found:
+                f["quality"], f["issues"] = 0.0, ["no face found in the original photo"]
+                nofind += 1
+                rows.append(vec)
+                continue
+            img = Image.open(ref).convert("RGB")
+            face = max(found, key=lambda x: (x.bbox[2] - x.bbox[0]) * (x.bbox[3] - x.bbox[1]) * x.det_score)
+            x0, y0, x1, y1 = face.bbox
+            pad = int(0.25 * max(x1 - x0, y1 - y0))
+            crop = img.crop((max(0, x0 - pad), max(0, y0 - pad), min(img.width, x1 + pad), min(img.height, y1 + pad)))
+            crop.thumbnail((512, 512), Image.LANCZOS)
+            crop.save(d / "faces" / f["file"], quality=92)
+            f.update({"quality": face.quality, "angle": face.angle, "issues": face.issues})
+            rows.append(face.embedding)
+            changed += 1
+        np.save(d / "embeddings.npy", np.vstack(rows).astype(np.float32))
+        self._write(slug, prof)
+        return {"slug": slug, "faces": len(prof["faces"]), "rebuilt": changed, "no_face_found": nofind}
+
     def merge(self, src: str, dst: str) -> dict:
         """Move all faces of `src` into `dst`, then delete `src`."""
         if src == dst:

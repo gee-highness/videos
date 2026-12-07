@@ -34,11 +34,14 @@ def state(jobs) -> dict:
         "engine": {"active": eng.name, "label": eng.label, "demo": eng.name == "mock",
                    "available": engines_mod.describe(), "capabilities": sorted(eng.capabilities)},
         "face_backend": get_backend().name,
+        "face_backend_error": __import__("photogen.faces", fromlist=["x"]).backend_error,
+        "engine_problem": engines_mod.pinned_problem(s["engine"]),
         "ram": system_ram(),
         "models": models.status(),
         "settings": s,
         "models_ready": {"klein": dict(zip(("ready", "reason"), __import__("photogen.engines.sdcpp", fromlist=["x"]).recipe_ready("klein"))),
                          "zimage": dict(zip(("ready", "reason"), __import__("photogen.engines.sdcpp", fromlist=["x"]).recipe_ready("zimage"))),
+                         "realistic": dict(zip(("ready", "reason"), __import__("photogen.engines.sdcpp", fromlist=["x"]).recipe_ready("realistic"))),
                          "sd15": dict(zip(("ready", "reason"), engines_mod.get_engine("sd15_cpu").available())),
                          "sdcpp_binary": bool(__import__("photogen.engines.sdcpp", fromlist=["x"]).binary())},
         "video_modes": {k: {"ready": a, "reason": b} for k, (a, b) in available_modes().items()},
@@ -63,11 +66,23 @@ def apply_patch(spec: dict, patch: list[dict]) -> dict:
             for r in spec["refs"]:
                 if r["id"] == value["id"]:
                     r["role"] = value["role"]
+                    if value["role"] == "location_exact" and not r.get("box"):
+                        r["box"] = [0.3, 0.4, 0.4, 0.5]      # a visible starting box the user can move and resize
         elif path == "_ref_people":
             refs.update(value["id"], {"people": value["people"]})
         else:
             _set_path(spec, path, value)
     return Spec.model_validate(spec).model_dump(mode="json")
+
+
+def _engine_prompt(eng, spec: Spec, profiles: dict) -> str:
+    """What the engine will really be given, not a generic prompt: FLUX.2 gets a sentence naming each reference image."""
+    try:
+        if eng.name == "sdcpp":
+            return eng.preview_prompt(spec, profiles)
+    except Exception:
+        pass
+    return assemble_prompt(spec, profiles)
 
 
 def check(spec_dict: dict) -> dict:
@@ -78,6 +93,10 @@ def check(spec_dict: dict) -> dict:
     lib = Library()
     eng = engines_mod.get_engine(settings["engine"], spec_dict)
     questions = run_checks(s, lib, settings)
+    pin = engines_mod.pinned_problem(settings["engine"])
+    if pin:
+        from .check import Question
+        questions.append(Question("engine_pinned", "warn", pin + f" Using {eng.label} instead. Change it in Settings."))
     if eng.name == "mock" and not any(e["available"] for e in engines_mod.describe() if e["name"] != "mock"):
         from .check import Question
         questions.append(Question("engine", "warn", "No real image engine is installed yet. The demo engine will make a placeholder picture "
@@ -88,11 +107,17 @@ def check(spec_dict: dict) -> dict:
     est_final, est_draft = estimate(s, "final", people, settings), estimate(s, "draft", people, settings)
     if eng.name != "mock":
         from . import ramguard
-        ok, msg = ramguard.check(est_final.get("peak_ram_gb", 0))
-        if not ok:
-            w, h = ramguard.smaller_size(s.output.width, s.output.height)
-            from .check import Question, _opt
-            questions.append(Question("ram", "block", msg, "output", [_opt(f"Use {w}x{h}", ("output.width", w), ("output.height", h))]))
+        from .check import Question, _opt
+        peak = est_final.get("peak_ram_gb", 0)
+        ok, msg = ramguard.check(peak)
+        w, h = ramguard.smaller_size(s.output.width, s.output.height)
+        smaller = [_opt(f"Use {w}x{h}", ("output.width", w), ("output.height", h))]
+        if not ok and not ramguard.over_ceiling(peak):
+            questions.append(Question("ram", "block", msg, "output", smaller))           # really not enough RAM + swap
+        elif ramguard.over_ceiling(peak):
+            # The peak figure is an estimate (not yet calibrated by `photogen bench`) and swap exists: warn, never block on it alone.
+            questions.append(Question("ram_ceiling", "warn", f"Estimated peak {peak:.1f} GB, above the {ramguard.HARD_CEILING_GB} GB comfort limit. "
+                                      "It should still run (slowly, using swap). Close the browser first, or use a smaller size.", "output", smaller))
     retries = s.post.auto_retry if (s.post.verify_likeness and s.characters and s.output.count == 1) else 0
     est_final["worst_case_seconds"] = round(est_final["seconds"] * (1 + retries))
     est_final["max_retries"] = retries
@@ -102,7 +127,8 @@ def check(spec_dict: dict) -> dict:
         "spec_hash": s.hash(),
         "questions": [q.to_dict() for q in questions],
         "blocking": len(blocking),
-        "prompt": assemble_prompt(s, profiles),
+        "prompt": _engine_prompt(eng, s, profiles),
+        "negative_used": eng.name != "sdcpp",           # FLUX / Z-Image run at cfg 1: they ignore a negative prompt
         "summary": summarize(s, profiles, est_final),
         "estimate": {"final": est_final, "draft": est_draft},
         "engine": {"name": eng.name, "label": eng.label, "demo": eng.name == "mock"},

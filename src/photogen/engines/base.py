@@ -53,9 +53,11 @@ def stages_for(mode: str, engine: str = "mock", spec: dict | None = None, kind: 
     st = ["Preparing faces", "Loading models", "Sampling", "Decoding"]
     if final and engine != "sdcpp":
         st += ["Identity lock", "Face restore"]
+    elif final and spec.get("characters") and post.get("identity_lock", True):
+        st.append("Identity lock")
     if final and post.get("upscale", "none") != "none":
         st.append("Upscaling")
-    if final and post.get("verify_likeness") and spec.get("characters"):
+    if final and post.get("verify_likeness") and spec.get("characters") and spec.get("model") != "realistic":
         st.append("Checking likeness")
     return st + ["Saving"]
 

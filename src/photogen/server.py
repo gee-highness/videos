@@ -14,6 +14,7 @@ from . import engines as engines_mod
 from .library import Library
 
 MAX_BODY = 80 * 1024 * 1024
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 ROUTES: list[tuple[str, re.Pattern, str]] = []
 JOBS = None  # set in serve()
 
@@ -72,6 +73,25 @@ def api_char_get(h, q, body, slug):
 @route("PATCH", "/api/characters/([a-z0-9-]+)")
 def api_char_patch(h, q, body, slug):
     return Library().update(slug, body)
+
+
+@route("POST", "/api/characters/([a-z0-9-]+)/describe")
+def api_char_describe(h, q, body, slug):
+    from . import describe, faces
+    b = faces.get_backend()
+    if b.name == "mock":
+        raise ValueError("The real face model isn't available, so there is nothing to measure: " + (faces.backend_error or "run ./photogen models install --group tools"))
+    r = describe.describe(Library(), slug, b, overwrite=bool((body or {}).get("overwrite")))
+    return {**r, "character": api_char_get(h, q, {}, slug)}
+
+
+@route("POST", "/api/characters/([a-z0-9-]+)/rescan")
+def api_char_rescan(h, q, body, slug):
+    from . import faces
+    b = faces.get_backend()
+    if b.name == "mock":
+        raise ValueError("The real face model isn't available: " + (faces.backend_error or "run ./photogen models install --group tools"))
+    return {**Library().redetect(slug, b), "character": api_char_get(h, q, {}, slug)}
 
 
 @route("DELETE", "/api/characters/([a-z0-9-]+)")
@@ -214,13 +234,49 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, code: int, obj) -> None:
         self._send(code, json.dumps(obj).encode(), "application/json")
 
+    def _host_ok(self) -> bool:
+        """Refuse DNS-rebinding (Host not local) and cross-site writes (Origin not this page). The API has no login,
+        so any website open in the browser could otherwise drive it."""
+        if config.load_settings()["host"] not in LOCAL_HOSTS:
+            return True                                    # the user deliberately exposed it on the network
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        if host not in LOCAL_HOSTS:
+            return False
+        origin = self.headers.get("Origin")
+        if origin and origin != "null":
+            oh = urllib.parse.urlparse(origin).hostname or ""
+            if oh.lower() not in LOCAL_HOSTS:
+                return False
+        return True
+
+    def _send_file(self, p: Path) -> None:
+        """Whole file, or one byte range (browsers need ranges to seek inside videos)."""
+        size = p.stat().st_size
+        ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
+        if not m or not (m.group(1) or m.group(2)):
+            return self._send(200, p.read_bytes(), ctype, {"Accept-Ranges": "bytes", "Cache-Control": "no-cache"})
+        a, b = m.groups()
+        start, end = (size - int(b), size - 1) if not a else (int(a), int(b) if b else size - 1)
+        end = min(end, size - 1)
+        if start > end or start >= size:
+            return self._send(416, b"", ctype, {"Content-Range": f"bytes */{size}"})
+        with open(p, "rb") as f:
+            f.seek(start)
+            data = f.read(end - start + 1)
+        self._send(206, data, ctype, {"Content-Range": f"bytes {start}-{end}/{size}", "Accept-Ranges": "bytes"})
+
     def _dispatch(self, method: str) -> None:
+        if not self._host_ok():
+            self.close_connection = True
+            return self._json(403, {"error": "forbidden: this app only answers requests from its own page"})
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         q = {k: v[0] for k, v in urllib.parse.parse_qs(parsed.query).items()}
         try:
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_BODY:
+                self.close_connection = True               # the body is unread: do not reuse this connection
                 return self._json(413, {"error": "file too large"})
             self.raw_body = self.rfile.read(length) if length else b""
             if path.startswith("/api/"):
@@ -244,7 +300,7 @@ class Handler(BaseHTTPRequestHandler):
                 p = files.resolve_url_path(key, urllib.parse.unquote(rel))
                 if not p:
                     return self._json(404, {"error": "not found"})
-                return self._send(200, p.read_bytes(), mimetypes.guess_type(p.name)[0] or "application/octet-stream")
+                return self._send_file(p)
             rel = "index.html" if path in ("/", "") else path.lstrip("/")
             p = (config.WEB / rel).resolve()
             try:

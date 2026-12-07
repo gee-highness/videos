@@ -131,6 +131,10 @@ def _real_render(model: str):
     ready, why = sdcpp.recipe_ready(model)
     if not ready:
         raise Skip(why)
+    from . import ramguard
+    ok, why = ramguard.require_free(ramguard.SDCPP_MIN_FREE_GB, "A real render")
+    if not ok:
+        raise Skip(why)
     from .engines.base import JobContext
     t = time.time()
     out = sdcpp.SDCpp().render(_tiny_spec(model), "draft", JobContext(lambda *a: None, lambda *a: None, lambda: False))
@@ -141,6 +145,10 @@ def _real_render(model: str):
 
 def c_klein():
     return _real_render("klein")
+
+
+def c_realistic():
+    return _real_render("realistic")
 
 
 def c_zimage():
@@ -173,7 +181,7 @@ def c_wan():
 CHECKS = [("Spec gate refuses unconfirmed renders", c_spec_gate), ("Demo engine render", c_demo_render), ("RAM readable", c_ram),
           ("Exact-place compositing", c_placement), ("Depth parallax frames", c_parallax), ("Pan & zoom (WebP)", c_pan_zoom),
           ("ffmpeg starts", c_ffmpeg), ("Upscaler", c_upscale), ("Face recognition backend", c_faces), ("sd-cli flags", c_sdcli_flags),
-          ("FLUX.2 klein tiny render", c_klein), ("Z-Image tiny render", c_zimage), ("RIFE interpolation", c_rife), ("Wan image-to-video", c_wan)]
+          ("FLUX.2 klein tiny render", c_klein), ("Z-Image tiny render", c_zimage), ("Realistic Vision tiny render", c_realistic), ("RIFE interpolation", c_rife), ("Wan image-to-video", c_wan)]
 
 
 def run(only: str | None = None, log=print) -> dict:

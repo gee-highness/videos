@@ -6,7 +6,7 @@ import json
 import random
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 DEFAULT_NEGATIVE = (
     "cartoon, anime, painting, illustration, 3d render, cgi, plastic skin, airbrushed, "
@@ -17,7 +17,7 @@ QUALITY_TAGS = "RAW photo, photorealistic, natural skin texture, detailed skin p
 
 RefRole = Literal["pose", "location_inspiration", "location_exact", "location_layout", "outfit"]
 SAMPLERS = ("dpmpp_2m_karras", "euler_a", "ddim")
-ModelChoice = Literal["auto", "klein", "zimage", "sd15"]
+ModelChoice = Literal["auto", "klein", "zimage", "sd15", "realistic"]
 
 
 class CharSel(BaseModel):
@@ -84,6 +84,23 @@ class Spec(BaseModel):
     model: ModelChoice = "auto"
     allow_anonymous: bool = False
     notes: str = ""
+    expressions: list[str] = Field(default_factory=list)   # one image per expression, same seed and scene, identity lock applied to each
+
+    @field_validator("expressions")
+    @classmethod
+    def _expr(cls, v):
+        out = []
+        for e in v:
+            e = " ".join(str(e).split())[:40]
+            if e and e.lower() not in [x.lower() for x in out]:
+                out.append(e)
+        return out[:12]
+
+    @model_validator(mode="after")
+    def _expr_count(self):
+        if self.expressions:
+            self.output.count = len(self.expressions)
+        return self
 
     def hash(self) -> str:
         d = self.model_dump(mode="json")

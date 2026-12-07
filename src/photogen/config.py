@@ -31,7 +31,10 @@ DEFAULT_SETTINGS = {
     "min_face_quality": 0.35,    # faces below this are not used for matching/generation
     "sec_per_step_mp": 76.0,     # CPU speed: seconds per denoise step per megapixel (calibrated by benchmark)
     "notify": True,
-    "sdcpp_sec_per_ktok_step": 52.0,  # sd.cpp DiT speed: seconds per 1000 image tokens per step (calibrated by bench)
+    "sdcpp_sec_per_ktok_step": 361.0,  # sd.cpp DiT speed: seconds per 1000 image tokens per step. Measured 2026-11-30 on the Ryzen 3250U; `photogen bench` recalibrates
+    "sdcpp_backend": "cpu",         # sd-cli --backend; "" lets sd-cli pick (it picks the iGPU, which crashes here)
+    "sdcpp_mmap": True,             # sd-cli --mmap: the 2.46 GB FLUX weights do not fit the RAM cap otherwise
+    "sdcpp_weights_on_disk": False,  # sd-cli --params-backend disk. Do NOT enable: this build then refuses to run when free RAM < model size
     "likeness_min": 0.45,        # face similarity below this counts as "doesn't look like them"
 }
 
@@ -40,7 +43,10 @@ _lock = threading.Lock()
 
 def ensure_dirs() -> None:
     for d in (MODELS, CHARS, REFS, INBOX, SPECS, OUTPUTS, JOBS, DOCS):
-        d.mkdir(parents=True, exist_ok=True)
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+        except OSError as e:
+            raise SystemExit(f"photogen: cannot create {d} ({e.strerror}). Check PHOTOGEN_ROOT / PHOTOGEN_MODELS.")
 
 
 def load_settings() -> dict:
@@ -52,12 +58,32 @@ def load_settings() -> dict:
     return s
 
 
+ENGINE_CHOICES = ("auto", "mock", "sd15_cpu", "sdcpp")
+_LIMITS = {"threads": (1, 64), "port": (1, 65535), "match_auto": (0, 1), "match_ask": (0, 1), "min_face_quality": (0, 1),
+           "likeness_min": (0, 1), "sec_per_step_mp": (0.1, 100000), "sdcpp_sec_per_ktok_step": (0.1, 100000)}
+
+
+def _coerce(key: str, value):
+    """Cast to the default's type and reject values that would break the app (bad engine name, 0 threads...)."""
+    default = DEFAULT_SETTINGS[key]
+    if isinstance(default, bool):
+        return value if isinstance(value, bool) else str(value).lower() in ("1", "true", "yes", "on")
+    v = type(default)(value)
+    if key == "engine" and v not in ENGINE_CHOICES:
+        raise ValueError(f"engine must be one of {', '.join(ENGINE_CHOICES)}")
+    if key == "dtype" and v not in ("bf16", "fp32"):
+        raise ValueError("dtype must be bf16 or fp32")
+    if key in _LIMITS and not _LIMITS[key][0] <= v <= _LIMITS[key][1]:
+        raise ValueError(f"{key} must be between {_LIMITS[key][0]} and {_LIMITS[key][1]}")
+    return v
+
+
 def save_settings(patch: dict) -> dict:
     with _lock:
         s = load_settings()
         for k, v in patch.items():
             if k in DEFAULT_SETTINGS:
-                s[k] = type(DEFAULT_SETTINGS[k])(v) if not isinstance(DEFAULT_SETTINGS[k], bool) else bool(v)
+                s[k] = _coerce(k, v)
         SETTINGS_FILE.write_text(json.dumps(s, indent=2))
         return s
 

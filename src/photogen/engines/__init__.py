@@ -16,8 +16,12 @@ def get_engine(name: str | None = None, spec: dict | None = None):
     klein/zimage need sd.cpp, sd15 needs the diffusers engine."""
     name = name or config.load_settings()["engine"]
     choice = (spec or {}).get("model", "auto")
+    if name not in _ENGINES:                 # a stale or hand-edited setting must never take the app down
+        name = "auto"
+    if name not in ("auto", "mock", "video") and not _ENGINES[name].available()[0]:
+        name = "auto"                        # pinned engine is not installed: use the best one that is (see pinned_problem)
     if name != "mock":
-        if choice in ("klein", "zimage") and _ENGINES["sdcpp"].available()[0]:
+        if choice in ("klein", "zimage", "realistic") and _ENGINES["sdcpp"].available()[0]:
             return _ENGINES["sdcpp"]
         if choice == "sd15" and _ENGINES["sd15_cpu"].available()[0]:
             return _ENGINES["sd15_cpu"]
@@ -27,6 +31,17 @@ def get_engine(name: str | None = None, spec: dict | None = None):
                 return _ENGINES[n]
         return _ENGINES["mock"]
     return _ENGINES[name]
+
+
+def pinned_problem(name: str | None = None) -> str:
+    """Non-empty when the saved engine setting names an engine that cannot run (so another one is used instead)."""
+    name = name or config.load_settings()["engine"]
+    if name in ("auto", "mock", "video"):
+        return ""
+    if name not in _ENGINES:
+        return f"The saved engine setting “{name}” is unknown."
+    ok, why = _ENGINES[name].available()
+    return "" if ok else f"The engine is set to “{_ENGINES[name].label}” but it is not ready ({why})."
 
 
 def describe() -> list[dict]:

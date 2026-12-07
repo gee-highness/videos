@@ -20,7 +20,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .. import config, models, placement, refs
+from .. import config, models, placement, ramguard, refs
 from ..library import Library
 from ..spec import Spec, assemble_prompt, draft_size
 from .base import Cancelled, JobContext
@@ -28,6 +28,8 @@ from .base import Cancelled, JobContext
 RECIPES = {
     "klein": {"label": "FLUX.2 klein 4B", "diffusion": ("klein", "*.gguf"), "llm": ("klein_llm", "*.gguf"), "vae": ("klein_vae", "flux2-vae.safetensors"),
               "steps": 4, "cfg": 1.0, "refs": True},
+    "realistic": {"label": "Realistic Vision (SD 1.5)", "kind": "sd15", "checkpoint": ("realistic_vision", "*.safetensors"),
+                  "vae": ("vae", "diffusion_pytorch_model.safetensors"), "steps": 25, "cfg": 5.5, "refs": False},
     "zimage": {"label": "Z-Image-Turbo", "diffusion": ("zimage", "*.gguf"), "llm": ("zimage_llm", "*.gguf"), "vae": ("zimage_vae", "ae.safetensors"),
                "steps": 8, "cfg": 1.0, "refs": False},
 }
@@ -63,12 +65,16 @@ def pick_model(spec: Spec) -> str:
 
 def recipe_files(name: str) -> dict[str, Path | None]:
     r = RECIPES[name]
-    return {k: models.find(*r[k]) for k in ("diffusion", "llm", "vae")}
+    keys = ("checkpoint", "vae") if r.get("kind") == "sd15" else ("diffusion", "llm", "vae")
+    return {k: models.find(*r[k]) for k in keys}
 
 
 def recipe_ready(name: str) -> tuple[bool, str]:
     miss = [k for k, v in recipe_files(name).items() if v is None]
     return (not miss, f"missing model files: {', '.join(miss)} (run: photogen models install --group {name})" if miss else "ready")
+
+
+SAMPLER_FLAGS = {"dpmpp_2m_karras": ("dpm++2m", "karras"), "euler_a": ("euler_a", None), "ddim": ("ddim_trailing", None)}
 
 
 def instruction_prompt(spec: Spec, profiles: dict, ref_notes: list[str]) -> str:
@@ -141,18 +147,45 @@ class SDCpp:
                 notes.append(f"They wear the outfit shown in image {add(img, 'outfit')}.")
         return paths, notes
 
-    def command(self, name: str, spec: Spec, mode: str, out: Path, ref_paths: list[Path], prompt: str, seed: int, w: int, h: int) -> list[str]:
+    def preview_prompt(self, spec: Spec, profiles: dict) -> str:
+        """The exact prompt this engine will send (shown on the review screen). Same code path as render()."""
+        name = pick_model(spec)
+        if not RECIPES[name]["refs"]:
+            return assemble_prompt(spec, profiles)
+        with tempfile.TemporaryDirectory(prefix="pg-sdcpp-prev-") as td:
+            _, notes = self.build_refs(spec, False, Path(td))
+        return instruction_prompt(spec, profiles, notes)
+
+    def command(self, name: str, spec: Spec, mode: str, out: Path, ref_paths: list[Path], prompt: str, seed: int, w: int, h: int,
+                negative: str = "") -> list[str]:
         r, f = RECIPES[name], recipe_files(name)
         settings = config.load_settings()
         draft = mode == "draft"
-        cmd = [binary(), "--diffusion-model", str(f["diffusion"]), "--llm", str(f["llm"]), "--vae", str(f["vae"]),
-               "-p", prompt, "--cfg-scale", str(r["cfg"]), "--steps", str(3 if (draft and name == "klein") else r["steps"]),
-               "-W", str(w), "-H", str(h), "--seed", str(seed), "-o", str(out), "-t", str(int(settings["threads"])), "-v"]
+        if r.get("kind") == "sd15":      # classic SD 1.5: one checkpoint + VAE, negative prompt, sampler/steps/CFG from the spec
+            sampler, sched = SAMPLER_FLAGS.get(spec.sampling.sampler, SAMPLER_FLAGS["dpmpp_2m_karras"])
+            steps = 12 if draft else spec.sampling.steps
+            cmd = [binary(), "-m", str(f["checkpoint"]), "--vae", str(f["vae"]), "-p", prompt, "-n", negative,
+                   "--cfg-scale", str(spec.sampling.cfg), "--steps", str(steps), "--sampling-method", sampler,
+                   "-W", str(w), "-H", str(h), "--seed", str(seed), "-o", str(out), "-t", str(int(settings["threads"])), "-v"]
+            if sched:
+                cmd += ["--scheduler", sched]
+        else:
+            cmd = [binary(), "--diffusion-model", str(f["diffusion"]), "--llm", str(f["llm"]), "--vae", str(f["vae"]),
+                   "-p", prompt, "--cfg-scale", str(r["cfg"]), "--steps", str(3 if (draft and name == "klein") else r["steps"]),
+                   "-W", str(w), "-H", str(h), "--seed", str(seed), "-o", str(out), "-t", str(int(settings["threads"])), "-v"]
         for rp in ref_paths:
             cmd += ["-r", str(rp)]
         for flag in ("--offload-to-cpu", "--diffusion-fa", "--vae-tiling"):     # memory savers: use whichever this build knows
             if supports(flag):
                 cmd.append(flag)
+        if settings.get("sdcpp_backend") and supports("--backend"):
+            cmd += ["--backend", str(settings["sdcpp_backend"])]    # the Vega 3 iGPU loses the device under load: default cpu
+        if settings.get("sdcpp_mmap") and supports("--mmap"):
+            cmd.append("--mmap")                                       # map weights from disk instead of copying them into RAM
+        # "cpu" keeps weights in RAM (mmap'd). The "disk" mode makes this sd-cli refuse ("RAM weight capacity exceeded")
+        # whenever free RAM is under the model size, which is always the case on this 5.7 GB machine. Verified 2026-11-30.
+        if supports("--params-backend"):
+            cmd += ["--params-backend", "disk" if settings.get("sdcpp_weights_on_disk") else "cpu"]
         return cmd
 
     def render(self, spec: dict, mode: str, ctx: JobContext) -> list[tuple[Image.Image, float]]:
@@ -163,6 +196,9 @@ class SDCpp:
         name = pick_model(s)
         ready, why = recipe_ready(name)
         if not ready:
+            raise RuntimeError(why)
+        ok, why = ramguard.require_free(ramguard.SDCPP_MIN_FREE_GB, RECIPES[name]["label"])
+        if not ok:
             raise RuntimeError(why)
         draft = mode == "draft"
         w, h = draft_size(s.output.width, s.output.height) if draft else (s.output.width, s.output.height)
@@ -175,9 +211,13 @@ class SDCpp:
                 tmp = Path(td)
                 ctx.stage("Preparing faces", f"image {n + 1}/{s.output.count}")
                 ref_paths, notes = self.build_refs(s, draft, tmp) if RECIPES[name]["refs"] else ([], [])
-                prompt = instruction_prompt(s, profiles, notes) if RECIPES[name]["refs"] else assemble_prompt(s, profiles)
+                sn = s
+                if s.expressions and n < len(s.expressions):          # same seed, different face expression
+                    sn = s.model_copy(deep=True)
+                    sn.prompt.subject = f"{s.expressions[n]} expression, " + sn.prompt.subject
+                prompt = instruction_prompt(sn, profiles, notes) if RECIPES[name]["refs"] else assemble_prompt(sn, profiles)
                 out = tmp / "out.png"
-                cmd = self.command(name, s, mode, out, ref_paths, prompt, s.sampling.seed + n, w, h)
+                cmd = self.command(name, s, mode, out, ref_paths, prompt, s.sampling.seed + (0 if s.expressions else n), w, h, s.prompt.negative if RECIPES[name].get("kind") == "sd15" else "")
                 ctx.stage("Loading models", f"{RECIPES[name]['label']}: {len(ref_paths)} reference image(s)")
                 self._run(cmd, ctx, out)
                 ctx.stage("Decoding")
@@ -191,6 +231,12 @@ class SDCpp:
                     if r.role == "location_exact" and r.box and refs.exists(r.id):
                         img = placement.composite_into_location(img, Image.open(refs.image_path(r.id)), r.box)
                         break
+            if not draft:
+                from .. import swap
+                try:
+                    img = swap.apply(img, s, Library(), ctx)
+                except Exception as e:                         # the picture is already drawn: never lose it to a failed face swap
+                    ctx.stage("Identity lock", f"face swap failed, kept the unswapped image ({type(e).__name__}: {e})")
             ctx.stage("Saving")
             results.append((img, time.time() - t0))
         return results
@@ -198,7 +244,7 @@ class SDCpp:
     def _run(self, cmd: list[str], ctx: JobContext, out: Path) -> None:
         """Run sd-cli, translate its progress output into UI progress, honour Cancel."""
         log = Path(tempfile.gettempdir()) / "photogen-sdcpp.log"
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, errors="replace")
         tail: list[str] = []
         sampling = False
         try:
@@ -214,12 +260,13 @@ class SDCpp:
                 elif "decoding" in line.lower():
                     ctx.stage("Decoding")
                 ctx.check()
-        except Cancelled:
+        except BaseException:                  # Cancel, or any error while reading: never leave sd-cli running
             proc.terminate()
             try:
                 proc.wait(10)
             except subprocess.TimeoutExpired:
                 proc.kill()
+                proc.wait()
             raise
         code = proc.wait()
         log.write_text("\n".join(tail))

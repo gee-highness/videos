@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ccr-81a6f128-hcoe5x]
-    paths: [.github/workflows/arch-packages.yml]
+    paths: [.github/workflows/arch-packages.yml, packaging/arch/**]
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,9 @@ jobs:
     container:
       image: archlinux:base-devel
     steps:
+      - name: Install git (needed by checkout)
+        run: pacman -Syu --noconfirm git
+      - uses: actions/checkout@v4
       - name: Prepare builder
         run: |
           pacman -Syu --noconfirm git sudo
@@ -28,6 +31,12 @@ jobs:
               (cd $p && makepkg -s --noconfirm && cp ./*.pkg.tar.zst ~/out/) || echo "FAILED: $p"
             done
             ls -l ~/out'
+      - name: Build photogen itself
+        run: |
+          cp -r "$GITHUB_WORKSPACE" /home/builder/photogen-src
+          chown -R builder /home/builder/photogen-src
+          # -d: its AUR deps are built above but not installed here; the package is plain files
+          su builder -c 'cd ~/photogen-src/packaging/arch && makepkg -df --noconfirm && cp ./*.pkg.tar.zst ~/out/ && ls -l ~/out'
       - uses: actions/upload-artifact@v4
         with:
           name: photogen-arch-packages

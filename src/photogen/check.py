@@ -103,7 +103,7 @@ def run_checks(spec: Spec, lib: Library, settings: dict, engine_available: bool 
         if r.role == "pose" and pose_ref is None:
             pose_ref = (r, refs_mod.get(r.id))
         if r.role == "location_exact" and not r.box:
-            qs.append(Question(f"nobox:{r.id}", "block", "Where in the location photo should the person stand? Drag a box on the photo.", "refs"))
+            qs.append(Question(f"nobox:{r.id}", "block", "Where in the location photo should the person stand? On the composition board, drag the blue box (or drag anywhere to draw one).", "refs"))
 
     pose_people = pose_ref[1]["people"] if pose_ref else 0
     if pose_ref:
@@ -161,6 +161,24 @@ def run_checks(spec: Spec, lib: Library, settings: dict, engine_available: bool 
     if spec.model == "zimage" and (sel or any(r.role in ("pose", "outfit") for r in spec.refs)):
         qs.append(Question("zimage_refs", "block", "Z-Image can't use face, pose or outfit references, so the saved face would not appear. Use FLUX.2 klein for this image, or remove the people and references.", "output",
                            [_opt("Switch to FLUX.2 klein", ("model", "klein"))]))
+    if spec.model in ("klein", "zimage", "realistic"):
+        from .engines import sdcpp
+        ok, why = sdcpp.recipe_ready(spec.model)
+        if not ok and sdcpp.binary():
+            qs.append(Question("model_missing", "block", f"The {sdcpp.RECIPES[spec.model]['label']} model isn't downloaded yet. In a terminal, run: ./photogen models install --group "
+                               f"{spec.model if spec.model != 'realistic' else 'realistic'}  (then reload this page).", "output",
+                               [_opt("Use Automatic instead", ("model", "auto"))]))
+    if spec.model == "realistic":
+        from . import swap
+        if sel and not (spec.post.identity_lock and swap.available()):
+            qs.append(Question("realistic_face", "warn", "Realistic Vision can't copy your saved face photos, so the face will be loose. To put their real face on every image "
+                               "(the same face as FLUX), run once: ./photogen models install --group identity  and keep Identity lock on."))
+        bare = [c.slug for c in spec.characters if c.slug in profiles and not any((profiles[c.slug].get("tags") or {}).values())]
+        for slug in bare:
+            qs.append(Question("realistic_nodesc", "warn", f"{profiles[slug]['name']} has no description yet, so Realistic Vision has nothing to keep them consistent. "
+                               "Open People, choose them and press \"Describe from photos\", then correct the fields."))
+        if any(r.role for r in spec.refs):
+            qs.append(Question("realistic_refs", "warn", "This model ignores pose, location and outfit photos. Describe them in words instead, or use FLUX.2 klein."))
     if spec.model in ("klein", "auto"):
         n_refs = len(sel) + sum(1 for r in spec.refs if r.role)
         if n_refs > 4:

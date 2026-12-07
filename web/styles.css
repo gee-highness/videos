@@ -217,3 +217,20 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line-2); borde
 .btn.iconbtn svg { flex: none; }
 a.btn { color: inherit; text-decoration: none; }
 .lightbox .im video { max-width: 100%; max-height: 100%; }
+
+/* touch: every control is at least 40px tall so it can be hit with a thumb */
+@media (pointer: coarse), (max-width: 760px) {
+  .btn, select, input:not([type=range]):not([type=checkbox]):not([type=radio]):not(.sr), .chip.btn, .seg button, .tabs button { min-height: 40px; }
+  .btn.sm, .btn.iconbtn { min-width: 40px; min-height: 40px; }
+  button.chip, .chips button, [data-act=chip] { min-height: 36px; padding-inline: 12px; }
+  .sw { min-width: 46px; min-height: 28px; }
+}
+@media (max-width: 760px) {
+  /* the sticky action bar must not eat a fifth of the screen: status + one row of buttons, no estimate chips */
+  .bar { flex-wrap: wrap; gap: 6px 8px; padding: 8px 12px; }
+  .bar .chip { display: none; }
+  .bar .status { flex: 1 1 100%; font-size: 13px; }
+  .bar .grow { display: none; }
+  .bar .btn { flex: 1 1 auto; }
+  .bar .btn.primary { flex: 2 1 auto; }
+}

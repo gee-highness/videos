@@ -50,10 +50,12 @@ const ASPECTS = {
 };
 const CAMERA_CHIPS = ['35mm photo', '85mm portrait lens', 'close-up portrait', 'medium shot', 'full body shot', 'eye level', 'low angle', 'shallow depth of field', 'candid photo'];
 const LIGHT_CHIPS = ['golden hour', 'soft window light', 'overcast daylight', 'studio softbox', 'neon night', 'backlit', 'candlelight'];
+const EXPRESSIONS = ['smiling', 'laughing', 'neutral', 'serious', 'sad', 'surprised', 'angry', 'sultry', 'shy', 'winking'];
 const MODELS = [
   ['auto', 'Automatic', 'Best installed model for what you asked'],
   ['klein', 'FLUX.2 klein', 'Best likeness: uses your saved faces, pose and location photos directly'],
   ['zimage', 'Z-Image Turbo', 'Maximum realism from text only. Cannot use saved faces'],
+  ['realistic', 'Realistic Vision (SD 1.5)', 'Fast photoreal model that handles adult and nude subjects. The face comes from the description, not your saved photos'],
   ['sd15', 'SD 1.5 (light)', 'Lightest and fastest to set up. Lower realism, face is swapped in afterwards'],
 ];
 const ROLES = [['', 'Choose what it\'s for…'], ['pose', 'Pose'], ['location_inspiration', 'Location: inspiration'], ['location_exact', 'Location: exact place'], ['location_layout', 'Location: same layout'], ['outfit', 'Outfit / style']];
@@ -217,8 +219,25 @@ function paintBoard() {
   bindPlace();
 }
 function bindPlace() {
-  const pl = $('#place'), board = $('#board'); if (!pl) return;
+  const pl = $('#place'), board = $('#board'); if (!board) return;
   const ref = S.spec.refs.find(r => r.role === 'location_exact');
+  if (ref && !pl) { // no box yet (or it was lost): draw one by dragging anywhere on the board
+    board.style.cursor = 'crosshair'; board.style.touchAction = 'none';
+    board.onpointerdown = e => {
+      e.preventDefault(); board.setPointerCapture(e.pointerId);
+      const r = board.getBoundingClientRect(), x0 = (e.clientX - r.left) / r.width, y0 = (e.clientY - r.top) / r.height, clamp = v => Math.min(1, Math.max(0, v));
+      board.onpointermove = m => {
+        const x1 = clamp((m.clientX - r.left) / r.width), y1 = clamp((m.clientY - r.top) / r.height);
+        ref.box = [Math.min(x0, x1), Math.min(y0, y1), Math.max(.08, Math.abs(x1 - x0)), Math.max(.08, Math.abs(y1 - y0))];
+        ref.box[2] = Math.min(ref.box[2], 1 - ref.box[0]); ref.box[3] = Math.min(ref.box[3], 1 - ref.box[1]);
+        board.querySelector('.drawbox')?.remove();
+        board.insertAdjacentHTML('beforeend', `<div class="place drawbox" style="left:${ref.box[0] * 100}%;top:${ref.box[1] * 100}%;width:${ref.box[2] * 100}%;height:${ref.box[3] * 100}%;pointer-events:none"></div>`);
+      };
+      board.onpointerup = () => { board.onpointermove = board.onpointerup = null; if (ref.box) specChanged(true); };
+    };
+    return;
+  }
+  if (!pl) return;
   pl.onpointerdown = e => {
     e.preventDefault(); pl.setPointerCapture(e.pointerId);
     const r = board.getBoundingClientRect(), b = [...ref.box], resize = e.offsetX > pl.offsetWidth - 16 && e.offsetY > pl.offsetHeight - 16, sx = e.clientX, sy = e.clientY;
@@ -233,26 +252,30 @@ function bindPlace() {
 }
 
 function paintPrompt() {
+  const flux = S.state.engine.active === 'sdcpp' && !['sd15', 'realistic'].includes(S.spec.model);
   const el = $('#c-prompt'); if (!el) return; const p = S.spec.prompt;
   const chips = (target, list) => `<div class="row wrap" style="gap:5px">${list.map(v => `<button class="chip" data-act="chip" data-target="${target}" data-val="${esc(v)}">+ ${esc(v)}</button>`).join('')}</div>`;
   el.innerHTML = `<h3>What</h3><div class="col" style="gap:12px">
     <div class="field"><label for="p-subject">Who is doing what <span class="faint">(outfit, expression, action)</span></label><textarea id="p-subject" data-bind="prompt.subject" placeholder="wearing a white linen dress, laughing, looking at the camera">${esc(p.subject)}</textarea></div>
+    <div class="field"><label>Expressions <span class="faint">(pick several: one image each, same scene and seed, the same face on all)</span></label>
+      <div class="row wrap" style="gap:5px">${EXPRESSIONS.map(v => `<button class="chip ${(S.spec.expressions || []).includes(v) ? 'on' : ''}" aria-pressed="${(S.spec.expressions || []).includes(v)}" data-act="expr" data-val="${v}">${v}</button>`).join('')}</div></div>
     <div class="field"><label for="p-scene">Place &amp; mood</label><input type="text" id="p-scene" data-bind="prompt.scene" value="${esc(p.scene)}" placeholder="beach at golden hour"></div>
     <div class="field"><label for="p-camera">Camera &amp; framing</label><input type="text" id="p-camera" data-bind="prompt.camera" value="${esc(p.camera)}" placeholder="35mm photo, medium shot">${chips('prompt.camera', CAMERA_CHIPS)}</div>
     <div class="field"><label for="p-light">Lighting</label><input type="text" id="p-light" data-bind="prompt.lighting" value="${esc(p.lighting)}" placeholder="warm backlight">${chips('prompt.lighting', LIGHT_CHIPS)}</div>
     <details><summary>Advanced</summary><div class="col" style="margin-top:8px">
+      ${flux ? `<div class="hint">FLUX.2 / Z-Image use fixed settings (4–8 steps, no sampler, CFG or avoid-list). Those controls are hidden because they would do nothing.</div>` : ''}
       <div class="field"><label>Extra details</label><input type="text" data-bind="prompt.extra" value="${esc(p.extra)}"></div>
-      <div class="field"><label>Avoid (negative prompt)</label><textarea data-bind="prompt.negative" placeholder="(default list is used)">${esc(p.negative ?? S.check?.spec.prompt.negative ?? '')}</textarea></div>
-      <div class="row"><div class="field grow"><label>Sampler</label><select data-bind="sampling.sampler">${['dpmpp_2m_karras', 'euler_a', 'ddim'].map(s => `<option ${S.spec.sampling.sampler === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+${flux ? '' : `      <div class="field"><label>Avoid (negative prompt)</label><textarea data-bind="prompt.negative" placeholder="(default list is used)">${esc(p.negative ?? S.check?.spec.prompt.negative ?? '')}</textarea></div>`}
+${flux ? '' : `      <div class="row"><div class="field grow"><label>Sampler</label><select data-bind="sampling.sampler">${['dpmpp_2m_karras', 'euler_a', 'ddim'].map(s => `<option ${S.spec.sampling.sampler === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
         <div class="field grow"><label>Steps <span data-out>${S.spec.sampling.steps}</span></label><input type="range" min="10" max="50" value="${S.spec.sampling.steps}" data-bind="sampling.steps" data-type="num"></div></div>
-      <div class="field"><label>Prompt adherence (CFG) <span data-out>${S.spec.sampling.cfg}</span></label><input type="range" min="2" max="12" step="0.5" value="${S.spec.sampling.cfg}" data-bind="sampling.cfg" data-type="num"></div>
+      <div class="field"><label>Prompt adherence (CFG) <span data-out>${S.spec.sampling.cfg}</span></label><input type="range" min="2" max="12" step="0.5" value="${S.spec.sampling.cfg}" data-bind="sampling.cfg" data-type="num"></div>`}
       <div class="row"><div class="field grow"><label>Seed</label><input type="number" data-bind="sampling.seed" data-type="num" value="${S.spec.sampling.seed}"></div><button class="btn iconbtn" style="margin-top:18px" data-act="dice" aria-label="New random seed">${icon('dice')}</button></div>
       <div class="field"><label>Upscale the final</label><select data-bind="post.upscale">${[['none', 'No'], ['1.5x', '1.5x'], ['2x', '2x']].map(([v, l]) => `<option value="${v}" ${S.spec.post.upscale === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="row between"><div><label class="muted">Check the face matches afterwards</label><div class="hint">Scores the result against the saved person (needs the real face model)</div></div><button class="sw ${S.spec.post.verify_likeness ? 'on' : ''}" data-act="togglepost" data-k="verify_likeness" role="switch" aria-checked="${!!S.spec.post.verify_likeness}" aria-label="Likeness check"></button></div>
       <div class="field"><label>If the face doesn't match, try again up to</label><select data-bind="post.auto_retry" data-type="num">${[0, 1, 2].map(n => `<option value="${n}" ${S.spec.post.auto_retry === n ? 'selected' : ''}>${n === 0 ? 'Never' : n + (n > 1 ? ' times' : ' time')}</option>`).join('')}</select></div>
-      <div class="row between"><div><label class="muted">Fast mode (SD 1.5 only)</label><div class="hint">About 3x quicker, slightly less fine detail</div></div><button class="sw ${S.spec.sampling.fast ? 'on' : ''}" data-act="togglefast" role="switch" aria-checked="${!!S.spec.sampling.fast}" aria-label="Fast mode"></button></div>
+${flux ? '' : `      <div class="row between"><div><label class="muted">Fast mode (SD 1.5 only)</label><div class="hint">About 3x quicker, slightly less fine detail</div></div><button class="sw ${S.spec.sampling.fast ? 'on' : ''}" data-act="togglefast" role="switch" aria-checked="${!!S.spec.sampling.fast}" aria-label="Fast mode"></button></div>
       <div class="row between"><label class="muted">Lock the face to the saved person after rendering</label><button class="sw ${S.spec.post.identity_lock ? 'on' : ''}" data-act="togglepost" data-k="identity_lock" role="switch" aria-checked="${S.spec.post.identity_lock}" aria-label="Identity lock"></button></div>
-      <div class="field"><label>Face cleanup</label><select data-bind="post.face_restore">${['none', 'codeformer', 'gfpgan'].map(s => `<option ${S.spec.post.face_restore === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="field"><label>Face cleanup</label><select data-bind="post.face_restore">${['none', 'codeformer', 'gfpgan'].map(s => `<option ${S.spec.post.face_restore === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`}
       <div class="field"><label>Write the whole prompt yourself <span class="faint">(replaces the assembled one)</span></label><textarea data-bind="prompt.override">${esc(p.override)}</textarea></div>
     </div></details></div>`;
 }
@@ -266,11 +289,11 @@ function paintRefs() {
       <div class="col" style="gap:6px"><div class="small muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.name)}</div>
         <select data-bind="refs.${i}.role" data-type="role" aria-label="Reference role">${ROLES.map(([v, l]) => `<option value="${v}" ${(r.role || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <button class="btn ghost iconbtn" data-act="rmref" data-i="${i}" aria-label="Remove reference">${icon('x')}</button>
-      ${r.role ? `<div class="more"><div class="field"><label>Influence <span data-out>${Math.round(r.strength * 100)}%</span></label><input type="range" min="0" max="1" step="0.05" value="${r.strength}" data-bind="refs.${i}.strength" data-type="num" data-fmt="pct"></div>
+      ${r.role ? `<div class="more">${S.state.engine.active === 'sdcpp' && S.spec.model !== 'sd15' ? '' : `<div class="field"><label>Influence <span data-out>${Math.round(r.strength * 100)}%</span></label><input type="range" min="0" max="1" step="0.05" value="${r.strength}" data-bind="refs.${i}.strength" data-type="num" data-fmt="pct"></div>`}
         ${r.role === 'pose' ? `<div class="field"><label>People in this photo</label><div class="row"><button class="btn sm iconbtn" data-act="people" data-id="${m.id}" data-d="-1">−</button><b style="min-width:20px;text-align:center">${m.people || '?'}</b><button class="btn sm iconbtn" data-act="people" data-id="${m.id}" data-d="1">+</button></div></div>
           <div class="field"><label>Body shown</label><select data-act-change="body" data-id="${m.id}">${['unknown', 'full', 'half', 'head'].map(b => `<option ${m.body === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
           <div class="row"><button class="sw ${r.mirror ? 'on' : ''}" data-act="mirror" data-i="${i}" role="switch" aria-checked="${!!r.mirror}" aria-label="Mirror pose"></button><span class="small muted">Mirror pose</span></div>` : ''}
-        ${r.role === 'location_exact' ? `<div class="hint" style="grid-column:1/3">Drag the blue box on the board to where the person should stand.</div>` : ''}</div>` : ''}
+        ${r.role === 'location_exact' ? `<div class="hint" style="grid-column:1/3">Drag the blue box on the board to where the person should stand. (No box? Drag anywhere on the board to draw one.)</div>` : ''}</div>` : ''}
     </div>`;
   }).join('');
   el.innerHTML = `<h3>References</h3><div class="col">${cards}
@@ -348,6 +371,7 @@ const actions = {
   aspect: el => { const a = ASPECTS[el.dataset.a]; const cur = tierNow(); [S.spec.output.width, S.spec.output.height] = a[cur]; specChanged(true); },
   tier: el => { const cur = Object.entries(ASPECTS).find(([, t]) => Object.values(t).some(([w, h]) => w === S.spec.output.width && h === S.spec.output.height)); const a = ASPECTS[cur ? cur[0] : '2:3']; [S.spec.output.width, S.spec.output.height] = a[el.dataset.t]; specChanged(true); },
   count: el => { S.spec.output.count = Math.min(8, Math.max(1, S.spec.output.count + +el.dataset.d)); specChanged(true); },
+  expr: el => { const v = el.dataset.val, cur = S.spec.expressions || []; S.spec.expressions = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; if (S.spec.expressions.length) S.spec.output.count = S.spec.expressions.length; paintPrompt && paintPrompt(); specChanged(false); },
   chip: el => { const t = el.dataset.target, [a, b] = t.split('.'); const cur = S.spec[a][b].trim(); S.spec[a][b] = cur ? cur.replace(/,\s*$/, '') + ', ' + el.dataset.val : el.dataset.val; const inp = $(`[data-bind="${t}"]`); if (inp) inp.value = S.spec[a][b]; specChanged(false); },
   dice: () => { S.spec.sampling.seed = rnd(); paintPrompt(); specChanged(false); },
   togglefast: () => { S.spec.sampling.fast = !S.spec.sampling.fast; paintPrompt(); specChanged(false); },
@@ -375,6 +399,9 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  // div/span "buttons" (drop zones, tiles) must work from the keyboard like real buttons
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[role=button][data-act]:not(button)')) { e.preventDefault(); e.target.click(); return; }
+  if (e.key === 'Escape' && !$('#modal').innerHTML && S.pickerOpen) { S.pickerOpen = false; return paintWho(); }
   if (e.key === 'Escape' && $('#modal').innerHTML) return closeModal();
   if (S.lightbox && !typing) { if (e.key === 'ArrowLeft') lbStep(-1); if (e.key === 'ArrowRight') lbStep(1); }
   if (typing || e.metaKey || e.ctrlKey) return;
@@ -401,7 +428,7 @@ function paintReview(open) {
   const c = S.check; if (!c) return;
   const f = c.estimate.final, d = c.estimate.draft, demo = c.engine.demo;
   const warns = c.questions.filter(q => q.severity !== 'block');
-  const refs = S.spec.refs.filter(r => r.role).map(r => { const m = refMeta(r.id); return m ? `<div class="row" style="gap:8px"><img src="${m.url}" alt="" style="width:38px;height:48px;object-fit:cover;border-radius:5px"><div><div class="small"><b>${esc((ROLES.find(x => x[0] === r.role) || [])[1] || r.role)}</b></div><div class="small muted">${Math.round(r.strength * 100)}% influence</div></div></div>` : ''; }).join('');
+  const refs = S.spec.refs.filter(r => r.role).map(r => { const m = refMeta(r.id); return m ? `<div class="row" style="gap:8px"><img src="${m.url}" alt="" style="width:38px;height:48px;object-fit:cover;border-radius:5px"><div><div class="small"><b>${esc((ROLES.find(x => x[0] === r.role) || [])[1] || r.role)}</b></div>${S.state.engine.active === 'sdcpp' && S.spec.model !== 'sd15' ? '' : `<div class="small muted">${Math.round(r.strength * 100)}% influence</div>`}</div></div>` : ''; }).join('');
   const who = S.spec.characters.map(cs => charBy(cs.slug)).filter(Boolean);
   const html = `<div class="modal" role="dialog" aria-modal="true" aria-label="Review before generating">
     <header><h2 class="grow">Review before generating</h2><button class="btn ghost iconbtn" data-act="close" aria-label="Close">${icon('x')}</button></header>
@@ -409,7 +436,7 @@ function paintReview(open) {
       <p class="summary">${esc(c.summary)}</p>
       ${demo ? `<div class="demo">Demo engine: this will make a placeholder picture in a few seconds. The time estimates below are what the real engine would need.</div>` : ''}
       <div class="row wrap" style="gap:14px">${who.map(p => `<div class="row">${p.cover ? `<img class="avatar" src="${p.cover}" alt="">` : `<div class="avatar">${esc(p.name[0])}</div>`}<b>${esc(p.name)}</b></div>`).join('') || '<span class="muted">Anonymous person</span>'}${refs}</div>
-      <div><div class="lbl" style="margin-bottom:5px">The exact prompt that will be used</div><div class="promptbox mono">${esc(c.prompt)}</div><div class="promptbox mono" style="margin-top:6px"><span class="faint">Avoid:</span> ${esc(c.spec.prompt.negative)}</div></div>
+      <div><div class="lbl" style="margin-bottom:5px">The exact prompt that will be used</div><div class="promptbox mono">${esc(c.prompt)}</div>${c.negative_used === false ? `<div class="small muted" style="margin-top:6px">This model ignores an "avoid" list, so none is sent.</div>` : `<div class="promptbox mono" style="margin-top:6px"><span class="faint">Avoid:</span> ${esc(c.spec.prompt.negative)}</div>`}</div>
       <div class="facts">
         <div class="fact"><b>${c.spec.output.width}×${c.spec.output.height}</b><span>${c.spec.output.count} image${c.spec.output.count > 1 ? 's' : ''}</span></div>
         <div class="fact"><b>${fmtMin(d.minutes)}</b><span>Draft (${d.size.join('×')}, ${d.steps} steps)</span></div>
@@ -436,3 +463,15 @@ const submitJob = safe(async mode => {
 
 const viewActions = {};
 window.addEventListener('load', () => boot());
+
+
+/* Accessible names: any field without a label gets one from the nearest visible label or title, so screen readers never hear "edit text". */
+function nameFields() {
+  document.querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]), textarea:not([aria-label]), select:not([aria-label])').forEach(el => {
+    if (el.labels?.length) return;
+    const box = el.closest('.field, .row, .col, label') || el.parentElement;
+    const lab = box?.querySelector('label, b, .lbl'); const t = (lab?.textContent || el.placeholder || el.title || '').replace(/\s+/g, ' ').trim();
+    el.setAttribute('aria-label', t.slice(0, 80) || (el.dataset.bind || el.dataset.setting || el.type || 'field').replace(/[._-]/g, ' '));
+  });
+}
+new MutationObserver(() => { clearTimeout(nameFields.t); nameFields.t = setTimeout(nameFields, 60); }).observe(document.body, { childList: true, subtree: true });

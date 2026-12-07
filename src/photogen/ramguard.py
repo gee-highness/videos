@@ -21,5 +21,28 @@ def check(peak_gb: float, ram: dict | None = None) -> tuple[bool, str]:
     return True, ""
 
 
+def over_ceiling(peak_gb: float) -> bool:
+    return peak_gb > HARD_CEILING_GB + 0.3
+
+
 def smaller_size(width: int, height: int, factor: float = 0.75) -> tuple[int, int]:
     return max(256, round(width * factor / 8) * 8), max(256, round(height * factor / 8) * 8)
+
+
+SDCPP_FULL_GB = 2.7       # free RAM at which sd-cli can keep the 2.46 GB FLUX weights resident
+SDCPP_MIN_FREE_GB = 1.0   # below this even streaming the weights from disk will thrash: refuse
+
+
+def require_free(min_gb: float, what: str = "This render", ram: dict | None = None) -> tuple[bool, str]:
+    """Plain available RAM only (no swap share). Refuses only when there is really no room."""
+    ram = ram or system_ram()
+    if not ram.get("total_gb") or ram["available_gb"] >= min_gb:
+        return True, ""
+    return False, (f"{what} needs at least {min_gb:.1f} GB of free RAM but only {ram['available_gb']:.1f} GB is free. "
+                   "Close the browser and other big apps, then try again.")
+
+
+def stream_weights(ram: dict | None = None) -> bool:
+    """True when free RAM is too low to hold the model, so sd-cli should stream weights from disk (slower, but it runs)."""
+    ram = ram or system_ram()
+    return bool(ram.get("total_gb")) and ram["available_gb"] < SDCPP_FULL_GB

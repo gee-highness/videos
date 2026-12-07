@@ -41,3 +41,7 @@ A code-driven cartoon studio: every picture is drawn in SVG by small JavaScript 
 - No politics, monarchy, religion as a joke, tribal or national stereotypes, xenophobia, real people or businesses, load-shedding jokes (dated). Local-language lines only after a native speaker checks them.
 - The cloud session cannot reach the Edge voices; the user makes them in Termux. Never fake a voice or ship a video with a silent line.
 - Never claim you listened to the audio: you can only measure it. Say so, and ask the user to judge the sound.
+
+
+## Picture-word sync (hard rule)
+Whatever is named on screen must be shown at the moment it is said, in order. See `docs/SYNC.md` (essays use `[cue "words"]`; for cartoons, one beat or panel per named thing). Missing visual = build it (Blender kit in `essay/blender/`), never skip it.

@@ -59,6 +59,8 @@ function parse() {
       else if (fx) (sh.sfx ||= []).push({ name: fx[1], at: fx[2] || '0', vol: fx[3] ? +fx[3] : 1 });
       else sh.pause = +pz[1];
       continue; }
+    const cueM = /^\[cue\s+"([^"]+)"\]\s*(.*)$/.exec(l); // [cue "his cars"] <picture>: the picture changes at the moment those words are spoken
+    if (cueM) { if (!shots.length) throw new Error('[cue] before the first [img] line: ' + l); const sh = shots[shots.length - 1]; (sh.cuts = sh.cuts || []).push({ phrase: cueM[1], prompt: cueM[2].replace(/\{move:\w+\}/, '').trim(), move: (/\{move:(\w+)\}/.exec(cueM[2]) || [])[1] }); continue; }
     const m = /^\[img(?:\s+(same))?\]\s*(.*)$/.exec(l);
     if (m) { shots.push({ section, chapter: pendingChapter, prompt: m[2], same: !!m[1], text: '', move: (/\{move:(\w+)\}/.exec(m[2]) || [])[1] }); pendingChapter = null; shots[shots.length - 1].prompt = m[2].replace(/\{move:\w+\}/, '').trim(); continue; }
     if (!shots.length) throw new Error('Narration before the first [img] line: ' + l.slice(0, 60));
@@ -66,6 +68,7 @@ function parse() {
   }
   // Voice and image files are numbered by shot. A [when] shot (a real clip that is only there when its file is) takes the previous
   // shot's number, so adding clips never renumbers the voices or pictures already recorded.
+  shots.forEach((sh) => { if (!sh.cuts) return; const t = spoken(sh.text).toLowerCase(); sh.cuts.forEach((c) => { c.pos = t.indexOf(c.phrase.toLowerCase()); if (c.pos < 0) throw new Error(`[cue "${c.phrase}"]: those words are not in this shot's narration`); }); sh.cuts.sort((a, b) => a.pos - b.pos); sh.cuts.forEach((c, k) => { c.letter = 'abcdefgh'[k]; c.frac = c.pos / Math.max(1, t.length); }); });
   let counter = 0; shots.forEach((sh) => { if (sh.when) sh.i = Math.max(0, counter - 1); else sh.i = counter++; });
   const style = STYLES[meta.style || 'retro-office'];
   if (!style) throw new Error('Unknown style ' + meta.style + ' (essay/styles.json)');
@@ -77,7 +80,7 @@ const spoken = (t) => t.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
 function plan() {
   const { meta, style, shots } = parse();
   let md = `# ${meta.title || id}: image prompts\n\nMake each image ${style.aspect || '16:9'} and save it as \`projects/${id}/img/NN.png\` (or .jpg/.webp). Shots marked "same image" reuse the one before.\n\nStyle added to every prompt:\n> ${style.prompt}\n\n`;
-  shots.forEach((s) => { const i = s.i; if (s.when && s.same) return; md += `## ${nn(i)}${s.section ? ' · ' + s.section : ''}\n` + (s.same ? '_same image as the shot before_\n\n' : '```\n' + s.prompt + '. ' + style.prompt + '\n```\n') + `Narration: ${spoken(s.text)}\n\n`; });
+  shots.forEach((s) => { const i = s.i; if (s.when && s.same) return; md += `## ${nn(i)}${s.section ? ' · ' + s.section : ''}\n` + (s.same ? '_same image as the shot before_\n\n' : '```\n' + s.prompt + '. ' + style.prompt + '\n```\n') + `Narration: ${spoken(s.text)}\n\n` + (s.cuts || []).map((c) => `### ${nn(i)}${c.letter} · on the words "${c.phrase}"\nSave as \`img/${nn(i)}${c.letter}.png\`\n\`\`\`\n${c.prompt}. ${style.prompt}\n\`\`\`\n\n`).join(''); });
   fs.writeFileSync(path.join(P, 'prompts.md'), md);
   const q = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
   let sh = `# ${meta.title || id}: every voice line. Paste the whole block into Termux (needs: pkg install python zip; pip install edge-tts).\n# Each line retries up to 5 times, and lines already made are skipped, so it is safe to run again. Send back Downloads/${id}-voice.zip\n`;
@@ -193,8 +196,9 @@ function render() {
       if (!img && s.same && lastImg && !(s.media && !s.mhave)) img = lastImg;
       if (!img) { img = path.join(WORK, `ph${nn(s.i)}${vert ? 'v' : ''}.png`); placeholder(img, s.i, (s.media && !s.mhave ? `[${s.media.kind.toUpperCase()} MISSING: media/${s.media.file}${s.media.kind === 'clip' ? ` ${s.media.start}-${s.media.end}s` : ''}] ` : '') + s.prompt, style, W, H); }
       lastImg = img;
-      const L = s.D + (i < use.length - 1 ? XF : 0), N = Math.round(L * FPS), z = style.zoom ?? 0.07, mv = s.move || moves[i % moves.length];
+      const Ltot = s.D + (i < use.length - 1 ? XF : 0), z = style.zoom ?? 0.07, mv0 = s.move || moves[i % moves.length], L = Ltot;
       const grade = style.grade || 'null', base = path.join(WORK, `c${nn(s.i)}${tag}.mp4`), enc = ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '17'];
+      const gen = (img, L, mv, base) => { const N = Math.round(L * FPS);
       if (!vert) {
         const Z = { in: `1+${z}*on/${N}`, out: `${1 + z}-${z}*on/${N}`, panR: `${1 + z}`, panL: `${1 + z}`, up: `${1 + z}`, down: `${1 + z}`, hold: '1' }[mv] || `1+${z}*on/${N}`;
         const X = { panR: `(iw-iw/zoom)*on/${N}`, panL: `(iw-iw/zoom)*(1-on/${N})` }[mv] || 'iw/2-(iw/zoom/2)';
@@ -206,6 +210,16 @@ function render() {
         const Z = { in: `1+${z}*on/${N}`, out: `${1 + z}-${z}*on/${N}`, panR: `1+${z / 2}*on/${N}`, panL: `1+${z / 2}*on/${N}`, up: `${1 + z}`, down: `${1 + z}`, hold: '1' }[mv] || `1+${z}*on/${N}`;
         const Y = { up: `(ih-ih/zoom)*(1-on/${N})`, down: `(ih-ih/zoom)*on/${N}` }[mv] || 'ih/2-(ih/zoom/2)';
         ff(['-loop', '1', '-framerate', String(FPS), '-t', T, '-i', img, '-vf', `scale=-2:${ch}:force_original_aspect_ratio=increase,crop=${cw}:${ch}:x='(iw-${cw})*${pan}':y=0,zoompan=z='${Z}':x='iw/2-(iw/zoom/2)':y='${Y}':d=1:s=${W}x${H}:fps=${FPS},${grade},format=yuv420p`, '-frames:v', String(N), ...enc, '-pix_fmt', 'yuv420p', base]);
+      } };
+      const cutImgs = (s.cuts || []).map((c) => ['png', 'jpg', 'jpeg', 'webp'].map((e) => path.join(P, 'img', `${nn(s.i)}${c.letter}.${e}`)).find((f) => fs.existsSync(f)) ? c : null).filter(Boolean);
+      if (!cutImgs.length) gen(img, Ltot, mv0, base);
+      else { // word-synced pictures: each [cue] picture is on screen when its words are spoken, then dissolves (0.2 s) to the next
+        const XC = 0.2, segs = [{ img, t: 0, move: mv0 }, ...cutImgs.map((c) => ({ img: ['png', 'jpg', 'jpeg', 'webp'].map((e) => path.join(P, 'img', `${nn(s.i)}${c.letter}.${e}`)).find((f) => fs.existsSync(f)), t: Math.min(Math.max(0.5, c.frac * s.D - 0.1), s.D - 0.5), move: c.move || moves[(i + 1) % moves.length] }))];
+        const o = segs.map((g, k) => (k === 0 ? 0 : g.t - XC * 0.6)), parts = segs.map((g, k) => path.join(WORK, `p${nn(s.i)}_${k}${tag}.mp4`));
+        segs.forEach((g, k) => gen(g.img, k < segs.length - 1 ? o[k + 1] + XC - o[k] : Ltot - o[k], g.move, parts[k]));
+        const a = []; parts.forEach((c) => a.push('-i', c)); let fc = '', prev = '[0:v]';
+        for (let k = 1; k < parts.length; k++) { const out = k === parts.length - 1 ? '[v]' : `[x${k}]`; fc += `${prev}[${k}:v]xfade=transition=fade:duration=${XC}:offset=${o[k].toFixed(3)}${out};`; prev = out; }
+        ff([...a, '-filter_complex', fc.slice(0, -1), '-map', '[v]', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '17', '-pix_fmt', 'yuv420p', '-t', Ltot.toFixed(3), base]);
       }
       s.clip = base;
       if (s.media && s.mhave) { // a screenshot floats over a dimmed picture; a video clip plays full frame (letterboxed over a blurred background when its shape does not fit)
@@ -323,6 +337,8 @@ function check() {
     console.log(`media: ${media.filter((m) => m.have).length} of ${media.length} files in (${media.filter((m) => m.kind === 'clip').length} clips, ${clipSec.toFixed(0)} s of footage, ${media.filter((m) => m.kind === 'shot').length} screenshots)\nmedia missing: ${media.filter((m) => !m.have).map((m) => m.file).join(' ') || 'none'}`);
     if (clipSec > 90) warn.push(`${clipSec.toFixed(0)} s of borrowed footage: keep clips short (under ~90 s in total, each under ~25 s) and always credited.`); }
   console.log(`${shots.length} shots, ${words} words, about ${mmss(t)} (${(words / (t / 60)).toFixed(0)} words a minute)`);
+  shots.forEach((s) => { (s.cuts || []).forEach((c) => { if (!['png', 'jpg', 'jpeg', 'webp'].some((e) => fs.existsSync(path.join(P, 'img', `${nn(s.i)}${c.letter}.${e}`)))) noImg.push(nn(s.i) + c.letter); });
+    const t = spoken(s.text); (t.match(/[^.!?]+[.!?]*/g) || []).forEach((sen) => { const items = (sen.match(/,/g) || []).length; if (items >= 2 && !(s.cuts || []).length) console.log(`SYNC: shot ${nn(s.i)} names several things in one sentence ("${sen.trim().slice(0, 60)}..."): add a [cue "words"] picture for each, in the order they are spoken (docs/SYNC.md).`); }); });
   console.log(`images missing: ${noImg.join(' ') || 'none'}\nvoice missing:  ${noVoice.join(' ') || 'none'}\n\nChapters:`);
   const ch = tl.filter((r) => r.s.chapter); ch.forEach((r, k) => console.log(`  ${mmss(r.S).padStart(5)}  ${r.s.chapter}  (${(((ch[k + 1]?.S ?? t) - r.S) / 60).toFixed(1)} min)`));
   if (!ch.length || ch[0].i !== 0) warn.push('Start the script with a "# Chapter" line so YouTube chapters begin at 0:00.');

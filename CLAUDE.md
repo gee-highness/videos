@@ -38,6 +38,9 @@ Read `HANDOFF.md` first in a new session; it has the current state and next step
 ## v_me / videos bridge
 `photogen vme storyboard|refs|assemble|export` (see HANDOFF.md). Storyboards only write draft specs: every render still needs the user's confirmation. Exports to the public videos repo exclude saved people unless the user says all consented.
 
+## Every video: picture-word sync and crew-grade 3D (hard rule)
+Read `docs/SYNC.md` before scripting any video. What is on screen must match the words being spoken, in order (`[cue "words"]` pictures; `essay check` must show no `SYNC:` lines). Any keyword with no picture means building one in Blender (`essay/blender/kit.py`, cinema camera, physical sky, PBR materials, eased moves) and adding it to the library, never skipping it or using a generic picture. Applies to every video type.
+
 ## Commands (once built)
 ```
 ./photogen serve                 # web app on localhost:7860

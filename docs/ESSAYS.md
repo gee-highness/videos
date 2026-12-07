@@ -132,3 +132,6 @@ Add an entry to `essay/styles.json`: `prompt` (added to every image prompt), `gr
 - A 16:9 picture is cropped to a 9:16 window that slides across it for the pans, so keep the subject near the centre of every AI image.
 - A `[card]` and a `[shot]` on the same shot overlap: use one per shot.
 - Render time roughly doubles with `--vertical` (two picture builds, one audio mix).
+
+## Word-synced pictures: `[cue "words"] picture`
+See `docs/SYNC.md`. The picture changes at the moment those exact words are spoken; files `NNa.jpg`, `NNb.jpg`, in spoken order. `plan` lists their prompts; `check` lists missing ones and warns (`SYNC:`) when a sentence names several things with no cues.

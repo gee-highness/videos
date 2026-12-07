@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, "..", "..", "projects", "es02"))
 sys.path[:0] = [HERE, os.path.join(PROJ, "blender", "stills")]
 import kit; sys.modules["essay_kit"] = kit
-import indoor as I, outdoor as O
+import helpers, indoor as I, outdoor as O
 
 SHOTS = {
     "01": O.house_wide, "01b": O.house_window, "02": O.house_mid, "02b": O.house_push,
@@ -72,9 +72,14 @@ for n, (shot, build) in enumerate(SHOTS.items()):
     try:
         kit.reset()
         O._LEAF.clear()
+        helpers.clear_cache()
         build()
         kit.configure_eevee(1080 if final else 540, 1920 if final else 960, 64 if final else 12, 1)
         sc = bpy.context.scene
+        # 2 GB card at 1080x1920: coarse froxels and fewer shadow rays, or Blender dies with an access violation
+        for key, value in (("volumetric_tile_size", "8"), ("volumetric_samples", 64), ("shadow_ray_count", 2), ("shadow_step_count", 8), ("fast_gi_ray_count", 2)):
+            try: setattr(sc.eevee, key, value)
+            except Exception: pass
         sc.render.use_motion_blur = False
         sc.frame_set(1)
         png = os.path.join(bpy.app.tempdir, shot + ".png")

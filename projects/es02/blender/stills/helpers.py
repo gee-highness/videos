@@ -2,12 +2,84 @@
 import math, random
 import bpy, bmesh
 from mathutils import Vector, Matrix
-from essay_kit import box, cyl, sph, cone, torus, plane, mesh, area, point, spot, aim, haze
+from essay_kit import plane, mesh, area, point, spot, aim, haze
 
 R90 = math.pi / 2
 
 
+# ---------- speed: share materials and primitive meshes (Eevee compiles every material; bpy.ops slows with object count) ----------
+_CACHE = {}
+
+
+def cached(fn):
+    def wrap(*a, **k):
+        key = (fn.__name__, repr(a), repr(sorted(k.items())))
+        if key not in _CACHE: _CACHE[key] = fn(*a, **k)
+        return _CACHE[key]
+    return wrap
+
+
+def clear_cache(): _CACHE.clear()
+
+
+def _place(me, m, loc, rot, scale=(1, 1, 1), smooth=False):
+    o = bpy.data.objects.new("o", me); bpy.context.collection.objects.link(o)
+    o.location = loc; o.rotation_euler = rot; o.scale = scale
+    if m is not None:
+        o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = m
+    return o
+
+
+def _shared(key, build, smooth):
+    if key not in _CACHE:
+        bm = bmesh.new(); build(bm)
+        me = bpy.data.meshes.new(key[0]); bm.to_mesh(me); bm.free()
+        for p in me.polygons: p.use_smooth = smooth
+        if smooth: me.set_sharp_from_angle(angle=math.radians(40))
+        me.materials.append(None)
+        _CACHE[key] = me
+    return _CACHE[key]
+
+
+def box(loc, s, m, rot=(0, 0, 0), bevel=0.02):
+    me = bpy.data.meshes.new("box")
+    x, y, z = s[0] / 2, s[1] / 2, s[2] / 2
+    me.from_pydata([(-x, -y, -z), (x, -y, -z), (x, y, -z), (-x, y, -z), (-x, -y, z), (x, -y, z), (x, y, z), (-x, y, z)], [],
+                   [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    me.materials.append(m)
+    o = _place(me, None, loc, rot)
+    if bevel:
+        md = o.modifiers.new("b", "BEVEL"); md.width = min(bevel, min(s) * 0.45); md.segments = 3
+    return o
+
+
+def cyl(loc, r, d, m, rot=(0, 0, 0), v=48):
+    me = _shared(("cyl", r, d, v), lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=v, radius1=r, radius2=r, depth=d), True)
+    return _place(me, m, loc, rot)
+
+
+def cone(loc, r1, r2, d, m, rot=(0, 0, 0), v=32):
+    me = _shared(("cone", r1, r2, d, v), lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=v, radius1=r1, radius2=r2, depth=d), True)
+    return _place(me, m, loc, rot)
+
+
+def sph(loc, r, m, s=(1, 1, 1)):
+    me = _shared(("sph",), lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1.0), True)
+    return _place(me, m, loc, (0, 0, 0), (r * s[0], r * s[1], r * s[2]))
+
+
+def torus(loc, R, r, m, rot=(0, 0, 0)):
+    def build(bm):
+        n, k = 48, 12
+        vs = [[bm.verts.new(((R + r * math.cos(b)) * math.cos(a), (R + r * math.cos(b)) * math.sin(a), r * math.sin(b)))
+               for b in (2 * math.pi * j / k for j in range(k))] for a in (2 * math.pi * i / n for i in range(n))]
+        for i in range(n):
+            for j in range(k): bm.faces.new((vs[i][j], vs[(i + 1) % n][j], vs[(i + 1) % n][(j + 1) % k], vs[i][(j + 1) % k]))
+    return _place(_shared(("torus", R, r), build, True), m, loc, rot)
+
+
 # ---------- materials ----------
+@cached
 def mat(color, rough=0.55, metal=0.0, scale=8.0, var=0.16, bump=0.1, dist=0.01, stretch=(1, 1, 1), coat=0.0, spec=0.5):
     m = bpy.data.materials.new("m"); m.use_nodes = True
     nd, ln = m.node_tree.nodes, m.node_tree.links
@@ -52,6 +124,7 @@ def brass(rough=0.26): return metal((0.78, 0.52, 0.18), rough)
 def gold(rough=0.24): return metal((0.9, 0.62, 0.19), rough, 40)
 
 
+@cached
 def emit(color, strength=2.0):
     m = bpy.data.materials.new("e"); m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
@@ -62,6 +135,7 @@ def emit(color, strength=2.0):
     return m
 
 
+@cached
 def glass(tint=(0.85, 0.93, 0.95), alpha=0.16, rough=0.03):
     """Thin glass that stays bright in Eevee: mostly see-through, with sharp reflections."""
     m = bpy.data.materials.new("g"); m.use_nodes = True

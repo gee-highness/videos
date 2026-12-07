@@ -181,7 +181,7 @@ def yard(rnd, night=False, lamp=1.0):
             cyl((x, -8.0, 0.5), 0.012, 1.0, iron, v=8); cone((x, -8.0, 1.04), 0.026, 0.001, 0.09, iron, v=8)
         for z in (0.25, 0.85): box((s * 4.2, -8.0, z), (6.5, 0.03, 0.035), iron, bevel=0.004)
     street_lamp(-9.5, -9.8, lamp); street_lamp(10.5, -9.8, lamp)
-    tree(-12.5, 2.0, 11, rnd); tree(13.0, 1.0, 12, rnd, (0.12, 0.06, 0.012)); tree(-17, 12, 13, rnd); tree(17, 14, 12, rnd)
+    tree(-12.5, 2.0, 11, rnd); tree(14.5, 13.0, 12, rnd, (0.12, 0.06, 0.012)); tree(-17, 12, 13, rnd); tree(17, 14, 12, rnd)
     for x, y in ((-24, 6), (24, 7), (-34, 16), (36, 18)):
         w = mat((0.13, 0.08, 0.055), 0.9, scale=3, var=0.3)
         box((x, y, 3), (9, 8, 6), w, bevel=0.03)
@@ -196,13 +196,15 @@ def _dead():
 
 def _dusk(night):
     if night:
-        sky((0.0025, 0.005, 0.016), (0.012, 0.02, 0.05), strength=1.0)
-        area((-22, -24, 24), (0, 0, 3), 2600, (0.42, 0.55, 1.0), 12)
-        area((24, 6, 15), (4, 2, 6), 1100, (0.35, 0.5, 1.0), 6)
+        sky((0.006, 0.012, 0.04), (0.035, 0.055, 0.13), strength=1.0)
+        area((-22, -24, 24), (0, 0, 3), 8000, (0.42, 0.55, 1.0), 12)
+        area((30, -14, 16), (2, 2, 4), 4500, (0.5, 0.62, 1.0), 8)
+        area((24, 6, 15), (4, 2, 6), 2600, (0.35, 0.5, 1.0), 6)
     else:
         sky((0.018, 0.045, 0.13), (0.36, 0.17, 0.13), strength=1.1, band=0.3)
-        area((-20, -26, 18), (0, 0, 3), 4200, (0.5, 0.64, 1.0), 14)
-        area((26, 8, 12), (4, 2, 5), 2600, (1.0, 0.45, 0.25), 7)
+        area((-20, -26, 18), (0, 0, 3), 7000, (0.5, 0.64, 1.0), 14)
+        area((26, 8, 12), (4, 2, 5), 3600, (1.0, 0.45, 0.25), 7)
+        area((28, -16, 10), (4, 2, 4), 2600, (1.0, 0.66, 0.5), 8)
     for x in (-5.8, 3.1, 5.8):
         if not night: area((x, -0.35, 1.9), (x, -4, 0), 35, WARM, 1.0)
 
@@ -210,7 +212,7 @@ def _dusk(night):
 def _house_scene(night=False, lamp=1.0, upstairs=True, view="wide"):
     rnd = house(night, lamp, upstairs); yard(rnd, night, lamp); _dusk(night)
     haze((0, -3, 4), (60, 40, 9), 0.004 if not night else 0.006, (0.65, 0.72, 1.0))
-    if view == "wide": cam((4.5, -33.0, 2.1), (0.0, 0, 4.5), lens=48, fstop=4.0)
+    if view == "wide": cam((21.0, -30.0, 2.3), (1.7, 3.0, 4.4), lens=46, fstop=4.0, focus=(2, 0, 3))
     elif view == "mid": cam((2.2, -19.0, 1.7), (0.0, 0, 3.4), lens=52, fstop=3.2, focus=(0, -1.0, 2.0))
     elif view == "push": cam((0.5, -11.0, 1.6), (0.0, 0, 2.3), lens=55, fstop=2.8, focus=(0, -0.1, 1.6))
     elif view == "door": cam((1.25, -5.0, 1.65), (0.02, -0.1, 1.83), lens=62, fstop=2.2, focus=(0.25, -0.08, 1.6))
@@ -318,7 +320,7 @@ def street_side():
     area((-3, -9, 5), (0, -1, 0.8), 380, (0.62, 0.74, 1.0), 6)
     area((6, -4, 2.5), (1.5, -1.1, 0.8), 130, (1.0, 0.6, 0.35), 2.5)
     haze((0, 3, 1.2), (60, 30, 2.6), 0.012, (1.0, 0.8, 0.65))
-    cam((7.6, -12.6, 1.55), (0.15, -0.6, 1.25), lens=66, fstop=2.8, focus=(1.2, -1.9, 0.7))
+    cam((11.5, -9.6, 1.6), (0.1, -0.7, 1.15), lens=50, fstop=2.8, focus=(2.0, -1.8, 0.7))
 
 
 def _tower(x, y, rnd, lit=0.36, detail=True):
@@ -437,7 +439,7 @@ def _lantern_proto():
     els[0].color = (1.0, 0.72, 0.28, 1); els[1].color = (0.75, 0.13, 0.015, 1)
     mid = els.new(0.45); mid.color = (1.0, 0.36, 0.055, 1)
     ln.new(mr.outputs["Result"], ramp.inputs["Fac"]); ln.new(ramp.outputs["Color"], b.inputs["Emission Color"])
-    b.inputs["Emission Strength"].default_value = 3.6
+    b.inputs["Emission Strength"].default_value = 1.7
     body = lathe([(0.2, -0.42), (0.24, -0.4), (0.34, -0.1), (0.4, 0.2), (0.38, 0.38), (0.25, 0.5), (0.001, 0.55)], skin, (0, 0, -200), flute=0.045, flutes=8, seg=48)
     ring = torus((0, 0, 0), 0.215, 0.015, mat((0.05, 0.02, 0.008), 0.6)); ring.parent = body; ring.location = (0, 0, -0.42)
     flame = sph((0, 0, 0), 0.07, emit((1.0, 0.85, 0.5), 14)); flame.parent = body; flame.location = (0, 0, -0.4)

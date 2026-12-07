@@ -26,7 +26,7 @@ const nn = (i) => String(i + 1).padStart(2, '0');
 
 // ---------- the script ----------
 function parse() {
-  const src = fs.readFileSync(path.join(P, 'script.md'), 'utf8');
+  const src = fs.readFileSync(path.join(P, 'script.md'), 'utf8').replace(/\r\n/g, '\n'); // Windows checkouts
   const meta = {}, body = src.replace(/^---\n([\s\S]*?)\n---\n/, (_, m) => { for (const l of m.split('\n')) { const k = /^(\w+):\s*(.*)$/.exec(l); if (k) meta[k[1]] = k[2].trim(); } return ''; });
   const shots = []; let section = '', pendingChapter = null;
   for (const raw of body.replace(/<!--[\s\S]*?-->/g, '').split('\n')) {
@@ -309,7 +309,7 @@ function render() {
     cards.forEach((c, k) => { const len = (s.d * chars[k]) / sum; cues.push({ a, b: a + len - 0.04, lines: c }); a += len; }); });
   return cues; };
   const cues = cuesFor(style.captions.chars ?? 40);
-  const fontsdir = path.join(__dirname, 'fonts'), sub = (f) => `subtitles=${f}:fontsdir=${fontsdir}`;
+  const fontsdir = path.join(__dirname, 'fonts'), esc = (p) => `'${p.replace(/\\/g, '/').replace(/:/g, '\\:')}'`, sub = (f) => `subtitles=${esc(f)}:fontsdir=${esc(fontsdir)}`; // quoted: Windows drive letters
   fs.writeFileSync(path.join(WORK, 'cap169.ass'), ass(cues, W, H, style, use, meta.host_name || ''));
   const final = path.join(OUT, `${id}.mp4`);
   ff(['-i', vid, '-i', mix, '-vf', sub(path.join(WORK, 'cap169.ass')), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '22', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', final]);

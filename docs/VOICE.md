@@ -30,3 +30,12 @@ Sources at the bottom. Vendor blogs and forum answers, not controlled studies. *
 - edge-tts: https://github.com/rany2/edge-tts ; single-prosody limitation (fork README): https://github.com/liunix61/edge-tts
 - Open TTS comparison: https://localaimaster.com/blog/kokoro-vs-xtts-vs-chatterbox
 - Azure Speech pricing: https://azure.microsoft.com/en-gb/pricing/details/cognitive-services/speech-services/
+
+## Script-writing checklist (standing rule: every script, every format)
+Write the narration to be heard, then run `node essay/essay.cjs check <id>`: it must print no `SPEECH:` lines (it flags digits and symbols, `;` and brackets, abbreviations, missing end punctuation, sentences over 22 words, long comma lists, same-length sentences, and a script with no contractions).
+1. Open on the hook in plain speech, first line under about 12 words. Conversational: contractions, a direct question or "here's the thing" turn where it fits. No headline grammar, no written-only phrases.
+2. Spoken numbers: years as spoken ("nineteen fifty-eight", "two thousand six"), money and big numbers in words, "percent", no symbols. Respell names the voice might misread (check by ear, fix in the script).
+3. Punctuation is the pacing: comma where a narrator breathes, full stop for weight, short sentence for the reveal. 8 to 18 words typical, mix short and long.
+4. Pauses: `[pause 0.6]` after the beat; per-shot delivery with `[say rate:-6% pitch:-3Hz]` before the narration (slower on the opening, the reveal and the last line; small changes only).
+5. Facts unchanged by the rewrite (research.md). Keep every `[cue "words"]` phrase exactly as spoken.
+6. Voice: pick from the user's recorded preferences (`docs/PREFERENCES.md`); audition on the real first line when unsure. Windows: `essay plan` writes `voices.ps1`; Termux: `termux.sh`.

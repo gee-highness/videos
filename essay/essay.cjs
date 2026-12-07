@@ -413,6 +413,19 @@ function check() {
   console.log(`${shots.length} shots, ${words} words, about ${mmss(t)} (${(words / (t / 60)).toFixed(0)} words a minute)`);
   shots.forEach((s) => { (s.cuts || []).forEach((c) => { if (!['png', 'jpg', 'jpeg', 'webp'].some((e) => fs.existsSync(path.join(P, 'img', `${nn(s.i)}${c.letter}.${e}`)))) noImg.push(nn(s.i) + c.letter); });
     const t = spoken(s.text); (t.match(/[^.!?]+[.!?]*/g) || []).forEach((sen) => { const items = (sen.match(/,/g) || []).length; if (items >= 2 && !(s.cuts || []).length && !(s.wcuts || []).length) console.log(`SYNC: shot ${nn(s.i)} names several things in one sentence ("${sen.trim().slice(0, 60)}..."): add a [cue "words"] picture for each, in the order they are spoken (docs/SYNC.md).`); }); });
+  { // SPEECH: will this read naturally once the voice is made? (docs/VOICE.md)
+    let all = 0, contr = 0; const ws = (x) => x.split(/\s+/).filter(Boolean).length;
+    shots.forEach((s) => { const t = spoken(s.text); if (!t) return; const n = nn(s.i), sens = (t.match(/[^.!?]+[.!?]+["”’)]*|[^.!?]+$/g) || []).map((x) => x.trim()), add = (m) => warn.push(`SPEECH: shot ${n} ${m}`);
+      all += ws(t); contr += (t.match(/\b\w+['’](s|t|re|ve|ll|d|m)\b/g) || []).length;
+      if (/[0-9$%&#@\/]/.test(t)) add('has digits or symbols; write it as it is spoken ("nineteen fifty-eight", "a hundred and sixty billion dollars", "percent")');
+      if (/[;()\[\]]/.test(t.replace(/\[[^\]]*\]/g, ''))) add('has ; or brackets, which a voice cannot read; use a full stop or a comma');
+      if (/\b(Mr|Mrs|Dr|St|vs|etc|e\.g|i\.e|approx|Jr|Sr)\./.test(t)) add('has an abbreviation; spell it out');
+      if (!/[.!?]["”’)]*$/.test(t)) add('does not end with . ! or ? (an unfinished line is rushed)');
+      sens.forEach((x) => { const w = ws(x); if (w > 22) add(`has a ${w}-word sentence ("${x.slice(0, 40)}..."); split it, aim for 8 to 18`); if (/,[^,]*,[^,]*,[^,]*,/.test(x)) add(`has a long comma list ("${x.slice(0, 40)}..."); split it or cue each item`); });
+      if (sens.length >= 3) { const L = sens.map(ws); if (Math.max(...L) - Math.min(...L) <= 2) add('has sentences all the same length; mix short and long so it sounds spoken'); }
+    });
+    if (all > 90 && contr === 0) warn.push('SPEECH: the script has no contractions (it\'s, he\'d, here\'s); a natural narrator uses a few');
+  }
   console.log(`images missing: ${noImg.join(' ') || 'none'}\nvoice missing:  ${noVoice.join(' ') || 'none'}\n\nChapters:`);
   const ch = tl.filter((r) => r.s.chapter); ch.forEach((r, k) => console.log(`  ${mmss(r.S).padStart(5)}  ${r.s.chapter}  (${(((ch[k + 1]?.S ?? t) - r.S) / 60).toFixed(1)} min)`));
   if (!ch.length || ch[0].i !== 0) warn.push('Start the script with a "# Chapter" line so YouTube chapters begin at 0:00.');

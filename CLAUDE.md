@@ -85,3 +85,5 @@ Only generate images of real people who consented. Refuse sexual or degrading im
 
 ## Preferences
 Voices and the video form the user likes: `docs/PREFERENCES.md` (read first; update when they state a new preference).
+
+**Natural-sounding scripts (standing rule from the user):** every script must sound like a person talking once the voice is made. Follow the checklist in `docs/VOICE.md`, use `[say ...]` for per-shot delivery, and run `node essay/essay.cjs check <id>` until it shows no `SPEECH:` lines before voices are made.

@@ -1,6 +1,7 @@
-# es02 voices for Windows PowerShell. One-time setup:  winget install Python.Python.3.12  then  pip install edge-tts
+# es02 voices for Windows PowerShell. One-time setup:  winget install Python.Python.3.12  then  py -m pip install edge-tts
 # Safe to re-run: finished lines are skipped. Sends nothing; send back es02-voice.zip from your Downloads folder.
-function Say($n,$t){ $f="$n.mp3"; for($i=0;$i -lt 5 -and -not ((Test-Path $f) -and (Get-Item $f).Length -gt 0);$i++){ Remove-Item $f -ErrorAction SilentlyContinue; python -m edge_tts --rate=-2% --voice en-US-AndrewMultilingualNeural --text $t --write-media $f; if(-not ((Test-Path $f) -and (Get-Item $f).Length -gt 0)){Start-Sleep 2} } }
+$script:py = if(Get-Command py -ErrorAction SilentlyContinue){'py'} else {"$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"}
+function Say($n,$t){ $f="$n.mp3"; for($i=0;$i -lt 5 -and -not ((Test-Path $f) -and (Get-Item $f).Length -gt 0);$i++){ Remove-Item $f -ErrorAction SilentlyContinue; & $script:py -m edge_tts --rate=-2% --voice en-US-AndrewMultilingualNeural --text $t --write-media $f; if(-not ((Test-Path $f) -and (Get-Item $f).Length -gt 0)){Start-Sleep 2} } }
 $d="$HOME\Downloads\es02-voice"; New-Item -ItemType Directory -Force $d | Out-Null; Set-Location $d
 Say 01 'Warren Buffett died on the first of December. He was ninety-six.'
 Say 02 'His fortune was about a hundred and sixty billion dollars.'

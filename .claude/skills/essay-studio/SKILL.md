@@ -41,3 +41,6 @@ Use real media wherever it makes the story clearer: press headlines (`[shot]`, c
 - Captions always on; the hook lands in the first 10 seconds.
 
 **Blender renders:** always Eevee (default engine), maximum realism; see CLAUDE.md and docs/DESIGN.md.
+
+## Media
+For every video, get licensed images and short clips with `essay/media-kit.cjs` (`docs/MEDIA.md`): brief, Termux block, ingest, contact sheets, then use them as `[cut word img]`, `[shot]` and credited `[clip]` cutaways.

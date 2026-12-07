@@ -16,8 +16,7 @@ def build(shot="08"):
         for y in (0.88, 1.32): box((x, y, 0.36), (0.05, 0.05, 0.72), oak, bevel=0.006)
     rug = pbr((0.35, 0.18, 0.15), 0.95, scale=40, tint=0.4, bump=0.5); box((0, 0.2, 0.006), (1.6, 1.1, 0.012), rug, bevel=0.003)
     # bed edge, iron frame and quilt
-    iron = metal((0.08, 0.08, 0.09), 0.5); box((1.0, -0.2, 0.3), (0.9, 1.9, 0.18), pbr((0.7, 0.55, 0.35), 0.9, scale=14, tint=0.3, bump=0.3), bevel=0.04)
-    for y in (-1.15, 0.75): cyl((1.0, y, 0.55), 0.015, 1.0, iron, v=12); box((1.0, y, 0.95), (0.9, 0.02, 0.03), iron, bevel=0.004)
+    load_model('old_bed_frame', (1.05, -0.2, 0), (0, 0, 0)); load_model('wooden_crate_01', (-1.0, 0.7, 0), (0, 0, 0.3), 0.7); load_model('pocket_watch', (-0.32, 0.95, 0.745), (math.pi / 2, 0, 0.4), 1.0)
     # props on the desk
     cream = pbr((0.88, 0.83, 0.68), 0.85, scale=60, tint=0.12, bump=0.05)
     cert = box((0.0, 1.05, 0.743), (0.28, 0.2, 0.002), cream, rot=(0, 0, 0.06), bevel=0.0005)

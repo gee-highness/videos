@@ -62,7 +62,7 @@ def _calendar(era, loc, rot=(math.pi / 2, 0, 0)):
     sph((loc[0], loc[1] - 0.012, loc[2] + 0.2), 0.008, metal((0.7, 0.7, 0.7)))
 def build(shot="13"):
     era, n = SHOTS[shot]; evening = era in (2006, 2026); _room(era, evening); rnd = random.Random(3)
-    steel = metal((0.7, 0.7, 0.72), 0.25)
+    steel = metal((0.7, 0.7, 0.72), 0.25); load_model('vintage_stapler', (0.38, 0.8, 0.745), (0, 0, 0.5)); load_model('stationery_supplies', (-0.35, 1.25, 0.745), (0, 0, 0.2))
     # common desk litter
     for i in range(3): torus((-0.2 + i * 0.012, 0.93, 0.752 + i * 0.002), 0.008, 0.0012, steel, rot=(0, 0.3 * i, 0.4 * i))
     for k in range(5): box((0.35, 0.9, 0.756 + k * 0.007), (0.1, 0.14, 0.006), pbr((0.93, 0.92, 0.85), 0.8, scale=60, tint=0.05), rot=(0, 0, 0.04 * k), bevel=0.001)

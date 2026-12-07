@@ -163,6 +163,22 @@ And he still lived in the house he bought in 1958, for thirty-one thousand dolla
 
 Never insert a narrated shot into a script whose voices exist: the files are numbered by shot. Save `script.md` as UTF-8 **without** a byte-order mark, or the engine cannot read the header (PowerShell 5.1 `Set-Content -Encoding utf8` adds one).
 
+### Standing rules for uploads (added by the owner, see `CLAUDE.md`, `docs/PREFERENCES.md`, `docs/SERIES.md`)
+
+- Every upload is a Reel of **90 s at most**: set `limit:` in the header; split with `[part 2]`; mark droppable shots `[low]`.
+- After every render run `node essay/essay.cjs kit <id>` (captions, pinned comment, hashtags, cover).
+- `--vertical-only` renders just the 9:16 version, in about half the time.
+- Voice choice: read `docs/PREFERENCES.md` and `docs/VOICE.md` first.
+- Licensed photos and clips: `essay/media-kit.cjs` (`docs/MEDIA.md`).
+- The host series "Kuina's Neighbourhood" uses style `pop`. Documentary essays without the host (es02) use realistic Blender.
+
+Two kinds of picture change, which can be used together:
+
+| Directive | Picture file | Change | Can be an animated clip |
+|---|---|---|---|
+| `[cue "exact words"] description` | `img/NNa.jpg` or `.mp4` | 0.2 s dissolve | yes |
+| `[cut word name]` (also `[tag]`, `[src]`) | `img/name.png` or `.jpg` | hard cut with a short push | no |
+
 ## 7. Building a set and animating it
 
 Design brief first (`docs/DESIGN.md`). Then a function per picture in `projects/<id>/blender/stills/`:
@@ -302,10 +318,40 @@ Rules in `INDEX.md` (music from the orchestra, the v_me house, the host) were wr
 **Written but never rendered**
 - `animate.py` `draft` and `final`, `animate-all.ps1`, the three actions, the turning wheels. The GPU was busy. Expect small fixes on the first run.
 
+**Merge with the other session's work (8 Dec 2026)**
+- Both sides had used one list for `[cue]` and `[cut]`, so neither Buffett nor `[cut]` scripts could render. Fixed and tested with both in one script.
+- The Westville reel (now es05) had left copies of its pictures and voices inside `projects/es02`, which would have replaced Buffett pictures. They are in `projects/es02/_westville-leftovers/`; nothing was deleted. Ask the owner before removing the folder.
+
+**Open for es02:** the owner found the Andrew voice not natural enough (`docs/PREFERENCES.md`). Run `projects/es02/voices-audition.ps1`, record the winner, re-make the voices, then `--timing` again **before** rendering clips (clip lengths depend on the voice).
+
 **Next, in order**
+0. Settle the es02 voice.
 1. `.\essay\blender\animate-all.ps1 draft 01 04 06`; watch the clips in `projects/es02/media/draft/`; fix.
 2. Render one `final` clip, note seconds per drawing in section 3, show the owner, get a yes or no on "on twos".
 3. Render all of es02, assemble, review.
 4. Add the remaining actions (section 7).
 5. Build the v_me bridge (section 8), starting with the style test.
 6. Make the scripts take a project id (section 4) before the next video.
+
+## 13. Turning this into an app (asked 8 Dec 2026; not started)
+
+**The constraint:** rendering needs Blender, FFmpeg, Node and a graphics card. A browser or phone cannot do that. So the app is **a screen** (works everywhere) plus **a worker** (runs on the laptop, later perhaps a rented GPU machine).
+
+**Recommended shape:** one web app, installable as a PWA, talking to a small local worker.
+
+| Stage | What you get | Notes |
+|---|---|---|
+| 1. Local studio | open `http://localhost:...` on the laptop: project list, script editor, `check`, voices, render queue with progress, video preview | a small Node server that runs the commands in section 4; one render at a time; resume after crashes |
+| 2. Phone (Android and iOS) | install as a PWA; write and edit scripts, start renders, watch results; the laptop does the work | installing needs HTTPS: for example Tailscale's `serve`, which also keeps it private |
+| 3. Desktop installer | Electron wrapper that starts the worker itself | only when stage 1 is liked |
+| 4. Public website | others can use it | needs sign-in, rented GPU machines and storage, so real running costs |
+
+**Build it inside v_me, not from scratch.** `docs/STUDIO_PLAN.md` already plans this, and v_me already has an Angular app, a service worker, an Electron folder, an Android (Capacitor) project and Vercel settings. There is no iOS project there; the PWA covers iPhone. This repo stays the engine that the app calls. `src/photogen/` has a reusable pattern: a small server, a job queue, and "confirm before rendering".
+
+**Before building**
+- Never expose the worker to the open internet: it runs programs on the laptop. Require a password and a private network.
+- Edge voices come through an unofficial route (`edge-tts`): fine for personal use, not a base for a product sold to others. Replace them first.
+- Blender and FFmpeg are GPL/LGPL: calling installed copies is simple; bundling them in an installer has licence duties.
+- Host files stay private; this repo is public.
+
+**First milestone:** stage 1 with four buttons (check, timing, animate, assemble) for one project, plus the queue.

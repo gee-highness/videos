@@ -24,6 +24,10 @@ Updated 25 Nov 2026. Read in this order: this file, `TRACKER.md`, `docs/LESSONS.
 - [ ] **Send the user** `out/es01.mp4`, `out/es01-9x16.mp4`, `out/es01-chapters.txt` and `post.md` (SendUserFile), and update `TRACKER.md` (status `checked`).
 - [ ] When the user sends clips or post screenshots: unzip into a fresh folder, copy into `projects/es01/media/` with the names in `media.md`, set the clip times in `script.md`, re-render.
 - [ ] **v_me as the studio** (plan saved in `docs/STUDIO_PLAN.md`, not started): format spec + es01 conversion first.
+- [x] **es03 (bride and DJ song reel):** finished and checked 26 Nov 2026 (`projects/es03/out/es03-9x16.mp4`, 1:44, -16.2 LUFS). Left: the user listens, confirms the "people are split" line, posts with `post.md`.
+- [x] **es05 (Westville reel, was es02 before a clash with Buffett; two cartoon skits on the host's TV):** finished and checked 26 Nov 2026 (`projects/es05/out/es05-9x16.mp4`, 2:38, -16.2 LUFS). Left: the user listens and posts with `post.md`.
+- [ ] **es04 (Pete Edochie tribute, v2 two parts):** scripted and pictured (`projects/es04/`, parts split at the end card). When the voices arrive: copy to `projects/es04/voice/`, `node essay/host-vme.cjs es04 --scale 0.5 --v-only` (host shots 1, 9, 15; poses tightsolemn and solemn), check each clip, `node essay/essay.cjs render es04 --vertical-only` (both parts), frames and loudness, `kit es04`, send.
+- [ ] **es03 v3 (bride and DJ, rewrite):** script, pictures (img/NN, cut pictures c_cup c_fail c_records path, TV card tv/bride.png) done. When `Downloads/es03-voice.zip` arrives: unzip into a fresh folder, copy to `projects/es03/voice/`, `node essay/host-vme.cjs es03 --scale 0.5 --v-only` (host shots 1, 9, 12; check each clip), `node essay/essay.cjs render es03 --vertical-only`, check frames and loudness, `node essay/essay.cjs kit es03`, send. Voice settings in the Termux block follow the user's audition choice (hosts/kuina/host.json).
 - [ ] Next video: pick from the ideas in `TRACKER.md` (or the user's topic), follow `.claude/skills/research-desk` and `.claude/skills/essay-studio`.
 
 ## How the user works

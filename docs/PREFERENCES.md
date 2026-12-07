@@ -16,3 +16,4 @@ Public repo: never describe the host's appearance here (private look lives in `g
 - Facts sourced on screen; cartoon characters fictional; no jokes about victims.
 - Documentary essays without the host (like es02 Buffett): Blender 3D, Eevee, maximum realism, picture-word sync (`docs/SYNC.md`, `docs/DESIGN.md`).
 - Replies: Jarvis voice, short.
+- Research on making voices natural (punctuation as pacing, small rate/pitch, spoken numbers, separate clips for pauses, SSML limits): `docs/VOICE.md`.

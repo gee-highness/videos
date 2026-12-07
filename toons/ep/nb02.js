@@ -1,4 +1,4 @@
-/* NB02 "The Jar"  The Neighbourhood (fake cartoon series). Fictional characters only. Used inside projects/es02 (Westville reel). */
+/* NB02 "The Jar"  The Neighbourhood (fake cartoon series). Fictional characters only. Used inside projects/es05 (Westville reel, formerly es02). */
 const { talker } = K;
 const cast2 = (t, rel, st = {}) => {
   const G = nbGogo({ x: 165, y: 880, s: 1.4, eyes: blink(t) ? 'closed' : 'open', ...talker(rel, t, [0, 2, 4, 6], 'flat'), brow: st.gBrow || '', armR: st.gArm });

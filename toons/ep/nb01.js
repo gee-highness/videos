@@ -1,6 +1,6 @@
 /* NB01 "Gate Talk"  The Neighbourhood (fake cartoon series, original cast: Mr Verdict, Gogo Zodwa, Lwazi).
    Fictional characters only: never the real people in a story. Satire aims at certainty in comment sections, never at anyone hurt.
-   Used inside projects/es02 (Westville reel). Timing follows the voice files (EP.auto). */
+   Used inside projects/es05 (Westville reel, formerly es02). Timing follows the voice files (EP.auto). */
 const { talker } = K;
 const cast3 = (t, rel, st = {}) => {
   const zoom = st.zoom || 1;

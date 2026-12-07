@@ -20,6 +20,9 @@ Read `docs/ESSAYS.md` first (it lists every script directive, music mood and sou
 ## Picture-word sync (hard rule, read docs/SYNC.md)
 Every noun the narrator names must be on screen when it is spoken, in order: `[cue "words"] picture` lines under the shot, pictures `NNa.jpg`, `NNb.jpg`. `check` must show no `SYNC:` lines. No picture for a keyword? Build a Blender set (`essay/blender/kit.py`: cinema camera, physical sky, PBR, eased moves) and add it to the library. Applies to every video type.
 
+## Environments are designed first (hard rule, read docs/DESIGN.md)
+Complete a design brief as the matching specialist (architect, interior designer, city planner, vehicle designer) before any Blender work; free CC0 assets first.
+
 ## Making it engaging
 - Music follows the story: a new `[music]` at each change of mood; silence (`none`) right before the biggest line.
 - A sound effect lands each joke or reveal (womp, scratch, boom, cash, notify), at most one or two per shot.

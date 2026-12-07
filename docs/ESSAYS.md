@@ -152,4 +152,4 @@ Add an entry to `essay/styles.json`: `prompt` (added to every image prompt), `gr
 See `docs/SYNC.md`. The picture changes at the moment those exact words are spoken; files `NNa.jpg`, `NNb.jpg`, in spoken order. `plan` lists their prompts; `check` lists missing ones and warns (`SYNC:`) when a sentence names several things with no cues.
 
 ## Speech
-Scripts must pass the `SPEECH:` lint in `essay check` (`docs/VOICE.md`). `[say rate:-6
+Scripts must pass the `SPEECH:` lint in `essay check` (`docs/VOICE.md`). `[say rate:-6% pitch:-3Hz]` before narration sets per-shot delivery.

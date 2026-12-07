@@ -46,4 +46,4 @@ A code-driven cartoon studio: every picture is drawn in SVG by small JavaScript 
 ## Picture-word sync (hard rule)
 Whatever is named on screen must be shown at the moment it is said, in order. See `docs/SYNC.md` (essays use `[cue "words"]`; for cartoons, one beat or panel per named thing). Missing visual = build it (Blender kit in `essay/blender/`), never skip it.
 
-**Natural-sounding scripts:** write every line for the ear (`docs/VOICE.md` checklist); the cartoon dialogue too: spoken numbers, contractions, short lines, punctuation as pacing.
+**Natural-sounding scripts:** write every line for the ear (`docs/VOICE.md` checklist); cartoon dialogue too: spoken numbers, contractions, short lines, punctuation as pacing.

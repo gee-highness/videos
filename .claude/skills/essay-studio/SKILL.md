@@ -44,3 +44,5 @@ Use real media wherever it makes the story clearer: press headlines (`[shot]`, c
 
 ## Media
 For every video, get licensed images and short clips with `essay/media-kit.cjs` (`docs/MEDIA.md`): brief, Termux block, ingest, contact sheets, then use them as `[cut word img]`, `[shot]` and credited `[clip]` cutaways.
+
+**Natural-sounding scripts (standing rule from the user):** every script must sound like a person talking once the voice is made. Follow the checklist in `docs/VOICE.md`, use `[say rate:-6% pitch:-3Hz]` for per-shot delivery, and run `node essay/essay.cjs check <id>` until it shows no `SPEECH:` lines before voices are made.

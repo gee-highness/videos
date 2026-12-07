@@ -60,6 +60,8 @@ function parse() {
       else if (edM[1] === 'src') sh.src = (edM[2] || '').trim(); // a source chip: [src Highway Mail, 20 Nov]
       else sh.tag = (edM[2] || '').trim(); // a sliding tag: [tag WED 18 NOV · 7 AM]
       continue; }
+    const sayM = /^\[say\s+(.+)\]$/.exec(l); // [say rate:-6% pitch:-3Hz vol:-2%]: how this shot is voiced (small changes only, see docs/VOICE.md)
+    if (sayM) { if (!shots.length) throw new Error('[say] before the first [img] line'); const o = {}; sayM[1].split(/\s+/).forEach((kv) => { const [k, v] = kv.split(':'); if (['rate', 'pitch', 'vol'].includes(k) && v) o[k] = v; }); shots[shots.length - 1].say = o; continue; }
     const card = /^\[card\]\s*(.*)$/.exec(l), pz = /^\[pause\s+([\d.]+)\]$/.exec(l), quote = /^\[quote\]\s*(.*)$/.exec(l),
       mus = /^\[music\s+(\w+)\]$/.exec(l), fx = /^\[sfx\s+(\w+)(?:\s+(end|[+-]?[\d.]+))?(?:\s+x([\d.]+))?\]$/.exec(l);
     if (card || pz || quote || mus || fx) { if (!shots.length) throw new Error('[card], [quote], [pause], [music] or [sfx] before the first [img] line: ' + l); const sh = shots[shots.length - 1];
@@ -96,11 +98,19 @@ function plan() {
   fs.writeFileSync(path.join(P, 'prompts.md'), md);
   const q = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
   let sh = `# ${meta.title || id}: every voice line. Paste the whole block into Termux (needs: pkg install python zip; pip install edge-tts).\n# Each line retries up to 5 times, and lines already made are skipped, so it is safe to run again. Send back Downloads/${id}-voice.zip\n`;
-  sh += `say(){ n=0; until [ -s "$1.mp3" ] || [ $n -ge 5 ]; do rm -f "$1.mp3"; edge-tts --rate=${meta.rate} ${meta.pitch ? `--pitch=${meta.pitch} ` : ''}--voice ${meta.voice} --text "$2" --write-media "$1.mp3"; n=$((n+1)); [ -s "$1.mp3" ] || sleep 2; done; }\n`;
+  sh += `say(){ n=0; until [ -s "$1.mp3" ] || [ $n -ge 5 ]; do rm -f "$1.mp3"; edge-tts --rate=${meta.rate} ${meta.pitch ? `--pitch=${meta.pitch} ` : ''}--voice ${meta.voice} $3 --text "$2" --write-media "$1.mp3"; n=$((n+1)); [ -s "$1.mp3" ] || sleep 2; done; }\n`;
+  const sayFlags = (s) => { const o = s.say || {}; return (o.rate ? ` --rate=${o.rate}` : '') + (o.pitch ? ` --pitch=${o.pitch}` : '') + (o.vol ? ` --volume=${o.vol}` : ''); };
   sh += `mkdir -p ~/storage/downloads/${id}-voice && cd ~/storage/downloads/${id}-voice\n`;
-  shots.forEach((s) => { const i = s.i; if (spoken(s.text)) sh += `say ${nn(i)} ${q(spoken(s.text))}\n`; });
+  shots.forEach((s) => { const i = s.i; if (spoken(s.text)) sh += `say ${nn(i)} ${q(spoken(s.text))}${s.say ? ' ' + q(sayFlags(s)) : ''}\n`; });
   sh += `cd .. && rm -f ${id}-voice.zip && zip -qr ${id}-voice.zip ${id}-voice && find ${id}-voice -name "*.mp3" -size 0 && echo "Done: Downloads/${id}-voice.zip (a file listed above is empty: run the block again)"\n`;
   fs.writeFileSync(path.join(P, 'termux.sh'), sh);
+  { const pq = (t) => `'${t.replace(/'/g, "''")}'`; let ps = `# ${meta.title || id}: every voice line for Windows PowerShell (needs: py -m pip install edge-tts). Safe to re-run: finished lines are skipped. Writes %USERPROFILE%\\Downloads\\${id}-voice\\NN.mp3\n`;
+    ps += `param([string]$Voice = '${meta.voice}', [string]$Rate = '${meta.rate}', [string]$Pitch = '${meta.pitch || ''}')\n$py = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { "$env:LOCALAPPDATA\\Programs\\Python\\Python312\\python.exe" }\n`;
+    ps += `function Say($n, $t, $x = @()) { $f = "$n.mp3"; for ($i = 0; $i -lt 5 -and -not ((Test-Path $f) -and (Get-Item $f).Length -gt 0); $i++) { Remove-Item $f -ErrorAction SilentlyContinue; $a = @('-m', 'edge_tts', "--rate=$Rate", '--voice', $Voice, '--text', $t, '--write-media', $f); if ($Pitch) { $a += "--pitch=$Pitch" }; $a += $x; & $py @a; if (-not ((Test-Path $f) -and (Get-Item $f).Length -gt 0)) { Start-Sleep 2 } } }\n`;
+    ps += `$d = "$HOME\\Downloads\\${id}-voice"; New-Item -ItemType Directory -Force $d | Out-Null; Set-Location $d\n`;
+    shots.forEach((s) => { if (spoken(s.text)) { const o = s.say || {}, x = [o.rate && `'--rate=${o.rate}'`, o.pitch && `'--pitch=${o.pitch}'`, o.vol && `'--volume=${o.vol}'`].filter(Boolean); ps += `Say ${nn(s.i)} ${pq(spoken(s.text))}${x.length ? ' @(' + x.join(',') + ')' : ''}\n`; } });
+    ps += `Get-ChildItem *.mp3 | Where-Object Length -eq 0 | ForEach-Object { 'EMPTY: ' + $_.Name }\nCompress-Archive -Path "$d\\*.mp3" -DestinationPath "$HOME\\Downloads\\${id}-voice.zip" -Force\n`;
+    fs.writeFileSync(path.join(P, 'voices.ps1'), ps); }
   const words = shots.reduce((a, s) => a + spoken(s.text).split(' ').length, 0);
   console.log(`${shots.length} shots, ${words} words, about ${(words / 145).toFixed(1)} min.\n${path.join(P, 'prompts.md')}\n${path.join(P, 'termux.sh')}`);
 }

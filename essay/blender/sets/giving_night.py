@@ -38,13 +38,11 @@ def _kitchen(n, rnd):
     box((0, 0, 0.74), (1.4, 0.9, 0.05), wd, bevel=0.01)
     for x in (-0.6, 0.6):
         for y in (-0.35, 0.35): box((x, y, 0.37), (0.06, 0.06, 0.74), wd, bevel=0.006)
-    for dx, dy, r in ((-0.45, -0.7, 0), (0.45, -0.7, 0), (-0.45, 0.7, math.pi), (0.45, 0.7, math.pi)):
-        box((dx, dy, 0.44), (0.42, 0.42, 0.04), wd, rot=(0, 0, r), bevel=0.008); box((dx, dy + (0.2 if dy > 0 else -0.2), 0.75), (0.42, 0.03, 0.55), wd, bevel=0.008)
-        for ax in (-0.18, 0.18):
-            for ay in (-0.18, 0.18): box((dx + ax, dy + ay, 0.21), (0.035, 0.035, 0.42), wd, bevel=0.005)
+    for dx, dy, r in ((-0.45, -0.7, 0), (0.45, -0.7, 0), (-0.45, 0.7, math.pi), (0.45, 0.7, math.pi)): load_model('painted_wooden_chair_01', (dx, dy, 0), (0, 0, r + math.pi))
+    load_model('tea_set_01', (0.0, 0.0, 0.765), (0, 0, 0.3), 0.55); load_model('wall_clock', (-1.9, 0.3, 1.8), (0, 0, math.pi / 2)); load_model('painted_wooden_shelves', (1.7, 1.2, 0), (0, 0, math.pi))
     cyl((0, 0, 1.9), 0.01, 1.4, metal((0.1, 0.1, 0.1), 0.5)); lamp = cone((0, 0, 1.4), 0.3, 0.06, 0.2, metal((0.55, 0.5, 0.4), 0.35), v=48); pl = point((0, 0, 1.3), 260, (1.0, 0.7, 0.35), 0.08)
     sc = bpy.context.scene; [keyframe(lamp, f, rotation_euler=(math.radians(a), 0, math.radians(a * 0.5))) for f, a in ((1, 2), (10, -1.5), (18, 0.8), (n, 0))]
-    for i in range(3): box((0.1 - 0.3 * i, 0.1, 0.77), (0.22, 0.3, 0.01 + 0.003 * i), pbr((0.7, 0.55, 0.3), 0.8, scale=30), rot=(0, 0, 0.1 * i), bevel=0.002)   # folders
+    for i in range(3): box((0.1 - 0.3 * i, -0.15, 0.77), (0.22, 0.3, 0.01 + 0.003 * i), pbr((0.7, 0.55, 0.3), 0.8, scale=30), rot=(0, 0, 0.1 * i), bevel=0.002)   # folders
     for x in (0.4, -0.5): cyl((x, -0.2, 0.8), 0.04, 0.08, pbr((0.85, 0.85, 0.8), 0.4, scale=20), v=24)   # mugs
     cyl((1.5, 1.45, 1.3), 0.01, 0.01, wd)
     for x in (0.2, 0.8): box((x, 1.58, 1.5), (0.3, 0.02, 0.35), glow((0.45, 0.6, 1.0), 0.6), bevel=0.0)   # cool window

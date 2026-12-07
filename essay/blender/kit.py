@@ -172,3 +172,37 @@ def load_local(name, loc=(0, 0, 0), rot=(0, 0, 0), scale=1.0):
         _LOADED[name] = dst.collections[0]
     e = bpy.data.objects.new(name + "_inst", None); e.instance_type = "COLLECTION"; e.instance_collection = _LOADED[name]
     e.location = loc; e.rotation_euler = rot; e.scale = (scale,) * 3; bpy.context.collection.objects.link(e); return e
+
+# ---------- Poly Haven (CC0) loaders: fetch first with assets.py / fetch_es02_assets.py ----------
+_PH = os.path.expanduser("~/.cache/videos-assets")
+def hdri_world(id, res="2k", strength=1.0, rot_deg=0.0):
+    """Image-based world lighting from a cached Poly Haven HDRI."""
+    p = os.path.join(_PH, "hdri", f"{id}_{res}.hdr"); w = bpy.data.worlds.new("w"); w.use_nodes = True; nt = w.node_tree; nt.nodes.clear()
+    t = nt.nodes.new("ShaderNodeTexEnvironment"); t.image = bpy.data.images.load(p); m = nt.nodes.new("ShaderNodeMapping"); m.inputs["Rotation"].default_value[2] = math.radians(rot_deg)
+    c = nt.nodes.new("ShaderNodeTexCoord"); b = nt.nodes.new("ShaderNodeBackground"); b.inputs["Strength"].default_value = strength; o = nt.nodes.new("ShaderNodeOutputWorld")
+    nt.links.new(c.outputs["Generated"], m.inputs["Vector"]); nt.links.new(m.outputs["Vector"], t.inputs["Vector"]); nt.links.new(t.outputs["Color"], b.inputs["Color"]); nt.links.new(b.outputs["Background"], o.inputs["Surface"]); bpy.context.scene.world = w; return w
+def tex_mat(id, res="2k", scale=1.0, rough=None):
+    """PBR material from a cached Poly Haven texture set (diffuse, normal, roughness, optional AO); scale = tiles per metre."""
+    d = os.path.join(_PH, "tex", id, res); m, nd, ln = _mat(); bsdf = nd["Principled BSDF"]; co = nd.new("ShaderNodeTexCoord"); mp = nd.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale,) * 3; ln.new(co.outputs["UV"], mp.inputs["Vector"])
+    def img(name, cs="sRGB"):
+        fs = [f for f in os.listdir(d) if f.startswith(name + ".")] if os.path.isdir(d) else []
+        if not fs: return None
+        t = nd.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(d, fs[0])); t.image.colorspace_settings.name = cs; ln.new(mp.outputs["Vector"], t.inputs["Vector"]); return t
+    a = img("diff"); r = img("rough", "Non-Color"); n = img("nor", "Non-Color"); ao = img("ao", "Non-Color")
+    if a:
+        if ao: mx = nd.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1.0; ln.new(a.outputs["Color"], mx.inputs[6]); ln.new(ao.outputs["Color"], mx.inputs[7]); ln.new(mx.outputs[2], bsdf.inputs["Base Color"])
+        else: ln.new(a.outputs["Color"], bsdf.inputs["Base Color"])
+    if r: ln.new(r.outputs["Color"], bsdf.inputs["Roughness"])
+    if n: nm = nd.new("ShaderNodeNormalMap"); ln.new(n.outputs["Color"], nm.inputs["Color"]); ln.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    if rough is not None: bsdf.inputs["Roughness"].default_value = rough
+    return m
+def load_model(id, loc=(0, 0, 0), rot=(0, 0, 0), scale=1.0, res="1k"):
+    """Append a cached Poly Haven model (all objects), parent under one empty at loc/rot/scale; returns the empty."""
+    p = os.path.join(_PH, "model", id, res, f"{id}_{res}.blend")
+    with bpy.data.libraries.load(p, link=False) as (src, dst): dst.objects = list(src.objects)
+    root = bpy.data.objects.new(id, None); bpy.context.collection.objects.link(root)
+    for o in dst.objects:
+        if o is not None and o.type in ("MESH", "CURVE", "LIGHT", "EMPTY") and o.type != "LIGHT":
+            bpy.context.collection.objects.link(o)
+            if o.parent is None: o.parent = root
+    root.location = loc; root.rotation_euler = rot; root.scale = (scale,) * 3; return root

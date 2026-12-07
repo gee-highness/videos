@@ -1,0 +1,15 @@
+{
+ "name": "berkshire_tower",
+ "collection": "berkshire_tower",
+ "dims_m": {
+  "x": 38.0,
+  "y": 24.0,
+  "z": 64.0
+ },
+ "tolerance": 0.1,
+ "max_tris": 250000,
+ "origin": "ground-centre (bbox min z = 0, centre x,y = 0)",
+ "axes": "front faces -Y, up Z, metres, scale applied",
+ "shots": "10,10b,06b",
+ "priority": 1
+}

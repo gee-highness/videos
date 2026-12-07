@@ -1,0 +1,15 @@
+{
+ "name": "town_house_kit",
+ "collection": "town_house_kit",
+ "dims_m": {
+  "x": 10.0,
+  "y": 8.0,
+  "z": 9.0
+ },
+ "tolerance": 0.3,
+ "max_tris": 60000,
+ "origin": "ground-centre (bbox min z = 0, centre x,y = 0)",
+ "axes": "front faces -Y, up Z, metres, scale applied",
+ "shots": "12c,06",
+ "priority": 2
+}

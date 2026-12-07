@@ -1,0 +1,15 @@
+{
+ "name": "flip_phone",
+ "collection": "flip_phone",
+ "dims_m": {
+  "x": 0.052,
+  "y": 0.105,
+  "z": 0.018
+ },
+ "tolerance": 0.08,
+ "max_tris": 40000,
+ "origin": "ground-centre (bbox min z = 0, centre x,y = 0)",
+ "axes": "front faces -Y, up Z, metres, scale applied",
+ "shots": "07,07b,07c",
+ "priority": 2
+}

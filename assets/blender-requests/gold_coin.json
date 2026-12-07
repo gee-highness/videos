@@ -1,0 +1,15 @@
+{
+ "name": "gold_coin",
+ "collection": "gold_coin",
+ "dims_m": {
+  "x": 0.024,
+  "y": 0.024,
+  "z": 0.002
+ },
+ "tolerance": 0.1,
+ "max_tris": 3000,
+ "origin": "ground-centre (bbox min z = 0, centre x,y = 0)",
+ "axes": "front faces -Y, up Z, metres, scale applied",
+ "shots": "09,09b,09c,12",
+ "priority": 2
+}

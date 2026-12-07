@@ -1,0 +1,15 @@
+{
+ "name": "cheque_1958",
+ "collection": "cheque_1958",
+ "dims_m": {
+  "x": 0.076,
+  "y": 0.178,
+  "z": 0.001
+ },
+ "tolerance": 0.1,
+ "max_tris": 2000,
+ "origin": "ground-centre (bbox min z = 0, centre x,y = 0)",
+ "axes": "front faces -Y, up Z, metres, scale applied",
+ "shots": "03c",
+ "priority": 3
+}

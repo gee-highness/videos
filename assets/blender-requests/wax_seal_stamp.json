@@ -1,0 +1,15 @@
+{
+ "name": "wax_seal_stamp",
+ "collection": "wax_seal_stamp",
+ "dims_m": {
+  "x": 0.04,
+  "y": 0.04,
+  "z": 0.09
+ },
+ "tolerance": 0.1,
+ "max_tris": 12000,
+ "origin": "ground-centre (bbox min z = 0, centre x,y = 0)",
+ "axes": "front faces -Y, up Z, metres, scale applied",
+ "shots": "11b",
+ "priority": 3
+}

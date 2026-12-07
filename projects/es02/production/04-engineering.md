@@ -1,4 +1,5 @@
 # What must be built before final renders (ordered)
+0. **Hero assets built on the user's laptop** via Claude Code + Blender MCP from `assets/blender-requests/` (12 specs, `HANDOFF-PROMPT.md`, status in `REQUESTS.md`), delivered to `assets/blender/<name>/` and accepted by `essay/blender/check_asset.py`. Sets then use `kit.load_local(name)`.
 1. **Kit loaders** (`essay/blender/kit.py`): `tex_mat(id)` (box-projected PBR image textures, no UVs needed), `hdri_world(id)`, `load_model(id)` + `place()` (linked instances). Est. 1 session.
 2. **Engine: `[cue]` pictures may be mp4 clips** (today stills only) and the per-shot mp4 plays at the shot's time slice. Est. 1 session. Until then each cue is a still from the same set at the planned camera position.
 3. **Set modules** `essay/blender/sets/<set>.py` for the 9 briefs, built in this order: dundee_house, study_desk, giving_night, omaha_tower_night, compounding_gallery, vault_room, breakfast_table, boyhood_desk_1941, dundee_street_drive (the car is the hardest: a lofted sedan body needs reference photos).

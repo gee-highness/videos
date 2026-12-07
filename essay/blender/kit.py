@@ -134,3 +134,15 @@ def render_sequence(outdir, name, fps=FPS, grade=GRADE):
     bpy.ops.render.render(animation=True)
     mp4 = os.path.join(outdir, name + ".mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", os.path.join(fr, "f_%04d.png"), "-vf", grade, "-c:v", "libx264", "-crf", "16", "-preset", "medium", mp4], check=True); return mp4
+
+# ---------- repo assets (built on the laptop via the Blender MCP, delivered to assets/blender/<name>/<name>.blend) ----------
+ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "blender")
+_LOADED = {}
+def load_local(name, loc=(0, 0, 0), rot=(0, 0, 0), scale=1.0):
+    """Instance a delivered asset (collection `name`) at loc/rot/scale; returns the instance empty. Call again for many copies (coins, houses)."""
+    if name not in _LOADED:
+        path = os.path.abspath(os.path.join(ASSET_DIR, name, name + ".blend"))
+        with bpy.data.libraries.load(path, link=False) as (src, dst): dst.collections = [name]
+        _LOADED[name] = dst.collections[0]
+    e = bpy.data.objects.new(name + "_inst", None); e.instance_type = "COLLECTION"; e.instance_collection = _LOADED[name]
+    e.location = loc; e.rotation_euler = rot; e.scale = (scale,) * 3; bpy.context.collection.objects.link(e); return e

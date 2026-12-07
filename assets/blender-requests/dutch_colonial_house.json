@@ -1,0 +1,15 @@
+{
+ "name": "dutch_colonial_house",
+ "collection": "dutch_colonial_house",
+ "dims_m": {
+  "x": 17.0,
+  "y": 10.5,
+  "z": 9.5
+ },
+ "tolerance": 0.05,
+ "max_tris": 450000,
+ "origin": "ground-centre (bbox min z = 0, centre x,y = 0)",
+ "axes": "front faces -Y, up Z, metres, scale applied",
+ "shots": "01,02,03,14 (hero)",
+ "priority": 1
+}

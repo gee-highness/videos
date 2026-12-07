@@ -1,0 +1,15 @@
+{
+ "name": "cadillac_xts_2014",
+ "collection": "cadillac_xts_2014",
+ "dims_m": {
+  "x": 1.86,
+  "y": 5.14,
+  "z": 1.5
+ },
+ "tolerance": 0.03,
+ "max_tris": 600000,
+ "origin": "ground-centre (bbox min z = 0, centre x,y = 0)",
+ "axes": "front faces -Y, up Z, metres, scale applied",
+ "shots": "06,06b (hero vehicle)",
+ "priority": 1
+}

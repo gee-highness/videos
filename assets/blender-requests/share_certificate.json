@@ -1,0 +1,15 @@
+{
+ "name": "share_certificate",
+ "collection": "share_certificate",
+ "dims_m": {
+  "x": 0.215,
+  "y": 0.28,
+  "z": 0.001
+ },
+ "tolerance": 0.1,
+ "max_tris": 2000,
+ "origin": "ground-centre (bbox min z = 0, centre x,y = 0)",
+ "axes": "front faces -Y, up Z, metres, scale applied",
+ "shots": "08b",
+ "priority": 2
+}

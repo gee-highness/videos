@@ -25,3 +25,8 @@
 
 ## UI/UX
 - The user wants the best UI and UX in every video: readable on a phone, safe areas, clear hierarchy, consistent layout, strong contrast, real 9:16 design. Check frames of both formats at phone size; first sticker pass was too small and too wide, so labels are sized from the caption size and capped at 40% of the frame.
+
+## Animation (Dec 2026)
+- 2026-12-08 Method and settings are in `docs/PRODUCTION_GUIDE.md`. Animate on twos, cache materials and meshes, one Blender render at a time on the 2 GB card.
+- 2026-12-08 PowerShell 5.1 `Set-Content -Encoding utf8` adds a byte-order mark that breaks the script header: write scripts without it.
+- 2026-12-08 Check scenes without the GPU first: `animate.py -- check` builds every set and plays every move.

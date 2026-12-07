@@ -1,5 +1,7 @@
 # HANDOFF: PhotoGen (read this first in a new session)
 
+**Working on videos (animation, scripts, Blender)? Read `docs/PRODUCTION_GUIDE.md` instead.** The rest of this file is about PhotoGen.
+
 Updated 2026-11-29. Then read `CLAUDE.md` (rules and workflow) and `PLAN.md` (design; section 15 is the current engine plan).
 
 ## What this is

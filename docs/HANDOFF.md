@@ -1,5 +1,7 @@
 # Handoff: where the videos work stands (read this when the user says "continue videos")
 
+**Newest work (8 Dec 2026): animated, directed videos. Start at `docs/PRODUCTION_GUIDE.md`.** The notes below are about es01 (25 Nov 2026).
+
 Updated 25 Nov 2026. Read in this order: this file, `TRACKER.md`, `docs/LESSONS.md`, `docs/ESSAYS.md` (all directives), then the project files named below. Do the first unchecked item in "Next", one at a time, and tick it here when done. Commit and push to `main` after every step (the stop hook asks for it).
 
 ## State of es01 (The Real Housewives of London feud, ~9:50, 16:9 + 9:16)

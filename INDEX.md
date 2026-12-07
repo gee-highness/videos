@@ -4,6 +4,7 @@ Everything to do with video for every project and repo (Servo POS, GSS-LMS, Vend
 
 | Folder | What is in it |
 |---|---|
+| `docs/PRODUCTION_GUIDE.md` | **start here for a new video**: look, animation, direction, pipeline, v_me characters, next steps |
 | `TRACKER.md`, `docs/HANDOFF.md`, `docs/LESSONS.md` | status of every video, what to do next, lessons from every job |
 | `essay/`, `projects/<id>/` | documentary video essays (es01, es00): engine, scripts, research, voices, pictures |
 | `toons/` | ink-cartoon kit (engine, lib, sfx, voice tools) with **all** episodes: `ep/gs01-10` (GSS-LMS Cartoon High), `ep/sv01-08` (Servo POS), voices in `voice/<id>/`, logos |

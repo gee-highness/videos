@@ -256,6 +256,7 @@ def car(x, y, yaw, lights=True):
         parts.append(box((2.46, s * 0.62, 0.72), (0.14, 0.42, 0.075), emit((0.95, 0.97, 1.0), 9 if lights else 0.2), rot=(0, 0, -s * 0.18), bevel=0.025))
         parts.append(box((-2.545, s * 0.8, 0.82), (0.06, 0.14, 0.4), emit((1.0, 0.012, 0.004), 5 if lights else 0.4), bevel=0.025))
         for wx in (-WB / 2, WB / 2):
+            first = len(parts)
             rot = (R90 * -s, 0, 0)
             tyre = lathe([(0.24, -0.11), (R - 0.03, -0.12), (R, -0.08), (R, 0.08), (R - 0.03, 0.12), (0.25, 0.115)], rubber, (wx, s * 0.82, R), rot, seg=48)
             parts.append(tyre)
@@ -264,6 +265,11 @@ def car(x, y, yaw, lights=True):
                 a = i * math.pi / 5
                 parts.append(box((wx + 0.14 * math.cos(a), s * 0.918, R + 0.14 * math.sin(a)), (0.19, 0.028, 0.034), chrome, rot=(0, -a, 0), bevel=0.01))
             parts.append(cyl((wx, s * 0.93, R), 0.05, 0.03, chrome, rot=(R90, 0, 0)))
+            # one empty per wheel so that it can turn when the car drives
+            wheel = bpy.data.objects.new("wheel", None); bpy.context.collection.objects.link(wheel)
+            wheel.parent = root; wheel.location = (wx, s * 0.82, R)
+            for p in parts[first:]: p.parent = wheel; p.location = Vector(p.location) - Vector((wx, s * 0.82, R))
+            del parts[first:]
     for i in range(5): parts.append(box((2.575, 0, 0.5 + i * 0.045), (0.02, 0.8, 0.016), chrome, bevel=0.005))
     parts.append(box((-2.585, 0, 0.66), (0.015, 0.33, 0.16), mat((0.6, 0.62, 0.6), 0.5), bevel=0.006))
     parts.append(box((-2.56, 0, 0.9), (0.04, 1.2, 0.025), chrome, bevel=0.008))

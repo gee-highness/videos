@@ -1,5 +1,7 @@
 # es02: handoff to a cloud session (2026-12-07)
 
+**Update 8 Dec 2026:** animation is now the goal and the engine accepts clips. See `docs/PRODUCTION_GUIDE.md` section 12.
+
 ## State: video assembled, waiting for the user to watch and listen
 - All 31 pictures are new 3D stills at 1080x1920 in `../img/` (NN.jpg, NNa.jpg ... for cues). `essay check` reports none missing.
 - Scenes: `../blender/stills/` (indoor.py, outdoor.py, helpers.py); renderer `essay/blender/stills.py`; batch `essay/blender/stills-all.ps1`.

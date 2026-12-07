@@ -5,6 +5,8 @@ description: Make documentary-style video essays (narration over cinematic AI st
 
 # Essay studio
 
+**Read `docs/PRODUCTION_GUIDE.md` first:** the current look (realistic Blender), animation style, direction method and pipeline.
+
 Read `docs/ESSAYS.md` first (it lists every script directive, music mood and sound), `docs/LESSONS.md` (the look, the script shape, the file format, the commands) and `TRACKER.md` (what exists and what is next).
 
 ## Workflow

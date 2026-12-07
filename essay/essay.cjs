@@ -159,6 +159,9 @@ function placeholder(file, i, prompt, style, W = 1920, H = 1080) {
   fs.writeFileSync(tf, `SHOT ${nn(i)}  (placeholder: add projects/${id}/img/${nn(i)}.png)\n\n${wrap}`);
   ff(['-f', 'lavfi', '-i', `color=c=${style.placeholder || '0x1c2523'}:s=${W}x${H}`, '-vf', `drawtext=fontfile=${path.join(__dirname, 'fonts/NotoSansMono.ttf')}:textfile=${tf}:fontcolor=0x9ea292:fontsize=34:x=${W < H ? 60 : 120}:y=${W < H ? 420 : 200}:line_spacing=10`, '-frames:v', '1', file]);
 }
+const XCUE = 0.2; // dissolve between the word-synced pictures of one shot
+const cueTime = (c, s) => Math.min(Math.max(0.5, c.frac * s.D - 0.1), s.D - 0.5);
+const picture = (name) => ['mp4', 'png', 'jpg', 'jpeg', 'webp'].map((e) => path.join(P, 'img', `${name}.${e}`)).find((f) => fs.existsSync(f)); // an animated clip wins over a still
 function render() {
   const { meta, style, shots } = parse(), to = opt('to') ? +opt('to') : shots.length, has = (f) => fs.existsSync(path.join(P, 'media', f)) && fs.statSync(path.join(P, 'media', f)).size > 0, dropped = (x) => (x.unless && has(x.unless)) || (x.when && !has(x.when)), use = shots.slice(0, to).filter((x) => !dropped(x));
   fs.mkdirSync(WORK, { recursive: true }); fs.mkdirSync(OUT, { recursive: true });
@@ -181,6 +184,15 @@ function render() {
     s.D = s.lead + s.d + gap + (s.pause || 0) + (i === use.length - 1 ? 2.5 : 0);
   });
   if (missing.length) console.log(`No voice for shots ${missing.join(', ')}: silent, timed from the text.`);
+  // how long each picture is on screen, so that animated clips can be rendered to length (essay/blender/animate.py)
+  const timing = {};
+  use.forEach((s, i) => {
+    const Ltot = s.D + (i < use.length - 1 ? XF : 0), cuts = s.cuts || [];
+    const o = [0, ...cuts.map((c) => cueTime(c, s) - XCUE * 0.6)];
+    o.forEach((from, k) => { timing[nn(s.i) + (k ? cuts[k - 1].letter : '')] = +(k < o.length - 1 ? o[k + 1] + XCUE - from : Ltot - from).toFixed(2); });
+  });
+  fs.mkdirSync(path.join(P, 'production'), { recursive: true }); fs.writeFileSync(path.join(P, 'production', 'timing.json'), JSON.stringify(timing, null, 1) + '\n');
+  if (opt('timing')) { console.log(path.join(P, 'production', 'timing.json')); return; }
   let t = 0, chNo = 0; use.forEach((s) => { s.S = t; t += s.D; if (s.chapter) s.chapterNo = ++chNo; }); const total = t;
   // YouTube chapters for the description (the first must start at 0:00)
   const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
@@ -192,14 +204,16 @@ function render() {
   const buildVideo = (W, H, tag) => {
     const vert = H > W; let lastImg = null;
     use.forEach((s, i) => {
-      let img = ['png', 'jpg', 'jpeg', 'webp'].map((e) => path.join(P, 'img', `${nn(s.i)}.${e}`)).find((f) => fs.existsSync(f));
+      let img = picture(nn(s.i));
       if (!img && s.same && lastImg && !(s.media && !s.mhave)) img = lastImg;
       if (!img) { img = path.join(WORK, `ph${nn(s.i)}${vert ? 'v' : ''}.png`); placeholder(img, s.i, (s.media && !s.mhave ? `[${s.media.kind.toUpperCase()} MISSING: media/${s.media.file}${s.media.kind === 'clip' ? ` ${s.media.start}-${s.media.end}s` : ''}] ` : '') + s.prompt, style, W, H); }
       lastImg = img;
       const Ltot = s.D + (i < use.length - 1 ? XF : 0), z = style.zoom ?? 0.07, mv0 = s.move || moves[i % moves.length], L = Ltot;
       const grade = style.grade || 'null', base = path.join(WORK, `c${nn(s.i)}${tag}.mp4`), enc = ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '17'];
       const gen = (img, L, mv, base) => { const N = Math.round(L * FPS);
-      if (!vert) {
+      if (img.endsWith('.mp4')) { // an animated picture already has its camera move: fit it, and hold its last drawing if it is short
+        ff(['-i', img, '-vf', `fps=${FPS},scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},setsar=1,${grade},tpad=stop_mode=clone:stop_duration=60,format=yuv420p`, '-an', '-frames:v', String(N), ...enc, '-pix_fmt', 'yuv420p', base]);
+      } else if (!vert) {
         const Z = { in: `1+${z}*on/${N}`, out: `${1 + z}-${z}*on/${N}`, panR: `${1 + z}`, panL: `${1 + z}`, up: `${1 + z}`, down: `${1 + z}`, hold: '1' }[mv] || `1+${z}*on/${N}`;
         const X = { panR: `(iw-iw/zoom)*on/${N}`, panL: `(iw-iw/zoom)*(1-on/${N})` }[mv] || 'iw/2-(iw/zoom/2)';
         const Y = { up: `(ih-ih/zoom)*(1-on/${N})`, down: `(ih-ih/zoom)*on/${N}` }[mv] || 'ih/2-(ih/zoom/2)';
@@ -211,10 +225,10 @@ function render() {
         const Y = { up: `(ih-ih/zoom)*(1-on/${N})`, down: `(ih-ih/zoom)*on/${N}` }[mv] || 'ih/2-(ih/zoom/2)';
         ff(['-loop', '1', '-framerate', String(FPS), '-t', T, '-i', img, '-vf', `scale=-2:${ch}:force_original_aspect_ratio=increase,crop=${cw}:${ch}:x='(iw-${cw})*${pan}':y=0,zoompan=z='${Z}':x='iw/2-(iw/zoom/2)':y='${Y}':d=1:s=${W}x${H}:fps=${FPS},${grade},format=yuv420p`, '-frames:v', String(N), ...enc, '-pix_fmt', 'yuv420p', base]);
       } };
-      const cutImgs = (s.cuts || []).map((c) => ['png', 'jpg', 'jpeg', 'webp'].map((e) => path.join(P, 'img', `${nn(s.i)}${c.letter}.${e}`)).find((f) => fs.existsSync(f)) ? c : null).filter(Boolean);
+      const cutImgs = (s.cuts || []).filter((c) => picture(nn(s.i) + c.letter));
       if (!cutImgs.length) gen(img, Ltot, mv0, base);
       else { // word-synced pictures: each [cue] picture is on screen when its words are spoken, then dissolves (0.2 s) to the next
-        const XC = 0.2, segs = [{ img, t: 0, move: mv0 }, ...cutImgs.map((c) => ({ img: ['png', 'jpg', 'jpeg', 'webp'].map((e) => path.join(P, 'img', `${nn(s.i)}${c.letter}.${e}`)).find((f) => fs.existsSync(f)), t: Math.min(Math.max(0.5, c.frac * s.D - 0.1), s.D - 0.5), move: c.move || moves[(i + 1) % moves.length] }))];
+        const XC = XCUE, segs = [{ img, t: 0, move: mv0 }, ...cutImgs.map((c) => ({ img: picture(nn(s.i) + c.letter), t: cueTime(c, s), move: c.move || moves[(i + 1) % moves.length] }))];
         const o = segs.map((g, k) => (k === 0 ? 0 : g.t - XC * 0.6)), parts = segs.map((g, k) => path.join(WORK, `p${nn(s.i)}_${k}${tag}.mp4`));
         segs.forEach((g, k) => gen(g.img, k < segs.length - 1 ? o[k + 1] + XC - o[k] : Ltot - o[k], g.move, parts[k]));
         const a = []; parts.forEach((c) => a.push('-i', c)); let fc = '', prev = '[0:v]';

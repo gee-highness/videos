@@ -1,11 +1,12 @@
 # What the user likes (voices and video form). Read before scripting or voicing any video; update when they say so.
 Public repo: never describe the host's appearance here (private look lives in `gee-highness/v_me`, `hosts/kuina/`). Mirror this file there if v_me keeps its own copy.
 
-## Voices (Edge TTS, made by the user in Termux or PowerShell)
-- Standing: natural over polished. 2026-12-07: Andrew (`en-US-AndrewMultilingualNeural`) sounded not natural enough for the Buffett video (es02); wants "a different voice that sounds more natural".
-- Main narrator (woman): **Ava** `en-US-AvaMultilingualNeural` (the user's earlier choice, most natural Edge voice); British alternative `en-GB-SoniaNeural`.
-- Male candidates under audition for es02 (`projects/es02/voices-audition.ps1`): Brian, Christopher, Ryan (GB), William (AU), plus Ava and Emma. Winner: **TBD, record it here**.
-- Andrew sometimes returns empty files (the scripts retry). Slow the rate a few percent (`--rate=-4%`) for a calmer, more natural read.
+## Voices (Edge TTS, made by the user in Termux or PowerShell). Only what is actually written in the repos:
+- **Kuina's voice and the channel narrator: Ava** `en-US-AvaMultilingualNeural`, normal speed (v_me `hosts/kuina/HOST.md`).
+- **Cartoon narrator (Venda Khona / Servo): Ryan** `en-GB-RyanNeural`, chosen 16 Nov 2026 after auditioning Andrew, Brian, Ava, Emma, Ryan, Sonia, Chilemba, Asilia, Abeo, Ezinne (`docs/toons/PLAN-venda-khona-copy.md`). Anchor Nomsa: Emma. Extras: Andrew was only a spare fourth voice and Chef Musa.
+- **Video essays:** `docs/ESSAYS.md` says Andrew at `-4%` (alternative Ryan). This was a default written by Claude, not a recorded choice by the user. No second male voice preference is written anywhere.
+- 2026-12-07: Andrew sounded not natural enough for the Buffett video (es02); the user wants a different, more natural voice. Candidates: `projects/es02/voices-audition.ps1`. Winner: **TBD, record it here and in docs/ESSAYS.md**.
+- Andrew sometimes returns empty files (the scripts retry). A few percent slower (`--rate=-4%`) reads calmer.
 
 ## Video form with Kuina (the host)
 - Show: **Kuina's Neighbourhood**, Reels for now (`docs/SERIES.md`): the story told fairly and sourced, then the street (cartoon cast on her TV) reacts. At most 90 s per part, 9:16.

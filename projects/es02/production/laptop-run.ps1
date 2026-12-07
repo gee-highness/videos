@@ -13,7 +13,7 @@ function Run($s) {
       $bad = Get-ChildItem "$d\*.mp3" | Where-Object Length -eq 0; if ($bad) { "EMPTY: $($bad.Name -join ' ') : run this step again"; return }
       New-Item -ItemType Directory -Force projects\es02\voice | Out-Null; Copy-Item "$d\*.mp3" projects\es02\voice -Force; "voices copied: " + (Get-ChildItem projects\es02\voice\*.mp3).Count }
     'timing' { node essay\essay.cjs render es02 --timing }                         # picture lengths from the new voices (must follow 'voices')
-    'stills' { & .\essay\blender\stills-all.ps1 @(if ($Only) { '-Only'; ($Only -join ',') }) }
+    'stills' { if ($Only) { & .\essay\blender\stills-all.ps1 -Only $Only } else { & .\essay\blender\stills-all.ps1 } }
     'draft'  { & .\essay\blender\animate-all.ps1 draft @Only }                      # 360x640 judge timing and movement: watch projects\es02\media\draft\
     'final'  { & .\essay\blender\animate-all.ps1 final @Only }                      # 720x1280 on twos, upscaled to 1080x1920 -> projects\es02\img\NN.mp4
     'assemble' { node essay\essay.cjs render es02 --vertical }                      # -> projects\es02\out\es02-9x16.mp4

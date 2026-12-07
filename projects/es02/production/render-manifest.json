@@ -5,9 +5,9 @@
   {
    "id": "01",
    "set": "dundee_house",
-   "cls": "A",
+   "cls": "B",
    "seconds": 2.91,
-   "frames": 70
+   "frames": 35
   },
   {
    "id": "01b",
@@ -26,9 +26,9 @@
   {
    "id": "02b",
    "set": "dundee_house",
-   "cls": "B",
+   "cls": "C",
    "seconds": 2.85,
-   "frames": 34
+   "frames": 1
   },
   {
    "id": "03",
@@ -40,58 +40,58 @@
   {
    "id": "03b",
    "set": "study_desk",
-   "cls": "B",
+   "cls": "C",
    "seconds": 0.97,
-   "frames": 12
+   "frames": 1
   },
   {
    "id": "03c",
    "set": "study_desk",
-   "cls": "A",
+   "cls": "C",
    "seconds": 2.55,
-   "frames": 61
+   "frames": 1
   },
   {
    "id": "04",
    "set": "vault_room",
    "cls": "A",
    "seconds": 3.3,
-   "frames": 79
+   "frames": 40
   },
   {
    "id": "05",
    "set": "breakfast_table",
-   "cls": "B",
+   "cls": "C",
    "seconds": 1.61,
-   "frames": 19
+   "frames": 1
   },
   {
    "id": "05b",
    "set": "breakfast_table",
-   "cls": "B",
+   "cls": "C",
    "seconds": 1.33,
-   "frames": 16
+   "frames": 1
   },
   {
    "id": "06",
    "set": "dundee_street_drive",
    "cls": "A",
    "seconds": 2.31,
-   "frames": 55
+   "frames": 28
   },
   {
    "id": "06b",
    "set": "dundee_street_drive",
-   "cls": "B",
+   "cls": "C",
    "seconds": 1.35,
-   "frames": 16
+   "frames": 1
   },
   {
    "id": "07",
    "set": "study_desk",
    "cls": "A",
    "seconds": 1.27,
-   "frames": 30
+   "frames": 15
   },
   {
    "id": "07b",
@@ -103,51 +103,51 @@
   {
    "id": "07c",
    "set": "study_desk",
-   "cls": "B",
+   "cls": "C",
    "seconds": 2.07,
-   "frames": 25
+   "frames": 1
   },
   {
    "id": "08",
    "set": "boyhood_desk_1941",
-   "cls": "B",
+   "cls": "C",
    "seconds": 1.52,
-   "frames": 18
+   "frames": 1
   },
   {
    "id": "08b",
    "set": "boyhood_desk_1941",
-   "cls": "A",
+   "cls": "C",
    "seconds": 1.64,
-   "frames": 39
+   "frames": 1
   },
   {
    "id": "09",
    "set": "compounding_gallery",
    "cls": "A",
    "seconds": 2.75,
-   "frames": 66
+   "frames": 33
   },
   {
    "id": "09b",
    "set": "compounding_gallery",
-   "cls": "B",
+   "cls": "C",
    "seconds": 0.92,
-   "frames": 11
+   "frames": 1
   },
   {
    "id": "09c",
    "set": "compounding_gallery",
-   "cls": "B",
+   "cls": "C",
    "seconds": 2.28,
-   "frames": 27
+   "frames": 1
   },
   {
    "id": "10",
    "set": "omaha_tower_night",
-   "cls": "B",
+   "cls": "C",
    "seconds": 2.38,
-   "frames": 29
+   "frames": 1
   },
   {
    "id": "10b",
@@ -159,44 +159,44 @@
   {
    "id": "11",
    "set": "study_desk",
-   "cls": "B",
+   "cls": "C",
    "seconds": 1.47,
-   "frames": 18
+   "frames": 1
   },
   {
    "id": "11b",
    "set": "study_desk",
    "cls": "A",
    "seconds": 4.14,
-   "frames": 99
+   "frames": 50
   },
   {
    "id": "12",
    "set": "giving_night",
    "cls": "A",
    "seconds": 3.79,
-   "frames": 91
+   "frames": 45
   },
   {
    "id": "12b",
    "set": "giving_night",
-   "cls": "B",
+   "cls": "C",
    "seconds": 1.26,
-   "frames": 15
+   "frames": 1
   },
   {
    "id": "12c",
    "set": "giving_night",
    "cls": "A",
    "seconds": 1.26,
-   "frames": 30
+   "frames": 15
   },
   {
    "id": "12d",
    "set": "giving_night",
-   "cls": "B",
+   "cls": "C",
    "seconds": 1.59,
-   "frames": 19
+   "frames": 1
   },
   {
    "id": "14",
@@ -208,9 +208,9 @@
   {
    "id": "14b",
    "set": "dundee_house",
-   "cls": "B",
+   "cls": "C",
    "seconds": 1.86,
-   "frames": 22
+   "frames": 1
   },
   {
    "id": "13",
@@ -219,5 +219,8 @@
    "seconds": 4.0,
    "frames": 1
   }
- ]
+ ],
+ "animation_fps_rendered": 12,
+ "animation_resolution": "720x1280 (upscaled to 1080x1920)",
+ "still_resolution": "1080x1920"
 }

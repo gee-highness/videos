@@ -131,7 +131,9 @@ def configure(w, h, samples, frames, motion_blur=True, device="cpu"):
     sc.cycles.device = "CPU"; return "CPU"
 GRADE = ("split[a][b];[b]gblur=sigma=26:steps=2,eq=brightness=-0.06[bl];[a][bl]blend=all_mode=screen:all_opacity=0.30,"
          "eq=contrast=1.07:saturation=0.82,vignette=PI/5,noise=alls=6:allf=t,format=yuv420p")
+def sc_res_low(): return bpy.context.scene.render.resolution_x < 1080
 def render_sequence(outdir, name, fps=FPS, grade=GRADE, interp=False):
+    if sc_res_low(): grade = "scale=1080:1920:flags=lanczos,unsharp=5:5:0.6," + grade
     if interp: grade = "minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1," + grade   # class B: rendered at 12 fps, motion-interpolated to 24
     sc = bpy.context.scene; fr = os.path.join(outdir, name + "_frames"); os.makedirs(fr, exist_ok=True); sc.render.image_settings.file_format = "PNG"; sc.render.filepath = os.path.join(fr, "f_")
     bpy.ops.render.render(animation=True)

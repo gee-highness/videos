@@ -14,6 +14,6 @@ for m in todo:
     out = os.path.join(media, m["id"] + (".png" if m["cls"] == "C" else ".mp4"))
     if os.path.exists(out): done += 1; continue
     if not os.path.exists(os.path.join(here, "sets", m["set"] + ".py")): print(f"skip {m['id']}: set module {m['set']}.py not built yet"); continue
-    t = time.time(); cmd = [B, "-b", "-P", os.path.join(here, "render.py"), "--", m["set"], "--shot", m["id"], "--cls", m["cls"], "--final", "--device", a.device, "--res", a.res, "--samples", a.samples, "--out", media]
+    t = time.time(); cmd = [B, "-b", "-P", os.path.join(here, "render.py"), "--", m["set"], "--shot", m["id"], "--cls", m["cls"], "--final", "--device", a.device, "--res", a.res, "--out", media]
     print(" ".join(cmd), flush=True); r = subprocess.run(cmd); line = f"{time.strftime('%F %T')} {m['id']} {m['set']} cls={m['cls']} frames={m['frames']} rc={r.returncode} {time.time() - t:.0f}s"; print(line, flush=True); log.write(line + "\n"); log.flush()
 print(f"{done} already rendered; log: {log.name}")

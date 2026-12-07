@@ -37,3 +37,5 @@ Use real media wherever it makes the story clearer: press headlines (`[shot]`, c
 - Truth first: sources in the front matter, numbers said the way the source says them.
 - No real people's likenesses, no logos, no copyrighted characters in image prompts.
 - Captions always on; the hook lands in the first 10 seconds.
+
+**Blender renders:** always Eevee (default engine), maximum realism; see CLAUDE.md and docs/DESIGN.md.

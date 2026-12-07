@@ -118,10 +118,10 @@ def configure_eevee(w, h, samples, frames):
         for key, v in kw.items():
             try: setattr(ev, key, v)
             except Exception: pass
-    S(taa_render_samples=samples, use_raytracing=True, ray_tracing_method="SCREEN", use_shadows=True, shadow_ray_count=2, shadow_step_count=8, use_fast_gi=True, fast_gi_method="GLOBAL_ILLUMINATION",
-      fast_gi_ray_count=2, fast_gi_step_count=8, gi_diffuse_bounces=3, volumetric_samples=64, volumetric_tile_size="2", use_volumetric_shadows=True, volumetric_shadow_samples=24, bokeh_max_size=100.0, motion_blur_steps=4, use_taa_reprojection=False)
+    S(taa_render_samples=samples, use_raytracing=True, ray_tracing_method="SCREEN", use_shadows=True, shadow_ray_count=3, shadow_step_count=12, use_fast_gi=True, fast_gi_method="GLOBAL_ILLUMINATION",
+      fast_gi_ray_count=4, fast_gi_step_count=16, gi_diffuse_bounces=4, volumetric_samples=96, volumetric_tile_size="2", use_volumetric_shadows=True, volumetric_shadow_samples=24, bokeh_max_size=100.0, motion_blur_steps=6, use_taa_reprojection=False)
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100; sc.render.fps = FPS; sc.frame_start, sc.frame_end = 1, frames + 1
-    sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5; sc.view_settings.view_transform = "AgX"; sc.render.use_overwrite = False
+    sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5; sc.render.filter_size = 1.0; sc.view_settings.view_transform = "AgX"; sc.render.use_overwrite = False
     for look in ("AgX - Medium High Contrast", "AgX - Punchy", "Medium High Contrast"):
         try: sc.view_settings.look = look; break
         except Exception: pass

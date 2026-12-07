@@ -28,3 +28,7 @@ Honest limit: the studio-grade look needs assets and compute a CPU container doe
 
 ## Laptop budget (render machine: NVIDIA 2 GB VRAM, 12 GB RAM, i7 10th gen)
 Keep every set renderable in 12 GB RAM and, for GPU use, under about 1.5 GB VRAM: textures 2k maximum, HDRI 2k, heavy assets (house, car, tower) instanced once, tris under the request budget, volumetrics thin. Default engine is **Eevee** on the GPU (`--engine eevee`, 24 fps native, 1080x1920); Cycles is the fallback (`--engine cycles`, CPU). Always render resumable (`use_overwrite = False`) and measure s/frame before queuing a whole video.
+
+
+## Render engine and realism (hard rule)
+All Blender renders use Eevee. Realism checklist per shot: true scale, bevels on every hard edge, roughness/bump variation, wear and dust, asymmetry, physical sky or HDRI, ray-traced reflections, fast GI, soft shadows, thin volumetrics, DOF with a real lens and f-stop, motion blur, AgX plus grain.

@@ -44,6 +44,9 @@ Read `docs/SYNC.md` before scripting any video. What is on screen must match the
 ## Every environment is designed first (hard rule)
 Before building any set, complete its design brief as the matching specialist (architect, interior designer, city planner, vehicle designer, landscape architect): real research, plan and elevations in real dimensions, materials, 25+ props, lighting and camera plans. `docs/DESIGN.md`; `essay/blender/render.py` refuses a set without a finished brief. Use free CC0 assets (`essay/blender/assets.py`) before building anything by hand. Important assets that cannot be found are specified in `assets/blender-requests/` (spec .md + checkable .json) for the user to build via Claude Code + Blender MCP on their laptop; delivered files land in `assets/blender/<name>/` and must pass `essay/blender/check_asset.py`.
 
+## Blender renders: Eevee, maximum realism (hard rule, all future videos)
+Every Blender render uses **Eevee** (`--engine eevee`, default; never Cycles unless the user asks). Realism is the target: real-world dimensions and bevelled edges, PBR materials with roughness variation and bump, HDRI or physical sky lighting, ray-traced reflections and fast GI, soft shadows, thin volumetrics, depth of field, motion blur, AgX filmic grade, grain, subtle imperfection (dust, wear, asymmetry). Native 24 fps, 1080x1920. Follow `docs/DESIGN.md` and `essay/blender/kit.py::configure_eevee`.
+
 ## Commands (once built)
 ```
 ./photogen serve                 # web app on localhost:7860

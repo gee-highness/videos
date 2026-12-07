@@ -1,9 +1,9 @@
-# es02: host lines (Ava) and the two cartoon skits (nb01, nb02). Paste all of it. Lines already made are skipped; send back Downloads/es02-all-voices.zip
-cd ~/storage/downloads && mkdir -p es02-all-voices
+# es05: host lines (Ava) and the two cartoon skits (nb01, nb02). Paste all of it. Lines already made are skipped; send back Downloads/es05-all-voices.zip
+cd ~/storage/downloads && mkdir -p es05-all-voices
 hsay(){ n=0; until [ -s "$1.mp3" ] || [ $n -ge 5 ]; do rm -f "$1.mp3"; edge-tts --rate=+0% --voice en-US-AvaMultilingualNeural --text "$2" --write-media "$1.mp3"; n=$((n+1)); [ -s "$1.mp3" ] || sleep 2; done; }
 tsay(){ n=0; until [ -s "$1.mp3" ] || [ $n -ge 5 ]; do rm -f "$1.mp3"; edge-tts --rate=+10% --voice "$2" --text "$3" --write-media "$1.mp3"; n=$((n+1)); [ -s "$1.mp3" ] || sleep 2; done; }
-mkdir -p es02-all-voices/es02 es02-all-voices/nb01 es02-all-voices/nb02
-cd es02-all-voices/es02
+mkdir -p es05-all-voices/es05 es05-all-voices/nb01 es05-all-voices/nb02
+cd es05-all-voices/es05
 hsay 01 'A man was mauled by three dogs on a Durban street. Now he and the dogs'\'' owner tell police two different stories.'
 hsay 02 'Wednesday morning, Westville. Sizwe Doncabe was collecting recyclables.'
 hsay 03 'Three pit bulls attacked him. He is in hospital, and his family says he could lose his right arm.'
@@ -37,4 +37,4 @@ tsay 05 en-ZA-LeahNeural 'Keep your opinion. Bring a rand.'
 tsay 06 en-US-AnaNeural 'Is one rand enough?'
 tsay 07 en-ZA-LeahNeural 'One rand is small. A thousand small rands are not.'
 tsay 08 en-ZA-LukeNeural 'Okay. That one was louder than my opinion.'
-cd ~/storage/downloads && rm -f es02-all-voices.zip && zip -qr es02-all-voices.zip es02-all-voices && find es02-all-voices -name '*.mp3' -size 0 && echo 'Done: Downloads/es02-all-voices.zip (a file listed above is empty: run the block again)'
+cd ~/storage/downloads && rm -f es05-all-voices.zip && zip -qr es05-all-voices.zip es05-all-voices && find es05-all-voices -name '*.mp3' -size 0 && echo 'Done: Downloads/es05-all-voices.zip (a file listed above is empty: run the block again)'

@@ -1,6 +1,6 @@
 # Two Stories, One Road: The Westville Dog Attack: image prompts
 
-Make each image 16:9 and save it as `projects/es02/img/NN.png` (or .jpg/.webp). Shots marked "same image" reuse the one before.
+Make each image 16:9 and save it as `projects/es05/img/NN.png` (or .jpg/.webp). Shots marked "same image" reuse the one before.
 
 Style added to every prompt:
 > Cinematic editorial still, 16:9, glossy and moody, shallow depth of field, rich contrast. Palette: ivory #F2EBDD, champagne gold #C9A96E, deep plum #3B1E2E, midnight navy #14192B. Warm tungsten light against cool blue night, soft haze, subtle film grain, luxury magazine look, symmetrical framing. No recognisable real people, no faces in focus, no text, no logos, no watermarks.

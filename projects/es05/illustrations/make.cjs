@@ -1,5 +1,5 @@
-// es02 pictures: our own flat illustrations (no real people, no stock photos). Run: node projects/es03/illustrations/make.cjs
-// Writes projects/es02/img/NN.png (1920x1080). Key subject stays in the centre third so the 9:16 crop keeps it.
+// es05 pictures: our own flat illustrations (no real people, no stock photos). Run: node projects/es03/illustrations/make.cjs
+// Writes projects/es05/img/NN.png (1920x1080). Key subject stays in the centre third so the 9:16 crop keeps it.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const OUT = path.join(__dirname, '..', 'img'); fs.mkdirSync(OUT, { recursive: true });

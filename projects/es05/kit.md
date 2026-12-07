@@ -1,4 +1,4 @@
-# es02: posting kit (2 uploads)
+# es05: posting kit (2 uploads)
 
 Reel limit 90 s per upload. Turn on Facebook's AI label (the host is AI-generated). Check the first 3 seconds on a phone before posting.
 
@@ -13,7 +13,7 @@ Reel limit 90 s per upload. Turn on Facebook's AI label (the host is AI-generate
 
 **Hashtags:** #Westville #Durban #SouthAfrica #DogSafety #SAnews
 
-**Cover frame:** projects/es02/out/es02-part1-cover.png (1.2 s into the video, with the title on it)
+**Cover frame:** projects/es05/out/es05-part1-cover.png (1.2 s into the video, with the title on it)
 
 ## Part 2
 
@@ -26,4 +26,4 @@ Reel limit 90 s per upload. Turn on Facebook's AI label (the host is AI-generate
 
 **Hashtags:** #Westville #Durban #SouthAfrica #DogSafety #SAnews
 
-**Cover frame:** projects/es02/out/es02-part2-cover.png (1.2 s into the video, with the title on it)
+**Cover frame:** projects/es05/out/es05-part2-cover.png (1.2 s into the video, with the title on it)

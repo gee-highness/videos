@@ -1,4 +1,4 @@
-# es02 research: Westville pit bull attack (Sizwe Doncabe)
+# es05 research: Westville pit bull attack (Sizwe Doncabe)
 
 Researched 25 Nov 2026. Story is live: re-check every number and the police status on the day of posting.
 Labels: FACT (outlet reports it as fact) / CLAIM (a named person said it) / UNVERIFIED (one weak source, blocked page, or contradicted). Say CLAIMs as their words; a denial follows every accusation.
@@ -69,7 +69,7 @@ Doncabe:
 8. "Life-threatening ... leaving him ... facing reconstructive surgery": sources say plastic surgery; fine to say "surgery".
 
 ## Reel decisions
-- Length ~60 s, 9:16 (`render es02 --vertical`; the landscape file is not needed).
+- Length ~60 s, 9:16 (`render es05 --vertical`; the landscape file is not needed).
 - Tone: serious: no jokes, no humour beat, calm music. The host look is the user's call (private repo).
 - Pictures: places and objects only (empty road at dawn, a closed automated gate, bin bags on a kerb, a recycling trolley). No dogs mid-attack, no injury photos, no real faces, no dashcam footage: it is graphic and cuts reach on Facebook, and the victim is a vulnerable person.
 - Naming: say Doncabe; say "the dogs' owner" (a disputed criminal matter, her name stays in research only).

@@ -7,7 +7,7 @@ pitch: -2Hz
 music: sneaky
 limit: 90
 tags: KuinasNeighbourhood PrisonEscape Belgium Brussels TrueStory News
-status: draft v1 (8 Dec 2026), not voiced, no pictures; research in research.md, handoff in plan.md; STORY IS MOVING, re-check before posting
+status: draft v1 (8 Dec 2026), voiced, no pictures; research in research.md, handoff in plan.md; STORY IS MOVING, re-check before posting
 sources: research.md (AP via ABC Australia and ABC7, Al Jazeera, 7 and 8 Dec 2026)
 ---
 <!-- No real faces, no names. The child is never named or shown: coats, hands out of frame, doors and rooms only.

@@ -41,6 +41,9 @@ Read `HANDOFF.md` first in a new session; it has the current state and next step
 ## Every video: picture-word sync and crew-grade 3D (hard rule)
 Read `docs/SYNC.md` before scripting any video. What is on screen must match the words being spoken, in order (`[cue "words"]` pictures; `essay check` must show no `SYNC:` lines). Any keyword with no picture means building one in Blender (`essay/blender/kit.py`, cinema camera, physical sky, PBR materials, eased moves) and adding it to the library, never skipping it or using a generic picture. Applies to every video type.
 
+## Where work runs (owner rule, 9 Dec 2026)
+**Everything that generates or renders runs on the owner's laptop session** (voices, music, frames, video, thumbnails, tests that need samples or Eevee). The cloud session is for planning, research and small text files only; never push or pull big media through git or the cloud, to save the owner's data. Plans written in the cloud (`docs/LONGFORM.md`, `docs/TRAJECTORY_ENGINE.md`, `docs/MUSIC_PLAN.md`) are build briefs for the laptop session.
+
 ## Finding stories (read `docs/STORIES.md`)
 News videos go out within 24 hours of the event (48 at the latest), picked for how far they can spread: pull live headlines with `node essay/tools/news.cjs`, score them as the doc says, offer one pick with backups, and re-check the facts just before posting.
 

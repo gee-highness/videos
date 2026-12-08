@@ -2,6 +2,8 @@
 
 Companion to `docs/LONGFORM.md` (the channel plan). This document is the build plan for everything the weekly 10 to 20 minute videos need, including things not yet asked for. Written 9 Dec 2026. Update the **Status** column in section 13 as work lands.
 
+**Where it runs:** all building, testing and rendering happens in the owner's local laptop session (owner rule, 9 Dec 2026). The cloud session only plans and researches. Treat every 'smoke test in the cloud' mentioned below as a local test; keep media off git and off the cloud to save data.
+
 ## 0. Goals, limits and design principles
 **Goal:** one command-driven pipeline that takes a topic on Monday and produces a researched, fact-labelled, voiced, scored, rendered, captioned, packaged video by Sunday, with a teaser short and cut-downs, in about 10 to 14 hours of the owner's time. The tools must also make video 20 cheaper than video 1.
 **Hard limits (from the project):** the owner's laptop does all Eevee rendering (MX330: 3.4 s a final drawing; the cloud container cannot run Eevee, only Cycles previews and `check` runs); the cloud container does research, scripting, tooling and QA; text goes through git, big files (frames, audio, video) stay on the laptop; project drive is large-file-hostile (NTFS, ~15 GB free), so storage is a first-class concern.

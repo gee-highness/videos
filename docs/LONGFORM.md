@@ -1,6 +1,8 @@
 # The Trajectory: long-form plan: one 15-minute video a week, plus one short that sells it
 
 Decided by the owner, 9 Dec 2026: the channel is **The Trajectory** (chosen over Edge of Tomorrow, which is the title of a 2014 film and would be hard to find); Hybrid visuals; Brian narrates, Emma asks the questions (no host on screen); a **separate channel** from Kuina's Neighbourhood; **new video every Sunday**, hours as needed. This doc is the plan; build order is in section 12.
+**Where it runs:** everything that makes media runs in the laptop session; the cloud is for planning, research and scripts only (owner rule, 9 Dec 2026).
+
 
 ## 1. The channel
 **Idea:** "Where we stand, where it's heading." Each video takes a story people are talking about now, explains how we got here, and then looks forward: what the evidence says, what is a fair reading, and what is speculation. Documentary pace, podcast warmth, never a hot take with no receipts. Closest models: the Code Report (fast, news-driven, tech) crossed with a short documentary.

@@ -5,8 +5,6 @@ voice: en-US-BrianMultilingualNeural
 rate: +15%
 pitch: -2Hz
 music: sneaky
-host: hosts/kuina/dress.png
-host_name: Kuina
 limit: 90
 tags: KuinasNeighbourhood PrisonEscape Belgium Brussels TrueStory News
 status: draft v1 (8 Dec 2026), voiced, no pictures; research in research.md, handoff in plan.md; STORY IS MOVING, re-check before posting
@@ -19,14 +17,12 @@ sources: research.md (AP via ABC Australia and ABC7, Al Jazeera, 7 and 8 Dec 202
 [img] a long bright prison corridor with one heavy door standing open, no people {move:in}
 [music sneaky | tiptoe pizzicato from the first word: something impossible is about to happen]
 [tag BRUSSELS · SUNDAY]
-[host full name tight]
 [cue "murderer"] a prison cell door with a small window {move:in}
 [cue "her daughter's clothes"] a teenager's hooded jacket folded over the back of a chair {move:in}
 A convicted murderer just walked out of prison. No tunnel. No weapon. She wore her daughter's clothes.
 [pause 0.4]
 
 [img] an empty doorway with daylight beyond it {move:in}
-[host full point]
 [say voice:en-US-EmmaMultilingualNeural rate:+34% pitch:+1Hz]
 Wait. How does that even work?
 
@@ -95,5 +91,4 @@ The prison says a security review is under way, and a criminal investigation is 
 [img] two identical jackets on hooks by an open door, evening light {move:in}
 [music sneaky | the opening tiptoe returns for the question to the viewer]
 [say voice:en-US-EmmaMultilingualNeural rate:+34% pitch:+1Hz]
-[host full nod]
 Would you have spotted the swap? Tell me below. Check your sources. See you in the next one.

@@ -17,3 +17,7 @@ SHOTS = {
 def engine_name(shot):
     """Shot-list ids count the first picture as the shot itself (03, 03b, 03c); the engine wants 03, 03a, 03b."""
     return shot[:2] + ("abcdefgh"[ord(shot[2]) - ord("b")] if len(shot) > 2 else "")
+
+
+def reset():
+    O._LEAF.clear()

@@ -1,20 +1,16 @@
-"""Every es02 picture as a still, in one Blender session (no ffmpeg or Node needed).
-   blender -b --factory-startup --python essay/blender/stills.py -- draft|final [ids...]
-draft: 540x960 in projects/es02/media/draft/<id>.jpg
-final: 1080x1920 graded stills written to the engine's names, projects/es02/img/NN.jpg and NNa.jpg, NNb.jpg (cue pictures).
-The scenes live in projects/es02/blender/stills/ (indoor.py, outdoor.py)."""
+"""Every picture of a project as a still, in one Blender session (no ffmpeg or Node needed).
+   blender -b --factory-startup --python essay/blender/stills.py -- [--project es06] draft|final [ids...]     (default project: es02)
+draft: 540x960 in projects/<id>/media/draft/<shot>.jpg
+final: 1080x1920 graded stills written to the engine's names, projects/<id>/img/NN.jpg and NNa.jpg, NNb.jpg (cue pictures).
+The scenes live in projects/<id>/blender/stills/ (see essay/blender/project.py)."""
 import sys, os, time, traceback
 import bpy
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PROJ = os.path.abspath(os.path.join(HERE, "..", "..", "projects", "es02"))
-sys.path[:0] = [HERE, os.path.join(PROJ, "blender", "stills")]
-import kit; sys.modules["essay_kit"] = kit
-import helpers, outdoor as O
-from shots import SHOTS, engine_name
-
-args = sys.argv[sys.argv.index("--") + 1:]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import project
+P, args = project.load(sys.argv)
+PROJ, kit, helpers, SHOTS, engine_name = P.path, P.kit, P.helpers, P.SHOTS, P.engine_name
 mode, only = args[0], set(args[1:])
 final = mode == "final"
 OUT = os.path.join(PROJ, "img") if final else os.path.join(PROJ, "media", "draft")
@@ -55,7 +51,7 @@ for n, (shot, build) in enumerate(SHOTS.items()):
     t = time.time()
     try:
         kit.reset()
-        O._LEAF.clear()
+        P.reset()
         helpers.clear_cache()
         build()
         kit.configure_eevee(1080 if final else 540, 1920 if final else 960, 64 if final else 12, 1)

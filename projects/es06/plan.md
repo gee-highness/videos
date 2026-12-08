@@ -29,3 +29,6 @@ The series brand is "Kuina's Neighbourhood" (`docs/SERIES.md`), with an AI host 
 
 ## Update 8 Dec (owner)
 All videos use Blender like es02. The illustrations in `img/` (made by `illustrations/make.cjs`) are a placeholder only. Rebuild every set from `production/PLAN.md` section 3 in Blender (hero shots 01, 04, 06c, 08, 10, 11 first), animated on twos per `docs/PRODUCTION_GUIDE.md`, on the owner's laptop. `animate.py`, `stills.py` and the batch files are hard-wired to es02: give them a project argument first.
+
+## Blender build (8 Dec 2026)
+All 30 scenes written (`blender/stills/`), design briefs in `essay/blender/sets/es06_*.design.md`, scripts are project-aware. Run it on the laptop: `projects/es06/blender/README.md`. The illustrations in `img/*.png` stay as placeholders until the Blender pictures exist.

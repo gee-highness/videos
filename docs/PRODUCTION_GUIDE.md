@@ -104,7 +104,9 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Env
 
 **Names:** the shot list calls a shot's pictures `03, 03b, 03c`; the engine files are `03, 03a, 03b`. `shots.engine_name()` converts. `animate.py` takes shot-list ids.
 
-**Limits today:** `stills.py`, `animate.py` and both `.ps1` batch files are hard-wired to es02. Before a second video, give them a project argument (small change: `PROJ`, and the `shots`/`motion` modules come from `projects/<id>/blender/stills/`). `essay/blender/render.py` and `queue.py` do not run under `blender.exe` (their argument parser reads Blender's own arguments).
+**Any project (done 8 Dec 2026):** `stills.py`, `animate.py` and both `.ps1` files take a project: `-- --project es06 draft|final|check [ids]` and `-Project es06`. A project keeps `projects/<id>/blender/stills/shots.py` (`SHOTS = {picture name: build function}`, optional `engine_name`, `reset`), `motion.py` (`CAMERA`, `ACTION`) and `projects/<id>/blender/shots.txt` (the picture list for the batch files). The shared building blocks are `essay/blender/helpers.py`; `essay/blender/project.py` loads a project. es06 is the second project (`projects/es06/blender/README.md`); es02 is the default. `essay/blender/render.py` and `queue.py` do not run under `blender.exe` (their argument parser reads Blender's own arguments).
+
+**Testing scenes without Blender or a graphics card:** `python3.11 -m venv v && v/bin/pip install bpy numpy`, then run `animate.py` under that Python (`runpy.run_path`, `sys.argv = ['x','--','--project','es06','check']`). It builds every scene and plays every move. For a look at composition, render a tiny Cycles preview (QA only; final renders are Eevee).
 
 ## 5. Direction: plan before building
 
@@ -331,7 +333,7 @@ Rules in `INDEX.md` (music from the orchestra, the v_me house, the host) were wr
 3. Render all of es02, assemble, review.
 4. Add the remaining actions (section 7).
 5. Build the v_me bridge (section 8), starting with the style test.
-6. Make the scripts take a project id (section 4) before the next video.
+6. ~~Make the scripts take a project id~~ done (es06 is the second project).
 
 ## 13. Turning this into an app (asked 8 Dec 2026; not started)
 

@@ -1,21 +1,18 @@
-"""Animate es02 pictures "on twos": 12.5 drawings a second, each held for two frames of the 25 fps video.
-   blender -b --factory-startup --python essay/blender/animate.py -- check|draft|final [<id>...]     (no ids = every picture)
+"""Animate a project's pictures "on twos": 12.5 drawings a second, each held for two frames of the 25 fps video.
+   blender -b --factory-startup --python essay/blender/animate.py -- [--project es06] check|draft|final [<id>...]     (no ids = every picture; default project es02)
 check: builds each scene and plays every movement without rendering (no graphics card needed): finds broken scenes fast.
 draft: 360x640, 8 samples, to check the timing and the movement.  final: 720x1280, 16 samples, upscaled to 1080x1920.
-Writes projects/es02/img/NN.mp4 (final) or media/draft/<id>.mp4. essay.cjs prefers the .mp4 over the still of the same name.
+Writes projects/<id>/img/NN.mp4 (final) or media/draft/<id>.mp4. essay.cjs prefers the .mp4 over the still of the same name.
 Finished drawings are kept, so a run that crashes continues where it stopped (use animate-all.ps1).
-Lengths come from production/timing.json (node essay/essay.cjs render es02 --timing)."""
+Lengths come from production/timing.json (node essay/essay.cjs render <id> --timing)."""
 import sys, os, json, math, time, shutil, subprocess
 import bpy
 from mathutils import Vector, Matrix
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PROJ = os.path.abspath(os.path.join(HERE, "..", "..", "projects", "es02"))
-sys.path[:0] = [HERE, os.path.join(PROJ, "blender", "stills")]
-import kit; sys.modules["essay_kit"] = kit
-import helpers, outdoor as O
-from shots import SHOTS, engine_name
-from motion import CAMERA, ACTION
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import project
+P, args = project.load(sys.argv)
+PROJ, kit, helpers, SHOTS, engine_name, CAMERA, ACTION = P.path, P.kit, P.helpers, P.SHOTS, P.engine_name, P.CAMERA, P.ACTION
 
 DRAWINGS = 12.5
 PROFILE = {"check": (360, 640, 8), "draft": (360, 640, 8), "final": (720, 1280, 16)}
@@ -24,7 +21,6 @@ GRADE = ("scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,format=gbrp,split[a][b];
          "[b]lutrgb=r='max(val-170,0)':g='max(val-170,0)':b='max(val-170,0)',gblur=sigma=22[g];"
          "[a][g]blend=all_mode=screen,vignette=PI/6,format=yuv420p")
 
-args = sys.argv[sys.argv.index("--") + 1:]
 mode, ids = args[0], args[1:]
 width, height, samples = PROFILE[mode]
 timing_file = os.path.join(PROJ, "production", "timing.json")
@@ -75,7 +71,7 @@ def animate(shot):
     os.makedirs(out, exist_ok=True)
     os.makedirs(frames, exist_ok=True)
 
-    kit.reset(); O._LEAF.clear(); helpers.clear_cache()
+    kit.reset(); P.reset(); helpers.clear_cache()
     SHOTS[shot]()
     kit.configure_eevee(width, height, samples, count)
     sc = bpy.context.scene

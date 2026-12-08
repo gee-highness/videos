@@ -499,7 +499,12 @@ function kit() {
     const ps = shots.filter((x) => x.part === pn), narr = ps.filter((x) => spoken(x.text)), hook = narr[0] ? spoken(narr[0].text) : meta.title, second = narr[1] ? spoken(narr[1].text) : '', last = narr[narr.length - 1] ? spoken(narr[narr.length - 1].text) : '';
     const sfx = many ? `-part${pn}` : '', vid = path.join(OUT, `${id}${sfx}-9x16.mp4`), cover = path.join(OUT, `${id}${sfx}-cover.png`);
     md += `\n## ${many ? 'Part ' + pn : 'Upload'}\n\n**Caption (pick one, first line is the hook):**\n1. ${hook} ${many && pn < parts.length ? 'Part ' + (pn + 1) + ' is out next.' : ''}\n2. Two sides, one story. ${second || hook}\n3. ${hook.split('.')[0]}. Here is what is on record. 👇\n\n**Pinned comment:** ${last.endsWith('?') || /\?/.test(last) ? last : 'What do you think? Tell me below.'} Sources are in the description.\n\n**Hashtags:** ${tags.join(' ') || '(add tags: in the script front matter)'}\n\n**Cover frame:** ${path.relative(ROOT, cover)} (1.2 s into the video, with the title on it)\n`;
-    if (fs.existsSync(vid)) { const title = String(meta.title || id).replace(/:.*/, '').toUpperCase().replace(/['"]/g, '').replace(/[:,]/g, ''); try { ff(['-ss', '1.2', '-i', vid, '-frames:v', '1', '-vf', `drawtext=fontfile=${path.join(__dirname, 'fonts/Anton-Regular.ttf')}:text='${title}${many ? '  PART ' + pn : ''}':fontcolor=white:fontsize=84:borderw=6:bordercolor=black:x=(w-text_w)/2:y=h*0.12`, cover]); } catch (e) { md += '(cover frame failed)\n'; } }
+    if (fs.existsSync(vid)) { // the title in lines of about 18 characters, each from a text file so Windows paths, quotes and $ need no escaping
+      const title = String(meta.title || id).replace(/:.*/, '').toUpperCase() + (many ? '  PART ' + pn : ''), lines = [''];
+      for (const w of title.split(/\s+/)) { if (lines[lines.length - 1] && (lines[lines.length - 1] + ' ' + w).length > 18) lines.push(w); else lines[lines.length - 1] = (lines[lines.length - 1] + ' ' + w).trim(); }
+      const q = (p) => `'${p.replace(/\\/g, '/').replace(/:/g, '\\:')}'`, tmp = lines.map((l, k) => { const f = path.join(OUT, `.cover-${k}.txt`); fs.writeFileSync(f, l); return f; });
+      try { ff(['-ss', '1.2', '-i', vid, '-frames:v', '1', '-vf', tmp.map((f, k) => `drawtext=fontfile=${q(path.join(__dirname, 'fonts/Anton-Regular.ttf'))}:textfile=${q(f)}:expansion=none:fontcolor=white:fontsize=96:borderw=6:bordercolor=black:x=(w-text_w)/2:y=h*0.12+${k * 118}`).join(','), cover]); } catch (e) { md += '(cover frame failed)\n'; }
+      tmp.forEach((f) => fs.rmSync(f, { force: true })); }
   }
   fs.writeFileSync(path.join(P, 'kit.md'), md); console.log(path.join(P, 'kit.md'));
 }

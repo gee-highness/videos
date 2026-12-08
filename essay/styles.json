@@ -13,7 +13,7 @@
     "pad": [98, 146.83, 196, 233.08],
     "padVolume": 0.8,
     "musicVolume": 0.12,
-    "captions": { "font": "Noto Sans Mono", "size": 0.042, "sizeVertical": 0.03, "marginV": 0.05, "marginVVertical": 0.2, "box": "&H26000000" }
+    "captions": { "font": "Noto Sans Mono", "size": 0.042, "sizeVertical": 0.038, "marginV": 0.05, "marginVVertical": 0.2, "box": "&H26000000" }
   },
  "retro-office": {
   "about": "Muted, foggy, symmetrical AI stills: 1980s-90s offices, CRT screens, lone humanoid robots, institutional teal-grey and beige, cool fluorescent light. The look of the 'AI take over backfired' essay.",

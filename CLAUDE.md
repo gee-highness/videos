@@ -41,6 +41,9 @@ Read `HANDOFF.md` first in a new session; it has the current state and next step
 ## Every video: picture-word sync and crew-grade 3D (hard rule)
 Read `docs/SYNC.md` before scripting any video. What is on screen must match the words being spoken, in order (`[cue "words"]` pictures; `essay check` must show no `SYNC:` lines). Any keyword with no picture means building one in Blender (`essay/blender/kit.py`, cinema camera, physical sky, PBR materials, eased moves) and adding it to the library, never skipping it or using a generic picture. Applies to every video type.
 
+## Finding stories (read `docs/STORIES.md`)
+News videos go out within 24 hours of the event (48 at the latest), picked for how far they can spread: pull live headlines with `node essay/tools/news.cjs`, score them as the doc says, offer one pick with backups, and re-check the facts just before posting.
+
 ## Every video is scored by the orchestra, composed in advance (hard rule)
 Plan the music with the script, not after it. Front matter `music:` is an orchestra mood (never `pad`); the first shot and every `# Chapter` open with `[music mood | what it should do]`, plus a cue at every other change of feeling and `[sfx]` hits on the reveals. `node essay/essay.cjs check <id>` writes the whole composition to `projects/<id>/score.md` (times, mood, bars, intention, hits) and must show no `MUSIC:` lines; read the sheet before rendering. A render stops if the orchestra samples are missing (`bash orchestra/fetch.sh`); never ship the synth fallback. Claude cannot hear: measure loudness and ask the user to judge the sound.
 

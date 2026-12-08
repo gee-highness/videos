@@ -1,0 +1,13 @@
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path');
+const P = require('../script/parse.cjs'), L = require('../script/lint.cjs'), G = require('../research/gates.cjs'), TS = require('../topic/score.cjs'), RV = require('../review/audio-review.cjs'), PK = require('../package/package.cjs'), PC = require('../podcast/podcast.cjs'), SB = require('../site/build.cjs'), FZ = require('../site/finalize.cjs');
+const S = `---\ntitle: Test\nlimit: 90\nmusic: urgency\n---\n# One\n[img] a wide street {move:in}\n[music urgency | stakes]\nThe ban starts on 10 December.\n\n# Two\n[img] a school gate {move:in}\n[say voice:en-US-EmmaMultilingualNeural]\nWhy would it work?\n`;
+test('parser reads chapters, shots, music', () => { const v = P.parse(S, 't'); assert.equal(v.chapters.length, 2); assert.ok(v.shots.length >= 2); assert.equal(v.shots[0].music.mood, 'urgency'); });
+test('lint returns a list with levels', () => { const l = L.lint(P.parse(S, 't'), {}); assert.ok(Array.isArray(l)); l.forEach((i) => assert.ok(['FAIL', 'WARN'].includes(i.level))); });
+test('research gates flag an empty fact', () => { const r = G.TEMPLATE('t', false); r.facts = [{ id: 'f1', text: 'x', sources: [] }]; assert.ok(G.validate(r).some((i) => i.level === 'FAIL')); });
+test('topic score is bounded and penalised', () => { const a = TS.score({ spread: 5, timing: 5, evidence: 5, stakes: 5, visual: 5, fit: 5 }), b = TS.score({ spread: 5, timing: 5, evidence: 5, stakes: 5, visual: 5, fit: 5, stale: true }); assert.equal(a.total, 100); assert.ok(b.total < a.total); });
+test('review flags numbers and picks a spot check', () => { const f = RV.flags(P.parse(S, 't')); assert.ok(f.find((x) => /10 December/.test(x.text)).must); });
+test('package titles are non-empty and short', () => { PK.titles(P.parse(S, 't')).forEach((t) => assert.ok(t.length > 0 && t.length <= 100)); });
+test('podcast chapters metadata', () => { const m = PC.ffmeta(P.parse(S, 't'), 60); assert.match(m, /\[CHAPTER\]/); });
+test('site builds from a wall file', () => { const out = fs.mkdtempSync(path.join(os.tmpdir(), 'wall-')); const f = FZ.wallFile('zz_test'); fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify({ schema: 1, id: 'zz_test', type: 'short', title: 'T <b>', published: '', links: {}, chapters: [], claims: [{ id: 'c1', text: 'A <script>', label: 'fact', sources: [] }], quotes: [], numbers: [], sources: {}, predictions: [], corrections: [], media_credits: [] }));
+  try { SB.build(out); const h = fs.readFileSync(path.join(out, 'v', 'zz_test', 'index.html'), 'utf8'); assert.ok(!h.includes('<script>A') && h.includes('&lt;script&gt;')); } finally { fs.unlinkSync(f); } });

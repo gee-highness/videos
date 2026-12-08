@@ -41,6 +41,6 @@ Give the owner **one recommendation and one or two backups**, each with its hook
 ## Log
 | Date | Picked / offered | Why | Result |
 |---|---|---|---|
-| 8 Dec 2026 | Offered: Belgian prison clothes swap (first), Roman telescope's first images, a South African prepaid-electricity scam | Widest spread and strongest hook; backups visual and useful | awaiting the owner's choice |
+| 8 Dec 2026 | Offered: Belgian prison clothes swap (first), Roman telescope's first images, a South African prepaid-electricity scam | Widest spread and strongest hook; backups visual and useful | prison swap chosen; scripted as `projects/es06` |
 
 Add how each video performed when the owner reports it, and adjust the tests above.

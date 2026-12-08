@@ -15,6 +15,8 @@ Status: `idea` → `scripted` → `voiced` (voice files in) → `images` (all im
 | es00 | The AI Takeover Quietly Stalled (pipeline pilot) | retro-office | ~2.2 min | scripted | voices and images | Check every figure against the MIT NANDA 2025 report before posting |
 | es02 | He Died Worth $160 Billion. Look at the House. (Buffett) | archive-noir | ~1:17 | rendered (vertical 9x16 and wide, 72 s; Blender 3D sets) | listen to the audio, then post | News hook: died 1 Dec 2026. Facts in `research.md` |
 
+| es06 | She Walked Out Dressed as Her Daughter (Belgian prison swap, 9:16) | dusk-colour | ~65 s | scripted (draft v1, 8 Dec), URGENT: news story | read `projects/es06/plan.md`: re-check the story, owner approves, voices, pictures, render | Child never named or shown; mother not named. Facts in `research.md` |
+
 ### Essay ideas (pick, then I script them)
 | Working title | Angle | Style |
 |---|---|---|

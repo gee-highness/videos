@@ -5,8 +5,9 @@ Public repo: never describe the host's appearance here (private look lives in `g
 - **Kuina's voice and the channel narrator: Ava** `en-US-AvaMultilingualNeural`, normal speed (v_me `hosts/kuina/HOST.md`).
 - **Cartoon narrator (Venda Khona / Servo): Ryan** `en-GB-RyanNeural`, chosen 16 Nov 2026 after auditioning Andrew, Brian, Ava, Emma, Ryan, Sonia, Chilemba, Asilia, Abeo, Ezinne (`docs/toons/PLAN-venda-khona-copy.md`). Anchor Nomsa: Emma. Extras: Andrew was only a spare fourth voice and Chef Musa.
 - **Video essays:** `docs/ESSAYS.md` says Andrew at `-4%` (alternative Ryan). This was a default written by Claude, not a recorded choice by the user. No second male voice preference is written anywhere.
-- 2026-12-07: Andrew sounded not natural enough for the Buffett video (es02); the user wants a different, more natural voice. Candidates: `projects/es02/voices-audition.ps1`. Winner: **TBD, record it here and in docs/ESSAYS.md**.
-- Andrew sometimes returns empty files (the scripts retry). A few percent slower (`--rate=-4%`) reads calmer.
+- 2026-12-07: Andrew sounded not natural enough for the Buffett video (es02); the user wants a different, more natural voice. Candidates: `projects/es02/voices-audition.ps1`. Winner: see the next line.
+- **2026-12-08, chosen by the user for video essays: main narrator Brian** `en-US-BrianMultilingualNeural` **20% faster** (`rate: +15%`, which is 20% over the old -4%). **Co-pilot: Emma** `en-US-EmmaMultilingualNeural` **40% faster** (`rate: +34%`). **Extras, if needed:** Ryan, Christopher, William, Ava at 20 or 30% faster (`+15%` or `+25%`), either is fine. A second voice on one shot: `[say voice:... rate:...]`.
+- Andrew sometimes returns empty files (the scripts retry). The user found `-4%` too slow (2026-12-08): use the speeds above.
 
 ## Video form with Kuina (the host)
 - Show: **Kuina's Neighbourhood**, Reels for now (`docs/SERIES.md`): the story told fairly and sourced, then the street (cartoon cast on her TV) reacts. At most 90 s per part, 9:16.

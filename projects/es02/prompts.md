@@ -112,7 +112,7 @@ a long staircase of coins climbing into the haze. Cinematic photorealistic still
 ```
 Narration: Then, for six decades, he earned nearly twenty percent a year. Almost double the market.
 
-### 09a · on the words "six decades"
+### 09a · on the words "he earned"
 Save as `img/09a.png`
 ```
 coin towers climbing along a long row. Cinematic photorealistic still, warm practical light against a cool dusk, soft grain. No faces, no logos, no watermarks.

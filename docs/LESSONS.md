@@ -21,6 +21,7 @@
 
 ## Set
 - All videos are made in the v_me default house (`scene: apartment-default`, `background: apartment`), with the confidential host as a v_me look.
+- 2026-12-08 es02 had `music: pad` and two late cues, so most of it had no music at all. Scores are now planned per video (`[music mood | why]`, `score.md`, `MUSIC:` lint).
 - Orchestra (Nov 2026): music now comes from `orchestra/orchestra.cjs` (real recorded sections). Check every score by measurement, not by ear (Claude cannot listen): `ffmpeg -af ebur128` (bed about -21 LUFS, true peak under -1 dB) and a spectrogram (`showspectrumpic`) to see the sections change with the cues. The user judges the sound.
 - The host's avatar and textures are confidential: details live in the private v_me repo (`hosts/kuina/`), not here.
 - Toons (Nov 2026): cartoon music now comes from the orchestra too (`toons/sfx.cjs` calls `orchestra/orchestra.cjs`, bed at -27 LUFS so the voices lead; set `ep.mood`, default `comedy`). Cartoon sound effects stay synthesised.

@@ -41,13 +41,16 @@ Read `HANDOFF.md` first in a new session; it has the current state and next step
 ## Every video: picture-word sync and crew-grade 3D (hard rule)
 Read `docs/SYNC.md` before scripting any video. What is on screen must match the words being spoken, in order (`[cue "words"]` pictures; `essay check` must show no `SYNC:` lines). Any keyword with no picture means building one in Blender (`essay/blender/kit.py`, cinema camera, physical sky, PBR materials, eased moves) and adding it to the library, never skipping it or using a generic picture. Applies to every video type.
 
+## Every video is scored by the orchestra, composed in advance (hard rule)
+Plan the music with the script, not after it. Front matter `music:` is an orchestra mood (never `pad`); the first shot and every `# Chapter` open with `[music mood | what it should do]`, plus a cue at every other change of feeling and `[sfx]` hits on the reveals. `node essay/essay.cjs check <id>` writes the whole composition to `projects/<id>/score.md` (times, mood, bars, intention, hits) and must show no `MUSIC:` lines; read the sheet before rendering. A render stops if the orchestra samples are missing (`bash orchestra/fetch.sh`); never ship the synth fallback. Claude cannot hear: measure loudness and ask the user to judge the sound.
+
 ## Every environment is designed first (hard rule)
 Before building any set, complete its design brief as the matching specialist (architect, interior designer, city planner, vehicle designer, landscape architect): real research, plan and elevations in real dimensions, materials, 25+ props, lighting and camera plans. `docs/DESIGN.md`; `essay/blender/render.py` refuses a set without a finished brief. Use free CC0 assets (`essay/blender/assets.py`) before building anything by hand. Important assets that cannot be found are specified in `assets/blender-requests/` (spec .md + checkable .json) for the user to build via Claude Code + Blender MCP on their laptop; delivered files land in `assets/blender/<name>/` and must pass `essay/blender/check_asset.py`.
 
 ## Blender renders: Eevee, maximum realism (hard rule, all future videos)
 Every Blender render uses **Eevee** (`--engine eevee`, default; never Cycles unless the user asks). Realism is the target: real-world dimensions and bevelled edges, PBR materials with roughness variation and bump, HDRI or physical sky lighting, ray-traced reflections and fast GI, soft shadows, thin volumetrics, depth of field, motion blur, AgX filmic grade, grain, subtle imperfection (dust, wear, asymmetry). Follow `docs/DESIGN.md` and `essay/blender/kit.py::configure_eevee`.
 
-**Animated videos:** follow `docs/PRODUCTION_GUIDE.md` (read it first for any new video). Its render-time-saving default replaces "native 24 fps, 1080x1920, motion blur": 12.5 drawings a second ("on twos"), rendered at 720x1280 and upscaled, no motion blur. This default is proposed and awaits the owner's approval of a rendered sample.
+**Animated videos:** follow `docs/PRODUCTION_GUIDE.md` (read it first for any new video). Its render-time-saving default replaces "native 24 fps, 1080x1920, motion blur": 12.5 drawings a second ("on twos"), rendered at 720x1280 and upscaled, no motion blur. The owner approved this style on 8 Dec 2026 from a rendered sample.
 
 ## Commands (once built)
 ```

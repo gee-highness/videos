@@ -64,7 +64,7 @@ Where the speed comes from, in order of effect:
 
 Further options if still too slow: a still picture with a 2D zoom for quiet beats (the engine already does this for any `.jpg`); fewer animated shots; 480x854 for far, hazy shots.
 
-**Numbers (es02, 31 pictures, 83 s of clips):** 1,025 drawings to render (counted by `check`). Time per drawing is **not yet measured**. Guess 3 to 8 s, so about 1 to 2.5 hours; the same video at 24 fps and 1080x1920 would be roughly 6 to 11 hours. For scale, the docking animation takes about 13 s a frame at 1080p. Measure with the first `final` clip (the log prints seconds per drawing) and write the real figure here.
+**Numbers (es02, 31 pictures, 83 s of clips):** 1,025 drawings to render (counted by `check`). **Measured 8 Dec 2026 (MX330): draft 1.0 to 1.6 s a drawing; final 3.4 s (vault shot).** The figures that follow were written before that: Guess 3 to 8 s, so about 1 to 2.5 hours; the same video at 24 fps and 1080x1920 would be roughly 6 to 11 hours. For scale, the docking animation takes about 13 s a frame at 1080p. Measure with the first `final` clip (the log prints seconds per drawing) and write the real figure here.
 
 **If the owner rejects the look:** set `DRAWINGS = 25` in `animate.py` (smooth, twice the time).
 
@@ -305,7 +305,7 @@ Rules in `INDEX.md` (music from the orchestra, the v_me house, the host) were wr
 - **One Blender render at a time.** The card crashes (`EXCEPTION_ACCESS_VIOLATION`) on long batches, heavy volumetrics or two renders at once. Use one process per picture with retries (the `.ps1` scripts).
 - Keep the laptop plugged in and awake during renders.
 - After changing a scene or a move, delete `projects/<id>/media/frames/<profile>/<shot>/`, or old drawings are reused.
-- The score falls back to a synth when the orchestra samples are missing (`orchestra/fetch.sh`).
+- The orchestra scores every video from a planned cue sheet (`score.md`, see `CLAUDE.md`). A render stops if the samples are missing (`orchestra/fetch.sh`).
 
 ## 12. State and next steps (8 Dec 2026)
 

@@ -26,7 +26,7 @@ Every noun the narrator names must be on screen when it is spoken, in order: `[c
 Complete a design brief as the matching specialist (architect, interior designer, city planner, vehicle designer) before any Blender work; free CC0 assets first.
 
 ## Making it engaging
-- Music follows the story: a new `[music]` at each change of mood; silence (`none`) right before the biggest line.
+- The orchestra scores every video, composed with the script: `[music mood | what it should do]` at the start, at every chapter and each change of feeling; `check` must show no `MUSIC:` lines and writes the cue sheet `score.md`; silence (`none`) right before the biggest line.
 - A sound effect lands each joke or reveal (womp, scratch, boom, cash, notify), at most one or two per shot.
 - Quotes go on screen with `[quote]`; the narrator sets them up and lets them land.
 - Humour comes from understatement and callbacks ("Remember that number. It comes back."), never from mocking a group.

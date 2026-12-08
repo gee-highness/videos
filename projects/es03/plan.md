@@ -28,7 +28,7 @@
 | The one report does not say how it ended | GhPage | FACT |
 
 ## 4. Structure and timing (about 1:45)
-1. **Hook** (0:00): host full screen + the cup in the spotlight. Music: glam.
+1. **Hook** (0:00): host full screen + the cup in the spotlight. Music: glam, then island for the ritual.
 2. **The ritual** (0:08): top-down path from the cup to the hidden heart. Chime. Explains igba nkwu in three short shots.
 3. **The standoff** (0:30): DJ booth with the failed download, the empty aisle with the waiting cup, the father's house at dusk, the GhPage headline. Music: sneaky; scratch on "She said no".
 4. **The fair part** (1:00): host with an eyebrow, two speech bubbles, then the 2024 card on a calm record backdrop. Music: calm.
@@ -44,7 +44,7 @@ Host clips are made with v_me (`node essay/host-vme.cjs es03 --v-only`) from the
 ## 6. Look, sound, rules
 - Style `london-glam` palette (ivory, champagne gold, plum, midnight navy) with our own flat illustrations (`illustrations/make.cjs`), no real faces, no clip of the viral video.
 - Captions big, black boxes, inside the safe area; key subjects stay in the top 70% of the frame and the centre third.
-- Music from the orchestra, bed about -20 LUFS, peaks under -1 dB, ducked under the voice. The user judges the sound.
+- Music from the orchestra, composed in advance: the cue sheet is `score.md` (cues and their intentions live in `script.md`). Bed about -21 LUFS, peaks under -1 dB, ducked under the voice. The user judges the sound.
 - Tone: warm, dry, never mocking the bride. Both sides. No verdict.
 - Posting: AI-generated host disclosed, Facebook AI label on, illustrations noted, link the sources in the first comment.
 

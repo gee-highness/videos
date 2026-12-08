@@ -323,8 +323,8 @@ function score(file, dur, cues, sfx = [], opts = {}) {
       // energy: builds through the cue, eases in the last bar
       lvl: (t) => Math.max(0, Math.min(1, ((t - a) / Math.max(bar * 2, b - a)) * 1.1)) * (t > b - bar ? 0.75 : 1),
       each(fn) { for (let i = 0; i < bars; i++) fn(this.time(i), this.chord(i), i, this.chord(i + 1)); } };
-    // the cue's own length decides the shape: under 3 bars just the bed
-    if (bars < 3) { pad(ctx, ['vc', 'vla', 'vln2'], 0.25, 0.35); bass(ctx, 'cb', 0.25); } else M.play(ctx);
+    // the cue's own length decides the shape: a single bar is just the bed; two bars already carry the mood's rhythm
+    if (bars < 2) { pad(ctx, ['vc', 'vla', 'vln2'], 0.25, 0.35); bass(ctx, 'cb', 0.25); } else M.play(ctx);
   }
   for (const [at, name, vol = 1] of sfx) if (HITS[name]) HITS[name](st, at, vol);
   // hall: dry stage + convolution reverb (ffmpeg afir), then loudness to about -20 LUFS, limiter
@@ -343,7 +343,8 @@ function score(file, dur, cues, sfx = [], opts = {}) {
   fs.rmSync(tmp, { recursive: true, force: true });
   return { hits: Object.keys(HITS) };
 }
-module.exports = { score, available, moods: Object.keys(MOODS), hits: Object.keys(HITS) };
+const bpm = Object.fromEntries(Object.entries(MOODS).map(([k, m]) => [k, m.bpm]));
+module.exports = { score, available, bpm, moods: Object.keys(MOODS), hits: Object.keys(HITS) };
 if (require.main === module) { // demo: node orchestra/orchestra.cjs out.wav [mood ...]
   const out = process.argv[2] || 'orchestra-demo.wav', moods = process.argv.slice(3).length ? process.argv.slice(3) : ['calm', 'tension', 'drama', 'triumph'];
   const each = 24, cues = moods.map((m, i) => [i * each, m]);

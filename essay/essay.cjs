@@ -60,14 +60,14 @@ function parse() {
       else if (edM[1] === 'src') sh.src = (edM[2] || '').trim(); // a source chip: [src Highway Mail, 20 Nov]
       else sh.tag = (edM[2] || '').trim(); // a sliding tag: [tag WED 18 NOV · 7 AM]
       continue; }
-    const sayM = /^\[say\s+(.+)\]$/.exec(l); // [say rate:-6% pitch:-3Hz vol:-2%]: how this shot is voiced (small changes only, see docs/VOICE.md)
-    if (sayM) { if (!shots.length) throw new Error('[say] before the first [img] line'); const o = {}; sayM[1].split(/\s+/).forEach((kv) => { const [k, v] = kv.split(':'); if (['rate', 'pitch', 'vol'].includes(k) && v) o[k] = v; }); shots[shots.length - 1].say = o; continue; }
+    const sayM = /^\[say\s+(.+)\]$/.exec(l); // [say rate:-6% pitch:-3Hz vol:-2% voice:en-US-EmmaMultilingualNeural]: how this shot is voiced (small changes only, see docs/VOICE.md)
+    if (sayM) { if (!shots.length) throw new Error('[say] before the first [img] line'); const o = {}; sayM[1].split(/\s+/).forEach((kv) => { const [k, v] = kv.split(':'); if (['rate', 'pitch', 'vol', 'voice'].includes(k) && v) o[k] = v; }); shots[shots.length - 1].say = o; continue; }
     const card = /^\[card\]\s*(.*)$/.exec(l), pz = /^\[pause\s+([\d.]+)\]$/.exec(l), quote = /^\[quote\]\s*(.*)$/.exec(l),
-      mus = /^\[music\s+(\w+)\]$/.exec(l), fx = /^\[sfx\s+(\w+)(?:\s+(end|[+-]?[\d.]+))?(?:\s+x([\d.]+))?\]$/.exec(l);
+      mus = /^\[music\s+(\w+)(?:\s*\|\s*([^\]]+))?\]$/.exec(l), fx = /^\[sfx\s+(\w+)(?:\s+(end|[+-]?[\d.]+))?(?:\s+x([\d.]+))?\]$/.exec(l);
     if (card || pz || quote || mus || fx) { if (!shots.length) throw new Error('[card], [quote], [pause], [music] or [sfx] before the first [img] line: ' + l); const sh = shots[shots.length - 1];
       if (card) { const [big, small] = card[1].split('|').map((x) => x.trim()); sh.card = { big, small: small || '' }; }
       else if (quote) { const k = quote[1].indexOf('|'); sh.quote = k < 0 ? { who: '', text: quote[1].trim() } : { who: quote[1].slice(0, k).trim(), text: quote[1].slice(k + 1).trim() }; }
-      else if (mus) sh.music = mus[1];
+      else if (mus) { sh.music = mus[1]; sh.musicWhy = (mus[2] || '').trim(); }
       else if (fx) (sh.sfx ||= []).push({ name: fx[1], at: fx[2] || '0', vol: fx[3] ? +fx[3] : 1 });
       else sh.pause = +pz[1];
       continue; }
@@ -99,7 +99,7 @@ function plan() {
   const q = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
   let sh = `# ${meta.title || id}: every voice line. Paste the whole block into Termux (needs: pkg install python zip; pip install edge-tts).\n# Each line retries up to 5 times, and lines already made are skipped, so it is safe to run again. Send back Downloads/${id}-voice.zip\n`;
   sh += `say(){ n=0; until [ -s "$1.mp3" ] || [ $n -ge 5 ]; do rm -f "$1.mp3"; edge-tts --rate=${meta.rate} ${meta.pitch ? `--pitch=${meta.pitch} ` : ''}--voice ${meta.voice} $3 --text "$2" --write-media "$1.mp3"; n=$((n+1)); [ -s "$1.mp3" ] || sleep 2; done; }\n`;
-  const sayFlags = (s) => { const o = s.say || {}; return (o.rate ? ` --rate=${o.rate}` : '') + (o.pitch ? ` --pitch=${o.pitch}` : '') + (o.vol ? ` --volume=${o.vol}` : ''); };
+  const sayFlags = (s) => { const o = s.say || {}; return (o.rate ? ` --rate=${o.rate}` : '') + (o.pitch ? ` --pitch=${o.pitch}` : '') + (o.vol ? ` --volume=${o.vol}` : '') + (o.voice ? ` --voice=${o.voice}` : ''); };
   sh += `mkdir -p ~/storage/downloads/${id}-voice && cd ~/storage/downloads/${id}-voice\n`;
   shots.forEach((s) => { const i = s.i; if (spoken(s.text)) sh += `say ${nn(i)} ${q(spoken(s.text))}${s.say ? ' ' + q(sayFlags(s)) : ''}\n`; });
   sh += `cd .. && rm -f ${id}-voice.zip && zip -qr ${id}-voice.zip ${id}-voice && find ${id}-voice -name "*.mp3" -size 0 && echo "Done: Downloads/${id}-voice.zip (a file listed above is empty: run the block again)"\n`;
@@ -108,7 +108,7 @@ function plan() {
     ps += `param([string]$Voice = '${meta.voice}', [string]$Rate = '${meta.rate}', [string]$Pitch = '${meta.pitch || ''}')\n$py = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { "$env:LOCALAPPDATA\\Programs\\Python\\Python312\\python.exe" }\n`;
     ps += `function Say($n, $t, $x = @()) { $f = "$n.mp3"; for ($i = 0; $i -lt 5 -and -not ((Test-Path $f) -and (Get-Item $f).Length -gt 0); $i++) { Remove-Item $f -ErrorAction SilentlyContinue; $a = @('-m', 'edge_tts', "--rate=$Rate", '--voice', $Voice, '--text', $t, '--write-media', $f); if ($Pitch) { $a += "--pitch=$Pitch" }; $a += $x; & $py @a; if (-not ((Test-Path $f) -and (Get-Item $f).Length -gt 0)) { Start-Sleep 2 } } }\n`;
     ps += `$d = "$HOME\\Downloads\\${id}-voice"; New-Item -ItemType Directory -Force $d | Out-Null; Set-Location $d\n`;
-    shots.forEach((s) => { if (spoken(s.text)) { const o = s.say || {}, x = [o.rate && `'--rate=${o.rate}'`, o.pitch && `'--pitch=${o.pitch}'`, o.vol && `'--volume=${o.vol}'`].filter(Boolean); ps += `Say ${nn(s.i)} ${pq(spoken(s.text))}${x.length ? ' @(' + x.join(',') + ')' : ''}\n`; } });
+    shots.forEach((s) => { if (spoken(s.text)) { const o = s.say || {}, x = [o.rate && `'--rate=${o.rate}'`, o.pitch && `'--pitch=${o.pitch}'`, o.vol && `'--volume=${o.vol}'`, o.voice && `'--voice=${o.voice}'`].filter(Boolean); ps += `Say '${nn(s.i)}' ${pq(spoken(s.text))}${x.length ? ' @(' + x.join(',') + ')' : ''}\n`; } });
     ps += `Get-ChildItem *.mp3 | Where-Object Length -eq 0 | ForEach-Object { 'EMPTY: ' + $_.Name }\nCompress-Archive -Path "$d\\*.mp3" -DestinationPath "$HOME\\Downloads\\${id}-voice.zip" -Force\n`;
     fs.writeFileSync(path.join(P, 'voices.ps1'), ps); }
   const words = shots.reduce((a, s) => a + spoken(s.text).split(' ').length, 0);
@@ -361,7 +361,11 @@ function renderPart(partNo, nParts) {
       if (s.tag || s.src) sfx.push([s.S + s.lead + 0.2, 'tick', 0.4]);
       for (const f of s.sfx || []) sfx.push([f.at === 'end' ? s.S + s.lead + s.d : s.S + s.lead + parseFloat(f.at), f.name, f.vol]); });
     if (!cuesM.length) cuesM.push([0, 'calm']);
+    const orch = require('../orchestra/orchestra.cjs');
+    if (!orch.available()) { try { require('child_process').execFileSync('bash', [path.join(__dirname, '..', 'orchestra', 'fetch.sh')], { stdio: 'inherit' }); } catch (e) {} }
+    if (!orch.available() && !opt('synth')) throw new Error('The orchestra samples are missing (bash orchestra/fetch.sh). Pass --synth only for a throwaway draft.');
     const raw = path.join(WORK, 'score.wav'); score(raw, total, cuesM, sfx);
+    cueSheet(meta, use.map((s) => ({ s, S: s.S })), total, true);
     bed = path.join(WORK, 'bed.wav'); ff(['-i', raw, '-af', `volume=${style.scoreVolume ?? 1.0}`, bed]);
   } else if (music && music !== 'none') {
     bed = path.join(WORK, 'bed.wav');
@@ -393,6 +397,31 @@ function renderPart(partNo, nParts) {
     ff(['-i', vidV, '-i', mix, '-vf', sub(path.join(WORK, 'cap916.ass')), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '22', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, `${id}${sfxp}-9x16.mp4`)]);
   }
   console.log(`${vid ? final : path.join(OUT, `${id}${sfxp}-9x16.mp4`)} (${total.toFixed(1)} s, ${use.length} shots, ${cues.length} captions)`);
+}
+// ---------- the composition: every cue the orchestra plays, written to projects/<id>/score.md (docs/ESSAYS.md) ----------
+function cueSheet(meta, tl, total, timed) { // tl: [{ s, S }] in seconds
+  const orch = require('../orchestra/orchestra.cjs'), cues = [];
+  if (orch.moods.includes(meta.music)) cues.push({ at: 0, mood: meta.music, why: '', s: tl[0] && tl[0].s });
+  tl.forEach((r) => { if (!r.s.music) return; const at = Math.max(0, r.S - 0.3), c = { at, mood: r.s.music, why: r.s.musicWhy, s: r.s };
+    if (cues.length && at - cues[cues.length - 1].at < 1) cues[cues.length - 1] = c; else cues.push(c); });
+  const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+  let md = `# ${meta.title || id}: the score\n\nMade from \`script.md\` (${timed ? 'timed from the render' : 'estimated by \`check\`'}); do not edit by hand. Orchestra bed about -21 LUFS, ducked under the voice.\n\n| From | To | Mood | Bars | What it does | Enters on |\n|---|---|---|---|---|---|\n`;
+  cues.forEach((c, k) => { const to = cues[k + 1] ? cues[k + 1].at : total, bars = c.mood === 'none' ? 0 : Math.max(1, Math.round((to - c.at) / (240 / (orch.bpm[c.mood] || 60))));
+    md += `| ${mmss(c.at)} | ${mmss(to)} | ${c.mood} | ${c.mood === 'none' ? 'silence' : bars < 2 ? '1 (held strings only)' : bars < 3 ? '2 (rhythm, little tune)' : bars} | ${c.why || '(not planned)'} | ${c.s ? spoken(c.s.text).split(' ').slice(0, 6).join(' ') || '(card)' : ''} |\n`; });
+  const hits = []; tl.forEach((r) => (r.s.sfx || []).forEach((f) => hits.push(`- ${mmss(r.S)} ${f.name}${f.at === 'end' ? ' (at the end of the line)' : ''}${orch.hits.includes(f.name) ? ' (orchestra)' : ' (synth effect)'}`)));
+  fs.writeFileSync(path.join(P, 'score.md'), md + (hits.length ? `\n## Hits\n${hits.join('\n')}\n` : ''));
+}
+function musicProblems(meta, shots) { // MUSIC: is the whole video composed for the orchestra? (CLAUDE.md)
+  const orch = require('../orchestra/orchestra.cjs'), out = [], add = (m) => out.push('MUSIC: ' + m);
+  if (!orch.available()) add('the orchestra samples are missing: run bash orchestra/fetch.sh');
+  if (!orch.moods.includes(meta.music)) add(`"music: ${meta.music}" in the front matter is not an orchestra mood (${orch.moods.join(' ')})`);
+  shots.forEach((s, k) => { const n = nn(s.i);
+    if ((k === 0 || s.chapter) && !s.music) add(`shot ${n} opens ${s.chapter ? '"' + s.chapter + '"' : 'the video'} with no cue: add [music mood | what it should do]`);
+    if (!s.music) return;
+    if (!orch.moods.includes(s.music)) add(`shot ${n} asks for "${s.music}", which the orchestra does not play`);
+    if (!s.musicWhy) add(`shot ${n} [music ${s.music}] has no plan: write [music ${s.music} | what it should do]`);
+    if (s.low) add(`shot ${n} is [low] and carries a cue, which is lost if the shot is dropped: move the cue`); });
+  return out;
 }
 function check() {
   const { meta, style, shots: all } = parse(); const noImg = [], noVoice = [];
@@ -438,6 +467,7 @@ function check() {
   const beats = tl.filter((r) => r.s.chapter || r.s.card || r.s.quote || r.s.pause || /\?/.test(r.s.text)).map((r) => r.S);
   let prev = 0; for (const b of [...beats, t]) { if (b - prev > 60) warn.push(`Nothing new on screen from ${mmss(prev)} to ${mmss(b)}: add a [card], a question or a [pause].`); prev = b; }
   const hook = tl.filter((r) => r.S < 15); if (!hook.some((r) => /\d|\?/.test(r.s.text) || r.s.card)) warn.push('The first 15 seconds have no number, question or card: sharpen the hook.');
+  cueSheet(meta, tl, t, false); warn.push(...musicProblems(meta, shots)); console.log(`\nScore: ${path.join(P, 'score.md')}`);
   console.log(warn.length ? '\nTo fix:\n- ' + warn.join('\n- ') : '\nPacing: no problems found.');
 }
 // ---------- media: what to fetch, and a download block for the phone ----------

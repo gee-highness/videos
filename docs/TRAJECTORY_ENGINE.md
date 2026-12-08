@@ -344,11 +344,14 @@ Effort in "sessions" (one focused working session each; the weekly cadence runs 
 | Burnout | `traj next`, banked video, bad-week playbook, tools replace memory |
 | Policy changes at YouTube | Policy lint list is data, updated when rules change |
 
-## 9. Open decisions for the owner
-1. Where do big files live long-term (external drive, cloud storage)? Needed for the backup and archive design.
-2. Do you want direct upload via the YouTube API (needs a Google Cloud project and OAuth) or a manual upload folder? Default: manual.
-3. Should the public source-wall site be built (Vercel is connected)? Recommended.
-4. Do you want the podcast audio feed from week 1 or later?
-5. Whisper (speech-to-text) on the laptop for voice QC: install it or skip?
-6. Is a 30 fps final needed, or 25 fps as now?
-7. Which social accounts should the teaser auto-package for (YouTube Shorts, Instagram, TikTok, X)?
+## 9. Decisions (resolved by the owner, 9 Dec 2026) and what is still open
+1. Big files stay on the laptop (and the owner's own external storage); nothing media goes through git or the cloud. Backup: an external drive, the owner's choice.
+2. **Manual upload** (no YouTube API). The engine writes the folder, drafts and checklist (`traj package`).
+3. **Public source wall: yes**, for every short and long video, updated at each finalize: `docs/SOURCE_WALL.md`.
+4. **Podcast feed from week 1** (audio episode each Sunday): `docs/LONGFORM.md` section 16.
+5. **No speech-to-text.** Replaced by the structured audio review tool and automated non-STT checks: `docs/LONGFORM.md` section 16.
+6. **25 fps** final (24 allowed), 12.5 drawings a second.
+7. **All vertical platforms** packaged: `docs/PLATFORMS.md`.
+8. **A short every day**, Thursday's is the teaser, Sunday is the long video: `docs/LONGFORM.md` section 16. This raises the weekly load, so the engine's first priorities now include the shorts packaging tool (`traj package`), the finalize/source-wall step and the audio review tool.
+Still open: the podcast host, the source-wall domain, the shorts brand (The Trajectory vs Kuina's Neighbourhood), post times, and whether to add Todoist tasks for the weekly schedule.
+**Engine priorities updated:** phase 0 CLI + state; phase 1 compiler; phase 2 research; then **phase 10a (package + platforms)**, **phase 12a (finalize + source wall)** and **audio review** move up before data scenes, because they are needed every single week from week 1.

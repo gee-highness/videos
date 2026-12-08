@@ -43,7 +43,7 @@ Every claim in the script carries one of four labels, shown as a small tag on sc
 **Prediction ledger:** every speculation is saved to `docs/PREDICTIONS.md` with a date and what would count as right. Revisit every quarter in a "We called it / we missed it" video: this builds trust and gives free content.
 **Rules:** never present speculation as news; no forecast with a date unless the evidence names the date; no claims about named living people beyond their own recorded words; every number has a source on screen; corrections go in a pinned comment and the next video.
 
-## 4. Weekly calendar (Monday to Sunday, about 40 hours of machine time, about 10 to 14 of your own)
+## 4. Weekly calendar (SUPERSEDED by section 16) (Monday to Sunday, about 40 hours of machine time, about 10 to 14 of your own)
 | Day | Work | Output | You (h) |
 |---|---|---|---|
 | **Mon** | Topic scan and pick (1.2), research brief begins, short scene list | pick approved, `research.md` started | 1 |
@@ -103,7 +103,7 @@ A 15-minute video is about 180 pictures. Pure Blender at the measured 3.4 s a dr
 - Music sits at about -21 LUFS under the voice; final mix at **-14 LUFS integrated**, true peak -1 dB. Measure with ffmpeg; ask the owner to judge the sound.
 - Sound design: chapter whoosh, tag tick, evidence-card page sound, meter rising tone, quiet room tone under scenes.
 
-## 10. The companion short (and cut-downs)
+## 10. The companion short (and cut-downs) (SUPERSEDED by section 16 and docs/PLATFORMS.md)
 - **One teaser each week**, 60 to 75 seconds, vertical, posted on **Thursday 18:00** (three days before Sunday) with a link to the premiere page.
 - Built from the video's best three moments: the cold-open line, the most surprising fact, and the boldest speculation with its meter. Ends on an unresolved question and "Full breakdown Sunday".
 - **After release:** three 20 to 40 second cut-downs from the chapters (Mon, Wed, Fri) pointing to the long video; pinned comment on each. Use the existing short pipeline (`essay` with `[part]`, `limit: 75`); the teaser is a short with its own script (`<id>-teaser`).
@@ -157,3 +157,56 @@ Weeks 1 and 2 ship with whatever exists (manual steps); tools 1 to 3 land before
 - Whether the teaser goes out Thursday or the day before release.
 - Whether Emma's question segments are marked on screen (a small speaker tag) or only heard.
 - First pilot topic (the age-check internet is the recommendation).
+
+## 16. Decisions of 9 Dec 2026 (version 2 of the weekly plan; this section wins over sections 4 and 10)
+**Decided by the owner:** manual uploads (the owner sets titles and descriptions; the engine supplies drafts); a public source wall (`docs/SOURCE_WALL.md`) for every short and long video, updated at every finalize; the podcast feed starts in week 1; no speech-to-text (the owner reviews audio, with the tools below to keep that review honest); final video at **25 fps** (24 allowed), drawn at 12.5 a second ("on twos"); teasers and shorts packaged for **all** vertical platforms (`docs/PLATFORMS.md`) and pointing to the YouTube channel and the long video; **a short every day**, plus the long video on Sunday.
+### The weekly publishing schedule
+| Day | Publish | Type | Purpose |
+|---|---|---|---|
+| Mon | Short 1 | news (fresh, within 24 to 48 h of the event) | reach |
+| Tue | Short 2 | forecast or explainer short (evergreen, from this week's long-video research) | builds the "where it's heading" identity |
+| Wed | Short 3 | news or evidence card of the week | reach and trust |
+| **Thu** | **Short 4 = the teaser for Sunday** | the long video's best moments, ends on "Sunday" | funnel to the long video |
+| Fri | Short 5 | news or "what would change our mind" mini | reach |
+| Sat | Short 6 | prediction check or "one chart" short | trust, a reason to return |
+| **Sun** | **Long video + podcast episode + source wall update** | 10 to 20 min | the main product |
+All shorts follow the 90 second hard limit, the all-Blender rule, the orchestra rule and the source-wall rule. Post times: pick two windows from the analytics after the first month (default 12:00 and 18:00 local, long video Sunday 17:00); the same short is posted to every platform on the same day within the same two hours.
+### Production schedule (the work behind the publishing)
+The shorts and the long video share one week of research, so the topic of the week feeds both. The owner's time is the scarce resource; the machine runs overnight.
+| Day | Owner (hours) | Machine (laptop, overnight where long) |
+|---|---|---|
+| **Sun (after release)** | 1: Monday topic decision from the scan; review last week's numbers | scan, research starts for next long video and for Monday's short |
+| **Mon** | 3: Monday short reviewed and posted; Tue/Wed short scripts; voices for Mon and Tue | draft and final renders for Tuesday and Wednesday shorts overnight |
+| **Tue** | 3: Tuesday short posted; long video outline and script; Wed short review | Thursday teaser can't be finished before the long video: it is rendered from the long video's scenes on Thu morning |
+| **Wed** | 3: Wednesday short posted; long script done and `check` clean; long voices | long video draft renders |
+| **Thu** | 3: teaser built from the long video's drafts, reviewed, posted; audio review of the long video | long video finals start (3 to 4 h) |
+| **Fri** | 2: Friday short; long video assembly review | finals finish; assembly |
+| **Sat** | 3: Saturday short; final watch of the long video; package; source wall finalize; podcast episode | podcast render |
+| **Sun** | 1: premiere, pinned comment, links pasted into the source wall | |
+Total owner time: about 18 to 22 hours a week for a full week, less as tools and the set library mature. If a week is too heavy, drop Saturday's short first, then Tuesday's (the order of least value), never the Sunday long video or the Thursday teaser.
+**Shorts topics:** Mon, Wed and Fri shorts chase fresh news (Stories scoring in `docs/STORIES.md`, within 24 to 48 hours); Tue and Sat shorts are evergreen pieces cut from the week's research (forecast, explainer, prediction check), which means they can be made in advance in batches and bank the week's slack; Thursday is the teaser.
+**Shorts brand:** open decision (section 16.5): all daily shorts under **The Trajectory**, or keep Kuina's Neighbourhood shorts alongside. The plan assumes The Trajectory, with the same engine.
+### The podcast (week 1)
+- Each long video ships an **audio episode** the same Sunday: the narrated mix without picture, a lighter score (level capped at 0.5), chapter markers in the MP3 (ID3 CHAP), the cover art (3000x3000), show notes with the sources link, and a transcript page on the source wall.
+- Hosting: the owner uploads the MP3 to a free podcast host (Spotify for Creators or similar) that generates the RSS feed and distributes to Spotify, Apple Podcasts and others; manual, consistent with manual uploads. Alternative later: self-hosted RSS on the site.
+- Setup in week 1: choose the host, create the show with the same name, cover art, description and category (News / Technology), submit once to Apple Podcasts and Spotify; later episodes need only the MP3 and notes.
+- Tool: `traj podcast <id>` writes `package/<id>/podcast/episode.mp3`, `notes.md`, `chapters.txt`, `cover.jpg`.
+### Audio review that cannot be lazy (no speech-to-text)
+The owner's ear is the only checker for wrong words and pronunciations, so the tool structures that review:
+1. `traj review audio <id>` builds a local `review.html`: the audio player plus the script as sentences with timestamps; click a sentence to jump to it; each has a checkbox (OK / wrong / redo).
+2. **Must-listen lines** are flagged in red and listed first: every number, year, currency, name, acronym, quote, label change, and any word in the pronunciation dictionary. The release gate fails until every must-listen line is ticked.
+3. A **second pass** plays the whole video at 1.25x with the picture, for rhythm and sync.
+4. A random **spot-check of 10 percent** of the remaining lines is selected each time (so the habit of skimming does not match a pattern).
+5. Automated checks that need no speech recognition: line duration vs expected (words and rate), clipping, silence, loudness per line and per chapter, repeated take detection, and mismatch of audio length to the script's line count.
+6. The tool stores who reviewed what and when in `projects/<id>/qa/audio-review.json`; the source wall never shows it, but the release gate reads it.
+### Frame rate
+Drawings at 12.5 a second, final video at **25 fps** (two frames per drawing). Teasers and shorts also 25 fps. ffmpeg flag `-r 25`. Keep 24 fps as an alternative only if a platform requires it.
+### Packaging for manual upload
+`traj package <id>` produces a folder: master video(s), per-platform files, a **draft** title list (3 options) and description for each platform, hashtags, thumbnail concepts, chapters (long), `sources-line.txt`, the pinned comment, and a `post-checklist.md` in the order the owner will do things; the owner edits and uploads by hand.
+### Updated open decisions
+- 16.1 Check @TheTrajectory is free (YouTube, Instagram, TikTok, X); fallback @TheTrajectoryShow.
+- 16.2 Which podcast host (Spotify for Creators recommended).
+- 16.3 Source wall domain (use the Vercel `.vercel.app` address first).
+- 16.4 First two weeks' topics (the age-check internet and the data-leak economy are candidates).
+- 16.5 Shorts brand: all under The Trajectory (default), or keep Kuina's Neighbourhood for a series.
+- 16.6 Post times (default 12:00 and 18:00, Sunday 17:00).

@@ -11,7 +11,7 @@ The escape was Sunday 6 Dec, about 14:30 SAST. The owner's 48-hour limit for tha
 ## To do, in order
 1. **Re-check the story** (`node essay/tools/news.cjs 12 "prison swap daughter"`). If she has been caught, rewrite "The hunt" and the card.
 2. **Ask the owner to approve the script.**
-3. **Voices:** `node essay/essay.cjs plan es06` has written `voices.ps1` (Windows) and `termux.sh` (phone). Edge TTS may be blocked from a cloud machine; if so the owner runs one of these. Files go in `projects/es06/voice/NN.mp3`.
+3. **Voices: done** (10 lines in `projects/es06/voice/`, made 8 Dec). If the script changes, delete the changed lines' mp3 files and run `voices.ps1` again.
 4. **Pictures** (`prompts.md`, 9:16, `img/NN.png` with letters for cues). Two routes:
    - **Fast (recommended for today):** our own flat or soft-lit illustrations, as in `projects/es04/illustrations/make.cjs`. Works in a cloud session.
    - **Realistic Blender** (`docs/PRODUCTION_GUIDE.md`): needs design briefs (`docs/DESIGN.md`) for corridor, visiting room, exit, street and control room, then hours of rendering on the owner's laptop. Probably too slow for the deadline.

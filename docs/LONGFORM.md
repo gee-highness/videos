@@ -1,6 +1,6 @@
-# Long-form plan: one 15-minute video a week, plus one short that sells it
+# The Trajectory: long-form plan: one 15-minute video a week, plus one short that sells it
 
-Decided by the owner, 9 Dec 2026: Hybrid visuals; Brian narrates, Emma asks the questions (no host on screen); a **separate channel** from Kuina's Neighbourhood; **new video every Sunday**, hours as needed. This doc is the plan; build order is in section 12.
+Decided by the owner, 9 Dec 2026: the channel is **The Trajectory** (chosen over Edge of Tomorrow, which is the title of a 2014 film and would be hard to find); Hybrid visuals; Brian narrates, Emma asks the questions (no host on screen); a **separate channel** from Kuina's Neighbourhood; **new video every Sunday**, hours as needed. This doc is the plan; build order is in section 12.
 
 ## 1. The channel
 **Idea:** "Where we stand, where it's heading." Each video takes a story people are talking about now, explains how we got here, and then looks forward: what the evidence says, what is a fair reading, and what is speculation. Documentary pace, podcast warmth, never a hot take with no receipts. Closest models: the Code Report (fast, news-driven, tech) crossed with a short documentary.
@@ -151,7 +151,7 @@ Weeks 1 and 2 ship with whatever exists (manual steps); tools 1 to 3 land before
 - **Copyright:** short clips, credit on screen, licensed or public-domain sources only; log every source.
 
 ## 15. Decisions still open
-- Channel name (default: The Trajectory); check handles.
+- Check that the @TheTrajectory handle is free on YouTube, Instagram and TikTok (and the domain); fall back to @TheTrajectoryShow.
 - Whether the teaser goes out Thursday or the day before release.
 - Whether Emma's question segments are marked on screen (a small speaker tag) or only heard.
 - First pilot topic (the age-check internet is the recommendation).

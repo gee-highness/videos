@@ -18,3 +18,4 @@ Public repo: never describe the host's appearance here (private look lives in `g
 - Documentary essays without the host (like es02 Buffett): Blender 3D, Eevee, maximum realism, picture-word sync (`docs/SYNC.md`, `docs/DESIGN.md`).
 - Replies: Jarvis voice, short.
 - Research on making voices natural (punctuation as pacing, small rate/pitch, spoken numbers, separate clips for pauses, SSML limits): `docs/VOICE.md`.
+- **All videos use Blender 3D (Eevee, realistic) like the Buffett video es02, never flat illustrations** (owner, 8 Dec 2026). Set designs first (`docs/DESIGN.md`).

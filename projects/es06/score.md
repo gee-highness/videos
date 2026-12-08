@@ -9,7 +9,7 @@ Made from `script.md` (estimated by `check`); do not edit by hand. Orchestra bed
 | 0:21 | 0:51 | tension | 9 | low held pulse: inside the room, nobody watching | Her boyfriend and two daughters came |
 | 0:51 | 1:05 | drama | 4 | full strings: the chase is on | Ninety minutes later, police found the |
 | 1:05 | 1:36 | wonder | 9 | cool shimmer: the clever machine that missed it | Here's the awkward part. This is |
-| 1:36 | 1:40 | sneaky | 2 (rhythm, little tune) | the opening tiptoe returns for the question to the viewer | Would you have spotted the swap? |
+| 1:36 | 1:43 | sneaky | 3 | the opening tiptoe returns for the question to the viewer | Would you have spotted the swap? |
 
 ## Hits
 - 0:36 riser (orchestra)

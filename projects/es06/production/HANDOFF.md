@@ -2,7 +2,7 @@
 
 ## State
 - 3D scenes rebuilt in `blender/stills/` (clothes, car, van, lighting, compositions). All 30 draft stills pass.
-- Final animation is rendering on the laptop (`animate-all.ps1 -Project es06 final`), about 20 s per drawing on the first shot, 1,103 drawings. No `img/*.mp4` is on main yet.
+- The owner chose the full animation over stills (8 Dec), knowing it misses the 48-hour limit. It is rendering on the laptop (`animate-all.ps1 -Project es06 final`), about 20 to 24 s per drawing on the first shot, 1,103 drawings. No `img/*.mp4` is on main yet; the clips are pushed when the render finishes.
 - The video is not assembled, and `kit es06` has not been run.
 - Blender renders only happen on the laptop.
 
@@ -13,4 +13,4 @@
 4. Re-check the news for an arrest before posting. None was reported in headlines pulled at 12:25 SAST.
 
 ## Timing
-The 48-hour limit is about 14:30 SAST on 8 Dec.
+The 48-hour limit was about 14:30 SAST on 8 Dec; the owner accepted missing it.

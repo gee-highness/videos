@@ -53,6 +53,8 @@ Before building any set, complete its design brief as the matching specialist (a
 ## Blender renders: Eevee, maximum realism (hard rule, all future videos)
 **Every video's pictures are Blender, like the Warren Buffett video (es02). No exceptions (owner, 8 Dec 2026): never make flat illustrations or generated stills as the picture source, not even for a deadline. Plan the time for Blender (design briefs, then stills, then animation) at the start; if a deadline is too tight, tell the owner and ask, don't switch style. Existing illustration videos (es03 to es06 drafts) are to be redone in Blender.**
 
+**Long videos (owner, 9 Dec 2026): hybrid.** The weekly 10-20 minute videos (`docs/LONGFORM.md`) use Blender hero scenes and data scenes plus credited licensed footage, screenshots, documents and cards. Never AI-generated stills or flat illustrations. Shorts stay all-Blender.
+
 Every Blender render uses **Eevee** (`--engine eevee`, default; never Cycles unless the user asks). Realism is the target: real-world dimensions and bevelled edges, PBR materials with roughness variation and bump, HDRI or physical sky lighting, ray-traced reflections and fast GI, soft shadows, thin volumetrics, depth of field, motion blur, AgX filmic grade, grain, subtle imperfection (dust, wear, asymmetry). Follow `docs/DESIGN.md` and `essay/blender/kit.py::configure_eevee`.
 
 **Animated videos:** follow `docs/PRODUCTION_GUIDE.md` (read it first for any new video). Its render-time-saving default replaces "native 24 fps, 1080x1920, motion blur": 12.5 drawings a second ("on twos"), rendered at 720x1280 and upscaled, no motion blur. The owner approved this style on 8 Dec 2026 from a rendered sample.

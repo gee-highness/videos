@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f1115">
+<title>Voice Recorder</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#eef0f4; --dim:#9aa3b2; --gold:#ffbe3c; --red:#ff4d4d; --ok:#43c06b; --warn:#ff9f43; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:16px/1.45 system-ui, sans-serif; overscroll-behavior:none; }
+  body { display:flex; flex-direction:column; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  header { display:flex; align-items:center; gap:10px; padding:12px 16px 6px; }
+  header h1 { font-size:17px; margin:0; flex:1; }
+  header button { background:none; border:1px solid var(--line); color:var(--text); border-radius:10px; padding:8px 12px; font-size:14px; }
+  .bar { height:8px; background:var(--line); margin:4px 16px; border-radius:6px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:var(--gold); width:0; transition:width .3s; }
+  .stats { display:flex; justify-content:space-between; color:var(--dim); font-size:13px; padding:0 16px 6px; }
+  main { flex:1; display:flex; flex-direction:column; padding:8px 16px; gap:10px; min-height:0; overflow:auto; }
+  .sentence { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 18px; font-size:25px; line-height:1.35; min-height:150px; display:flex; align-items:center; }
+  .sentence.done { border-color:var(--ok); }
+  .meta { color:var(--dim); font-size:13px; display:flex; justify-content:space-between; }
+  .meter { height:14px; background:var(--line); border-radius:8px; overflow:hidden; }
+  .meter > i { display:block; height:100%; width:0; background:var(--ok); transition:width .05s; }
+  .note { min-height:44px; font-size:14px; color:var(--dim); }
+  .note.warn { color:var(--warn); } .note.ok { color:var(--ok); }
+  .controls { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; padding:6px 16px 16px; }
+  .rec { width:104px; height:104px; border-radius:50%; border:6px solid #fff3; background:var(--red); color:#fff; font-size:15px; font-weight:700; }
+  .rec.on { background:#fff; color:var(--red); animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 14px #ff4d4d44; } }
+  .side { background:var(--card); border:1px solid var(--line); color:var(--text); border-radius:14px; padding:16px 8px; font-size:15px; }
+  .side:disabled { opacity:.35; }
+  .tips { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; color:var(--dim); font-size:14px; }
+  .tips b { color:var(--text); }
+  dialog { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:16px; width:min(94vw,520px); max-height:84vh; overflow:auto; padding:16px; }
+  dialog::backdrop { background:#000a; }
+  dialog h2 { margin:0 0 8px; font-size:18px; }
+  .row { display:flex; gap:8px; align-items:center; margin:8px 0; flex-wrap:wrap; }
+  .row button, .row label.btn { flex:1; background:#232733; border:1px solid var(--line); color:var(--text); border-radius:10px; padding:12px; font-size:15px; text-align:center; }
+  .row .main { background:var(--gold); color:#1a1300; border-color:var(--gold); font-weight:700; }
+  ul.takes { list-style:none; margin:0; padding:0; }
+  ul.takes li { display:flex; gap:8px; align-items:center; padding:9px 4px; border-bottom:1px solid var(--line); font-size:14px; }
+  ul.takes li span.n { width:40px; color:var(--dim); } ul.takes li span.t { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  ul.takes li.todo span.t { color:var(--dim); } ul.takes .tick { color:var(--ok); }
+  select, input[type=number] { background:#232733; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; font-size:15px; }
+  .small { font-size:13px; color:var(--dim); }
+</style>
+</head>
+<body>
+<header><h1>My Voice</h1><button id="listBtn">List</button><button id="menuBtn">Menu</button></header>
+<div class="bar"><i id="barFill"></i></div>
+<div class="stats"><span id="stTakes">0 takes</span><span id="stMin">0 of 60 min</span></div>
+<main>
+  <div class="meta"><span id="pos">Sentence 1</span><span id="dur"></span></div>
+  <div class="sentence" id="sentence">Loading…</div>
+  <div class="meter"><i id="level"></i></div>
+  <div class="note" id="note">Tap the red button, read the sentence once, naturally, then tap again.</div>
+  <div class="tips" id="tips"><b>Before you start:</b> a quiet room with soft things around you (a bed, a sofa, a wardrobe full of clothes), the phone 15 to 20 cm from your mouth, the same place every time, and read the way you would present a video.</div>
+</main>
+<div class="controls">
+  <button class="side" id="redo" disabled>Redo</button>
+  <button class="rec" id="rec">Record</button>
+  <button class="side" id="next">Skip</button>
+</div>
+
+<dialog id="menu">
+  <h2>Menu</h2>
+  <div class="row"><button class="main" id="exportBtn">Export takes to send to the laptop</button></div>
+  <div class="row"><label class="small">Takes per file&nbsp;<select id="batch"><option>25</option><option selected>50</option><option>100</option></select></label></div>
+  <div class="row"><label class="btn">Load a new sentence list<input type="file" id="loadPrompts" accept=".json,.txt" hidden></label></div>
+  <div class="row"><button id="goFirst">Go to the first sentence not recorded</button></div>
+  <div class="row"><button id="delAll" style="color:var(--red)">Delete every take on this phone</button></div>
+  <p class="small" id="menuInfo"></p>
+  <div class="row"><button id="closeMenu">Close</button></div>
+</dialog>
+
+<dialog id="list"><h2>Sentences</h2>
+  <div class="row"><button id="onlyTodo">Show only the ones left</button><button id="closeList">Close</button></div>
+  <ul class="takes" id="takesList"></ul>
+</dialog>
+
+<script>
+'use strict';
+const RATE = 22050, GOAL_MIN = 60;
+const $ = (s) => document.querySelector(s);
+const cap = window.Capacitor, Plugins = cap && cap.Plugins || {};
+let prompts = [], takes = {}, cur = 0, rec = null, lastTake = null, db, wake = null, todoOnly = false;
+
+// ---------- storage (IndexedDB keeps takes safe across app restarts) ----------
+const idb = () => new Promise((ok, no) => { const r = indexedDB.open('voice', 1); r.onupgradeneeded = () => { r.result.createObjectStore('takes'); r.result.createObjectStore('kv'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const tx = (store, mode, fn) => new Promise((ok, no) => { const t = db.transaction(store, mode), s = t.objectStore(store), r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); });
+const kvGet = (k) => tx('kv', 'readonly', (s) => s.get(k)), kvSet = (k, v) => tx('kv', 'readwrite', (s) => s.put(v, k));
+const allTakes = () => new Promise((ok) => { const out = {}, c = db.transaction('takes').objectStore('takes').openCursor(); c.onsuccess = () => { const x = c.result; if (x) { out[x.key] = x.value; x.continue(); } else ok(out); }; });
+
+// ---------- WAV ----------
+function wav16(f32, rate) {
+  const b = new ArrayBuffer(44 + f32.length * 2), v = new DataView(b), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + f32.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, f32.length * 2, true);
+  for (let i = 0; i < f32.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, f32[i])) * 32767, true);
+  return b;
+}
+async function resample(f32, from, to) {
+  if (from === to) return f32;
+  const ctx = new OfflineAudioContext(1, Math.ceil(f32.length * to / from), to), buf = ctx.createBuffer(1, f32.length, from);
+  buf.copyToChannel(f32, 0); const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+  return (await ctx.startRendering()).getChannelData(0);
+}
+const rms = (a, s, e) => { let t = 0; for (let i = s; i < e; i++) t += a[i] * a[i]; return Math.sqrt(t / Math.max(1, e - s)); };
+
+// ---------- recording: raw microphone, no phone-side noise cancelling or gain changes ----------
+async function startRec() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const ac = new (window.AudioContext || window.webkitAudioContext)(), src = ac.createMediaStreamSource(stream), proc = ac.createScriptProcessor(4096, 1, 1), chunks = [];
+  proc.onaudioprocess = (e) => {
+    const d = new Float32Array(e.inputBuffer.getChannelData(0)); chunks.push(d);
+    let p = 0; for (let i = 0; i < d.length; i++) p = Math.max(p, Math.abs(d[i]));
+    $('#level').style.width = Math.min(100, p * 100) + '%'; $('#level').style.background = p > 0.95 ? 'var(--red)' : p > 0.7 ? 'var(--warn)' : 'var(--ok)';
+  };
+  src.connect(proc); proc.connect(ac.destination);
+  rec = { stream, ac, src, proc, chunks, t0: Date.now() };
+}
+async function stopRec() {
+  const r = rec; rec = null; r.proc.disconnect(); r.src.disconnect(); r.stream.getTracks().forEach((t) => t.stop());
+  const n = r.chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(n); let o = 0; for (const c of r.chunks) { all.set(c, o); o += c.length; }
+  const rate = r.ac.sampleRate; r.ac.close();
+  return { data: all, rate };
+}
+
+function analyse(f, rate) {
+  const lead = Math.min(f.length, Math.floor(rate * 0.3)), noise = 20 * Math.log10(rms(f, 0, lead) + 1e-9);
+  let peak = 0; for (let i = 0; i < f.length; i++) peak = Math.max(peak, Math.abs(f[i]));
+  // trim long silences at the start and end, keep 0.25 s either side
+  const win = Math.floor(rate * 0.02); let a = 0, b = f.length; const thr = Math.max(0.01, peak * 0.04);
+  for (let i = 0; i + win < f.length; i += win) if (rms(f, i, i + win) > thr) { a = Math.max(0, i - Math.floor(rate * 0.25)); break; }
+  for (let i = f.length - win; i > 0; i -= win) if (rms(f, i, i + win) > thr) { b = Math.min(f.length, i + win + Math.floor(rate * 0.25)); break; }
+  return { noise, peak, a, b };
+}
+
+// ---------- screens ----------
+function say(msg, kind = '') { const n = $('#note'); n.textContent = msg; n.className = 'note ' + kind; }
+function render() {
+  const t = takes[cur], total = prompts.length, done = Object.keys(takes).length;
+  $('#sentence').textContent = prompts[cur] || '(no sentence list)'; $('#sentence').className = 'sentence' + (t ? ' done' : '');
+  $('#pos').textContent = `Sentence ${cur + 1} of ${total}` + (t ? '  ✓ recorded' : '');
+  $('#dur').textContent = t ? t.secs.toFixed(1) + ' s' : '';
+  const mins = Object.values(takes).reduce((a, x) => a + x.secs, 0) / 60;
+  $('#stTakes').textContent = `${done} takes`; $('#stMin').textContent = `${mins.toFixed(1)} of ${GOAL_MIN} min`; $('#barFill').style.width = Math.min(100, mins / GOAL_MIN * 100) + '%';
+  $('#redo').disabled = !t; $('#next').textContent = t ? 'Next' : 'Skip'; $('#rec').textContent = rec ? 'Stop' : (t ? 'Again' : 'Record'); $('#rec').classList.toggle('on', !!rec);
+  $('#tips').style.display = done < 3 ? '' : 'none';
+}
+async function toggle() {
+  if (!rec) {
+    try { await startRec(); } catch (e) { say('The microphone is not available: ' + e.message + '. Allow microphone access for this app in the phone settings.', 'warn'); return; }
+    say('Recording… read the sentence, then tap Stop.'); render(); return;
+  }
+  const { data, rate } = await stopRec(); $('#level').style.width = '0';
+  const q = analyse(data, rate), secs = (q.b - q.a) / rate;
+  if (secs < 1) { say('That was too short. Tap Record and read the whole sentence.', 'warn'); render(); return; }
+  const trimmed = data.subarray(q.a, q.b), out = await resample(trimmed, rate, RATE), wav = wav16(out, RATE);
+  const take = { text: prompts[cur], secs: out.length / RATE, peak: +q.peak.toFixed(3), noise: +q.noise.toFixed(1), at: new Date().toISOString(), wav };
+  await tx('takes', 'readwrite', (s) => s.put(take, cur)); takes[cur] = take; lastTake = take;
+  const warns = [];
+  if (q.peak > 0.97) warns.push('too loud, it distorts: move the phone a little further away');
+  if (q.noise > -42) warns.push('background noise is high: find a quieter spot, or turn off fans and air conditioning');
+  if (q.peak < 0.12) warns.push('very quiet: move closer to the microphone');
+  say(warns.length ? 'Saved, but ' + warns.join('; ') + '. Tap Redo to try again.' : 'Saved ✓  Tap Next, or Redo if you stumbled.', warns.length ? 'warn' : 'ok'); render();
+}
+function go(n) { if (rec) return; cur = Math.max(0, Math.min(prompts.length - 1, n)); lastTake = null; say('Tap the red button, read the sentence once, naturally, then tap again.'); render(); }
+function nextTodo(from) { for (let i = from; i < prompts.length; i++) if (!takes[i]) return i; for (let i = 0; i < from; i++) if (!takes[i]) return i; return Math.min(prompts.length - 1, from); }
+
+// ---------- export: zip files of takes + takes.json, shared or saved to the phone's Documents folder ----------
+const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (u8) => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files) {                                       // files: [{name, data:Uint8Array}] stored without compression
+  const enc = new TextEncoder(), parts = [], cd = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true); h.setUint32(14, crc, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, f.data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    cd.push(new Uint8Array(c.buffer), name); off += 30 + name.length + f.data.length;
+  }
+  const cdLen = cd.reduce((a, x) => a + x.length, 0), end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdLen, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cd, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+const b64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+async function exportAll() {
+  const keys = Object.keys(takes).map(Number).sort((a, b) => a - b); if (!keys.length) { alert('Nothing recorded yet.'); return; }
+  const size = +$('#batch').value, stamp = new Date().toISOString().slice(0, 10), made = [];
+  $('#menuInfo').textContent = 'Preparing…';
+  for (let i = 0; i < keys.length; i += size) {
+    const part = keys.slice(i, i + size), meta = {}, files = [];
+    for (const k of part) { const t = takes[k]; meta[k] = { text: t.text, secs: t.secs, peak: t.peak, noise: t.noise, at: t.at }; files.push({ name: `wavs/${String(k).padStart(4, '0')}.wav`, data: new Uint8Array(t.wav) }); }
+    files.unshift({ name: 'takes.json', data: new TextEncoder().encode(JSON.stringify(meta, null, 1)) });
+    const name = `voice-takes-${stamp}-${String(part[0]).padStart(4, '0')}-${String(part[part.length - 1]).padStart(4, '0')}.zip`, blob = zip(files);
+    if (Plugins.Filesystem) {
+      const r = await Plugins.Filesystem.writeFile({ path: 'VMeVoice/' + name, data: await b64(blob), directory: 'DOCUMENTS', recursive: true }); made.push(r.uri);
+    } else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); made.push(name); }
+    $('#menuInfo').textContent = `Prepared ${made.length} of ${Math.ceil(keys.length / size)}…`;
+  }
+  $('#menuInfo').textContent = Plugins.Filesystem ? `Saved ${made.length} file(s) in Documents/VMeVoice on the phone. Copy that folder to the laptop (USB cable, Bluetooth, or any cloud you trust), or press Share below.` : 'Downloaded.';
+  if (Plugins.Share && made.length) { try { await Plugins.Share.share({ title: 'Voice takes', text: 'My voice recordings', files: made }); } catch (e) { /* the user closed the share sheet */ } }
+}
+
+// ---------- start ----------
+async function init() {
+  db = await idb(); takes = await allTakes();
+  const custom = await kvGet('prompts');
+  try { prompts = custom || await (await fetch('prompts.json')).json(); } catch { prompts = []; }
+  cur = nextTodo(0); render();
+  $('#rec').onclick = toggle; $('#next').onclick = () => go(takes[cur] ? nextTodo(cur + 1) : cur + 1);
+  $('#redo').onclick = async () => { if (rec) return; await tx('takes', 'readwrite', (s) => s.delete(cur)); delete takes[cur]; say('Deleted. Tap Record and read it again.'); render(); };
+  $('#menuBtn').onclick = () => { $('#menuInfo').textContent = `${Object.keys(takes).length} takes are stored on this phone only.`; $('#menu').showModal(); };
+  $('#closeMenu').onclick = () => $('#menu').close(); $('#exportBtn').onclick = exportAll;
+  $('#goFirst').onclick = () => { $('#menu').close(); go(nextTodo(0)); };
+  $('#delAll').onclick = async () => { if (confirm('Delete every recording on this phone? Make sure you exported them first.')) { await tx('takes', 'readwrite', (s) => s.clear()); takes = {}; $('#menu').close(); go(0); } };
+  $('#loadPrompts').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return; const txt = await f.text(); let list;
+    try { list = JSON.parse(txt); } catch { list = txt.split(/\r?\n/).map((s) => s.trim()).filter(Boolean); }
+    if (!Array.isArray(list) || !list.length) { alert('That file has no sentences.'); return; }
+    prompts = list.map(String); await kvSet('prompts', prompts); $('#menu').close(); go(nextTodo(0));
+  };
+  const fill = () => { const ul = $('#takesList'); ul.replaceChildren(); prompts.forEach((p, i) => { if (todoOnly && takes[i]) return; const li = document.createElement('li'); li.className = takes[i] ? '' : 'todo'; li.innerHTML = `<span class="n">${i + 1}</span><span class="t"></span><span class="tick">${takes[i] ? '✓' : ''}</span>`; li.children[1].textContent = p; li.onclick = () => { $('#list').close(); go(i); }; ul.append(li); }); };
+  $('#listBtn').onclick = () => { fill(); $('#list').showModal(); }; $('#closeList').onclick = () => $('#list').close();
+  $('#onlyTodo').onclick = () => { todoOnly = !todoOnly; $('#onlyTodo').textContent = todoOnly ? 'Show all' : 'Show only the ones left'; fill(); };
+  if (navigator.wakeLock) { const lock = async () => { try { wake = await navigator.wakeLock.request('screen'); } catch { /* not allowed */ } }; lock(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && lock()); }
+}
+init();
+</script>
+</body>
+</html>

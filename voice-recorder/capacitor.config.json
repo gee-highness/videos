@@ -1,0 +1,7 @@
+{
+  "appId": "com.geehighness.voicerec",
+  "appName": "My Voice",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "captureInput": true },
+  "plugins": { "CapacitorHttp": { "enabled": false } }
+}

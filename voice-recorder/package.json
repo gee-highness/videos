@@ -1,0 +1,18 @@
+{
+  "name": "vme-voice-recorder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private phone app: record the owner's voice for the studio's local voice model. Never published.",
+  "scripts": {
+    "prompts": "node -e \"require('fs').copyFileSync(process.env.PROMPTS||'D:/Code/studio-data/voice/prompts.json','www/prompts.json')\"",
+    "setup": "npm install && npx cap add android && node scripts/patch-android.cjs",
+    "apk": "npm run prompts && npx cap sync android && node scripts/patch-android.cjs && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/share": "^8.0.3"
+  }
+}

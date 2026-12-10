@@ -16,5 +16,5 @@ Do not commit `android/` or `node_modules/`. Plugins used: `@capacitor/filesyste
 
 ## Notes
 - Mic permission is requested at the first Record tap. Echo cancellation, noise suppression and auto gain are switched off on purpose (raw sound gives a closer voice clone).
-- `www/prompts.json` is the sentence list; the app can also load another list (JSON array or one sentence per line) from its Menu.
+- `www/prompts.json` is the starting sentence list. New sentences never need a rebuild: Menu > "Add sentences from a file" (JSON array or one sentence per line) appends only the ones not already there and keeps every recording. "Replace the whole sentence list" swaps it and warns if recordings would stop matching their sentence.
 - Export: Menu > Export takes. Zips go to `Documents/VMeVoice` on the phone and the share sheet opens.

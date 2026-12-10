@@ -67,7 +67,8 @@
   <h2>Menu</h2>
   <div class="row"><button class="main" id="exportBtn">Export takes to send to the laptop</button></div>
   <div class="row"><label class="small">Takes per file&nbsp;<select id="batch"><option>25</option><option selected>50</option><option>100</option></select></label></div>
-  <div class="row"><label class="btn">Load a new sentence list<input type="file" id="loadPrompts" accept=".json,.txt" hidden></label></div>
+  <div class="row"><label class="btn">Add sentences from a file (JSON or text)<input type="file" id="addPrompts" hidden></label></div>
+  <div class="row"><label class="btn">Replace the whole sentence list<input type="file" id="loadPrompts" hidden></label></div>
   <div class="row"><button id="goFirst">Go to the first sentence not recorded</button></div>
   <div class="row"><button id="delAll" style="color:var(--red)">Delete every take on this phone</button></div>
   <p class="small" id="menuInfo"></p>
@@ -215,11 +216,26 @@ async function init() {
   $('#closeMenu').onclick = () => $('#menu').close(); $('#exportBtn').onclick = exportAll;
   $('#goFirst').onclick = () => { $('#menu').close(); go(nextTodo(0)); };
   $('#delAll').onclick = async () => { if (confirm('Delete every recording on this phone? Make sure you exported them first.')) { await tx('takes', 'readwrite', (s) => s.clear()); takes = {}; $('#menu').close(); go(0); } };
-  $('#loadPrompts').onchange = async (e) => {
-    const f = e.target.files[0]; if (!f) return; const txt = await f.text(); let list;
+  const readList = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return null; const txt = await f.text(); let list;
     try { list = JSON.parse(txt); } catch { list = txt.split(/\r?\n/).map((s) => s.trim()).filter(Boolean); }
-    if (!Array.isArray(list) || !list.length) { alert('That file has no sentences.'); return; }
-    prompts = list.map(String); await kvSet('prompts', prompts); $('#menu').close(); go(nextTodo(0));
+    if (!Array.isArray(list) || !list.length) { alert('That file has no sentences.'); return null; }
+    return list.map(String).map((s) => s.trim()).filter(Boolean);
+  };
+  // add: keeps the current list and every recording, appends only sentences not already there
+  $('#addPrompts').onchange = async (e) => {
+    const list = await readList(e); if (!list) return;
+    const have = new Set(prompts), fresh = [...new Set(list)].filter((s) => !have.has(s));
+    if (!fresh.length) { alert('Nothing new: all ' + list.length + ' sentences are already in the list.'); return; }
+    prompts = prompts.concat(fresh); await kvSet('prompts', prompts); $('#menu').close();
+    alert('Added ' + fresh.length + ' new sentences. The list now has ' + prompts.length + '.'); go(nextTodo(0));
+  };
+  // replace: swaps the list; recordings are matched by position, so warn if the start differs
+  $('#loadPrompts').onchange = async (e) => {
+    const list = await readList(e); if (!list) return;
+    const done = Object.keys(takes).map(Number), clash = done.filter((i) => list[i] !== (takes[i] && takes[i].text)).length;
+    if (clash && !confirm(clash + ' of your recordings would no longer match their sentence. Replace anyway? (Use "Add sentences" to keep them.)')) return;
+    prompts = list; await kvSet('prompts', prompts); $('#menu').close(); go(nextTodo(0));
   };
   const fill = () => { const ul = $('#takesList'); ul.replaceChildren(); prompts.forEach((p, i) => { if (todoOnly && takes[i]) return; const li = document.createElement('li'); li.className = takes[i] ? '' : 'todo'; li.innerHTML = `<span class="n">${i + 1}</span><span class="t"></span><span class="tick">${takes[i] ? '✓' : ''}</span>`; li.children[1].textContent = p; li.onclick = () => { $('#list').close(); go(i); }; ul.append(li); }); };
   $('#listBtn').onclick = () => { fill(); $('#list').showModal(); }; $('#closeList').onclick = () => $('#list').close();

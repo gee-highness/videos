@@ -18,6 +18,7 @@ def load(argv):
     if "--project" in args:
         i = args.index("--project"); project = args[i + 1]; del args[i:i + 2]
     proj = os.path.join(ROOT, "projects", project)
+    if not os.path.isdir(proj): proj = os.path.join(ROOT, "projects", "test", project)   # old projects live in projects/test
     stills = os.path.join(proj, "blender", "stills")
     if not os.path.isdir(stills):
         raise SystemExit("no scenes for project %s: expected %s" % (project, stills))
@@ -34,4 +35,7 @@ def load(argv):
         engine_name=getattr(shots, "engine_name", lambda s: s),
         reset=getattr(shots, "reset", lambda: None),
         CAMERA=getattr(motion, "CAMERA", {}), ACTION=getattr(motion, "ACTION", {}))
+    # long videos (front matter `format: long`) are 16:9; shorts are 9:16. ASPECT=16:9 forces landscape for a test.
+    head = open(os.path.join(proj, "script.md"), encoding="utf-8").read(2000) if os.path.exists(os.path.join(proj, "script.md")) else ""
+    ns.landscape = os.environ.get("ASPECT") == "16:9" or any(l.strip() == "format: long" for l in head.splitlines())
     return ns, args

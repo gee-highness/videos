@@ -32,7 +32,7 @@ Each platform gets its own caption file in `package/<id>/captions/` (text, ready
 - Consistent end card: the channel name and "Full video: YouTube" for 1.5 s.
 
 ## 4. The weekly shorts (6 a week, plus the Sunday long video)
-See `docs/LONGFORM.md` section 16. Each short follows the existing shorts pipeline (`essay` with `limit: 90`), Blender scenes, orchestra score, `[low]` shots, `kit` for captions and covers.
+See `docs/LONGFORM.md` section 16. Topic split (owner, 9 Dec 2026): about half the shorts come from the coming long video's stories and half are free-pick news; the ratio slides with the material available (section 18). Each short follows the existing shorts pipeline (`essay` with `limit: 90`), Blender scenes, orchestra score, `[low]` shots, `kit` for captions and covers.
 
 ## 5. Packaging tool (laptop)
 `traj package <id> --platforms all` writes, under `package/<id>/`: `master.mp4`, the per-platform file names, `captions/*.txt`, `cover.jpg`, `hashtags.txt`, `post-checklist.md` (what to paste where, in what order, with the link rules), and `sources-line.txt`. Manual upload by the owner (no API connections needed).

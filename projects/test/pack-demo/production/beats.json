@@ -1,0 +1,109 @@
+{
+ "10": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {}
+ },
+ "11": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "midnight": 3.52
+  }
+ },
+ "12": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "troops": 3.71
+  }
+ },
+ "13": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "Saudi": 3.52,
+   "tanker": 5.1
+  }
+ },
+ "14": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "ninety dollars": 1.07
+  }
+ },
+ "15": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "Fed": 0.68
+  }
+ },
+ "01": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "billions": 0.5,
+   "China": 3.58
+  }
+ },
+ "02": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "Prosecutors": 0.5,
+   "Sam Shao": 5.17
+  }
+ },
+ "03": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "never worked": 2.86
+  }
+ },
+ "04": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "twelve hours": 1.47
+  }
+ },
+ "05": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "two hundred and fifty times": 3.58,
+   "isn't charged": 6.95
+  }
+ },
+ "06": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {}
+ },
+ "07": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "Anthropic": 0.88,
+   "six weeks": 4.18
+  }
+ },
+ "08": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "law": 1.27
+  }
+ },
+ "09": {
+  "voice": null,
+  "at": 0.25,
+  "beats": {
+   "Eisenkot": 2.59,
+   "Netanyahu": 4.51
+  }
+ }
+}

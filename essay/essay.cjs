@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..');
 const [cmd, id] = process.argv.slice(2), args = process.argv.slice(4);
 const opt = (k) => { const i = args.indexOf('--' + k); return i < 0 ? null : args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true; };
 if (!cmd || !id) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); process.exit(1); }
-const P = path.join(ROOT, 'projects', id), WORK = path.join(P, '.work'), OUT = path.join(P, 'out');
+const P = ((r,i)=>{const a=require('path').join(r,'projects',i);return require('fs').existsSync(a)?a:require('path').join(r,'projects','test',i)})(ROOT, id), WORK = path.join(P, '.work'), OUT = path.join(P, 'out');
 const STYLES = JSON.parse(fs.readFileSync(path.join(__dirname, 'styles.json'), 'utf8'));
 const FPS = 25, W = 1920, H = 1080, XF = 0.6, LEAD = 0.25;
 const ff = (a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { stdio: ['ignore', 'inherit', 'inherit'], maxBuffer: 1 << 28 });
@@ -63,16 +63,18 @@ function parse() {
     const sayM = /^\[say\s+(.+)\]$/.exec(l); // [say rate:-6% pitch:-3Hz vol:-2% voice:en-US-EmmaMultilingualNeural]: how this shot is voiced (small changes only, see docs/VOICE.md)
     if (sayM) { if (!shots.length) throw new Error('[say] before the first [img] line'); const o = {}; sayM[1].split(/\s+/).forEach((kv) => { const [k, v] = kv.split(':'); if (['rate', 'pitch', 'vol', 'voice'].includes(k) && v) o[k] = v; }); shots[shots.length - 1].say = o; continue; }
     const card = /^\[card\]\s*(.*)$/.exec(l), pz = /^\[pause\s+([\d.]+)\]$/.exec(l), quote = /^\[quote\]\s*(.*)$/.exec(l),
-      mus = /^\[music\s+(\w+)(?:\s*\|\s*([^\]]+))?\]$/.exec(l), fx = /^\[sfx\s+(\w+)(?:\s+(end|[+-]?[\d.]+))?(?:\s+x([\d.]+))?\]$/.exec(l);
+      mus = /^\[music\s+(\w+)(?:\s+([01](?:\.\d+)?))?(?:\s*\|\s*([^\]]+))?\]$/.exec(l), fx = /^\[sfx\s+(\w+)(?:\s+(end|[+-]?[\d.]+))?(?:\s+x([\d.]+))?\]$/.exec(l);
     if (card || pz || quote || mus || fx) { if (!shots.length) throw new Error('[card], [quote], [pause], [music] or [sfx] before the first [img] line: ' + l); const sh = shots[shots.length - 1];
       if (card) { const [big, small] = card[1].split('|').map((x) => x.trim()); sh.card = { big, small: small || '' }; }
       else if (quote) { const k = quote[1].indexOf('|'); sh.quote = k < 0 ? { who: '', text: quote[1].trim() } : { who: quote[1].slice(0, k).trim(), text: quote[1].slice(k + 1).trim() }; }
-      else if (mus) { sh.music = mus[1]; sh.musicWhy = (mus[2] || '').trim(); }
+      else if (mus) { const em = require('../traj/script/moods.cjs').resolve(mus[1]); sh.music = em ? em.mood : mus[1]; sh.musicAlias = em && em.alias ? em.alias : ''; sh.musicLevel = mus[2] !== undefined ? +mus[2] : em && em.level != null ? em.level : undefined; sh.musicWhy = (mus[3] || '').trim(); }   // [music dread 0.8 | why] or an emotion word: fear, grief, forecast
       else if (fx) (sh.sfx ||= []).push({ name: fx[1], at: fx[2] || '0', vol: fx[3] ? +fx[3] : 1 });
       else sh.pause = +pz[1];
       continue; }
     const cueM = /^\[cue\s+"([^"]+)"\]\s*(.*)$/.exec(l); // [cue "his cars"] <picture>: the picture changes at the moment those words are spoken
     if (cueM) { if (!shots.length) throw new Error('[cue] before the first [img] line: ' + l); const sh = shots[shots.length - 1]; (sh.cuts = sh.cuts || []).push({ phrase: cueM[1], prompt: cueM[2].replace(/\{move:\w+\}/, '').trim(), move: (/\{move:(\w+)\}/.exec(cueM[2]) || [])[1] }); continue; }
+    const beatM = /^\[beat\s+"([^"]+)"\]$/.exec(l); // [beat "words"]: something moves inside the held picture on these words (production/beats.json, for the 3D scenes)
+    if (beatM) { if (!shots.length) throw new Error('[beat] before the first [img] line'); (shots[shots.length - 1].beats ||= []).push({ phrase: beatM[1] }); continue; }
     const m = /^\[img(?:\s+(same))?\]\s*(.*)$/.exec(l);
     if (m) { shots.push({ section, chapter: pendingChapter, part: curPart, prompt: m[2], same: !!m[1], text: '', move: (/\{move:(\w+)\}/.exec(m[2]) || [])[1] }); pendingChapter = null; shots[shots.length - 1].prompt = m[2].replace(/\{move:\w+\}/, '').trim(); continue; }
     if (!shots.length) throw new Error('Narration before the first [img] line: ' + l.slice(0, 60));
@@ -80,7 +82,8 @@ function parse() {
   }
   // Voice and image files are numbered by shot. A [when] shot (a real clip that is only there when its file is) takes the previous
   // shot's number, so adding clips never renumbers the voices or pictures already recorded.
-  shots.forEach((sh) => { if (!sh.cuts) return; const t = spoken(sh.text).toLowerCase(); sh.cuts.forEach((c) => { c.pos = t.indexOf(c.phrase.toLowerCase()); if (c.pos < 0) throw new Error(`[cue "${c.phrase}"]: those words are not in this shot's narration`); }); sh.cuts.sort((a, b) => a.pos - b.pos); sh.cuts.forEach((c, k) => { c.letter = 'abcdefgh'[k]; c.frac = c.pos / Math.max(1, t.length); }); });
+  shots.forEach((sh) => { if (!sh.cuts) return; const t = spoken(sh.text).toLowerCase(); sh.cuts.forEach((c) => { c.pos = t.indexOf(c.phrase.toLowerCase()); if (c.pos < 0) throw new Error(`[cue "${c.phrase}"]: those words are not in this shot's narration`); }); sh.cuts.sort((a, b) => a.pos - b.pos); sh.cuts.forEach((c, k) => { c.letter = 'abcdefgh'[k]; c.frac = c.pos / Math.max(1, t.length); }); sh.said = t; });
+  shots.forEach((sh) => { (sh.beats || []).forEach((b) => { b.pos = spoken(sh.text).toLowerCase().indexOf(b.phrase.toLowerCase()); if (b.pos < 0) throw new Error(`[beat "${b.phrase}"]: those words are not in this shot's narration`); }); });
   let counter = 0; shots.forEach((sh) => { if (sh.when) sh.i = Math.max(0, counter - 1); else sh.i = counter++; });
   const style = STYLES[meta.style || 'retro-office'];
   if (!style) throw new Error('Unknown style ' + meta.style + ' (essay/styles.json)');
@@ -150,7 +153,7 @@ function ass(cues, w, h, style, shots = [], hostName = '') {
     const cx = Math.round(w / 2), cy = Math.round(h * (v ? 0.4 : 0.42));
     if (s.src) { const a = s.S + s.lead + 0.25, b = Math.min(s.S + s.D - 0.2, a + 3.6); ev.push(`Dialogue: 4,${assTime(a)},${assTime(b)},Src,,0,0,0,,{\\fad(180,180)\\an7\\pos(${Math.round(w * 0.05)},${Math.round(h * (v ? 0.075 : 0.08))})}SOURCE · ${s.src.replace(/[{}]/g, '').toUpperCase()}`); }
     if (s.tag) { const a = s.S + s.lead + 0.15, b = Math.min(s.S + s.D - 0.2, a + 3.4), ty = Math.round(h * (v ? 0.13 : 0.14)); ev.push(`Dialogue: 4,${assTime(a)},${assTime(b)},Tag,,0,0,0,,{\\an9\\move(${w + 500},${ty},${w - Math.round(w * 0.04)},${ty},0,260)\\fad(0,220)}${s.tag.replace(/[{}]/g, '').toUpperCase()}`); }
-    if (s.chapter && s.chapterNo > 1) { // a chapter card while the narrator waits: dim the picture, show the number and the title
+    if (s.chapter && s.chapterNo > 1 && !s.nocard) { // a chapter card while the narrator waits: dim the picture, show the number and the title
       const a = s.S + 0.15, b = s.S + s.lead - 0.05;
       ev.push(`Dialogue: 1,${assTime(a)},${assTime(b)},Fx,,0,0,0,,{\\fad(250,250)}${dim('40')}`);
       ev.push(`Dialogue: 2,${assTime(a)},${assTime(b)},Title,,0,0,0,,{\\fad(300,250)\\an5\\pos(${cx},${cy})}{\\fs${small}\\1c${accent}}PART ${s.chapterNo}\\N{\\fs${fit(s.chapter, Math.round(big * 0.55), 0.6)}\\1c&HFFFFFF&}${wrapAss(s.chapter.replace(/[{}]/g, ''), fit(s.chapter, Math.round(big * 0.55), 0.6))}`);
@@ -196,7 +199,17 @@ function placeholder(file, i, prompt, style, W = 1920, H = 1080) {
   ff(['-f', 'lavfi', '-i', `color=c=${style.placeholder || '0x1c2523'}:s=${W}x${H}`, '-vf', `drawtext=fontfile=${path.join(__dirname, 'fonts/NotoSansMono.ttf')}:textfile=${tf}:fontcolor=0x9ea292:fontsize=34:x=${W < H ? 60 : 120}:y=${W < H ? 420 : 200}:line_spacing=10`, '-frames:v', '1', file]);
 }
 const XCUE = 0.2; // dissolve between the word-synced pictures of one shot
-const cueTime = (c, s) => Math.min(Math.max(0.5, c.frac * s.D - 0.1), s.D - 0.5);
+// when the words at character `pos` are spoken: if the voice's pauses line up one-to-one with the line's punctuation, time within that
+// phrase; otherwise by share of the line. The voice starts after the shot's lead (long on chapter shots).
+const voiceAt = (pos, s) => { const t = s.said || spoken(s.text || ""), sil = s.pauses || [];
+  for (const re of [/[.!?]\s+/g, /[.!?,;:]\s+/g]) { const m = [...t.matchAll(re)]; if (!m.length || m.length !== sil.length) continue;
+    const i = m.filter((x) => x.index + x[0].length <= pos).length, c0 = i ? m[i - 1].index + m[i - 1][0].length : 0, c1 = i < m.length ? m[i].index + 1 : t.length;
+    const t0 = i ? sil[i - 1].end : 0, t1 = i < m.length ? sil[i].start : s.d;
+    return t0 + ((pos - c0) / Math.max(1, c1 - c0)) * (t1 - t0); }
+  return (pos / Math.max(1, t.length)) * s.d; };
+const cueTime = (c, s) => Math.min(Math.max(0.5, s.lead + voiceAt(c.pos, s) - 0.1), s.D - 0.5);
+const silences = (wav) => { const log = String(require('child_process').spawnSync('ffmpeg', ['-i', wav, '-af', 'silencedetect=noise=-35dB:d=0.3', '-f', 'null', '-'], { encoding: 'utf8' }).stderr);
+  const a = [...log.matchAll(/silence_start: ([\d.]+)/g)], b = [...log.matchAll(/silence_end: ([\d.]+)/g)]; return b.map((m, i) => ({ start: +a[i][1], end: +m[1] })).filter((x) => x.start > 0.05); };
 const picture = (name) => ['mp4', 'png', 'jpg', 'jpeg', 'webp'].map((e) => path.join(P, 'img', `${name}.${e}`)).find((f) => fs.existsSync(f)); // an animated clip wins over a still
 function render() {
   const { shots } = parse(), parts = [...new Set(shots.map((x) => x.part))].sort((a, b) => a - b), want = opt('part') && opt('part') !== true ? [+opt('part')] : parts;
@@ -212,7 +225,7 @@ function renderPart(partNo, nParts) {
     const f = path.join(P, 'voice', nn(s.i) + '.mp3'), w = path.join(WORK, `v${nn(s.i)}.wav`);
     if (fs.existsSync(f) && fs.statSync(f).size > 0) {
       ff(['-i', f, '-af', `silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=${pause}:stop_threshold=-45dB:stop_silence=${pause}`, '-ar', '44100', '-ac', '2', w]);
-      s.d = dur(w); s.wav = w;
+      s.d = dur(w); s.wav = w; s.said = spoken(s.text).toLowerCase(); s.pauses = silences(w);
     } else { if (spoken(s.text)) missing.push(nn(s.i)); s.d = spoken(s.text).length * 0.066; s.wav = null; }
     if (s.quote && !spoken(s.text)) s.d = Math.max(s.d, s.quote.text.split(' ').length * 0.34 + 1.2); // a silent quote card stays up long enough to read
     s.mpath = s.media && path.join(P, 'media', s.media.file); s.mhave = !!(s.mpath && fs.existsSync(s.mpath) && fs.statSync(s.mpath).size > 0);
@@ -220,21 +233,29 @@ function renderPart(partNo, nParts) {
       if (s.media.kind === 'clip') s.d = silent ? Math.max(s.d, s.media.end - s.media.start) : Math.max(s.d, 3);
       else if (silent) s.d = Math.max(s.d, 4.5);
       if (s.mhave && s.quote) s.quote = null; } // the real post or clip replaces the typed quote; without the file the typed quote stays
-    s.lead = LEAD + (s.chapter && i > 0 ? (style.chapterHold ?? 1.8) : 0);
+    s.nocard = meta.chapter_cards === 'off';
+    s.lead = LEAD + (s.chapter && i > 0 && !s.nocard ? (style.chapterHold ?? 1.8) : 0);
     s.D = s.lead + s.d + gap + (s.pause || 0) + (i === use.length - 1 ? 2.5 : 0);
   });
   if (missing.length) console.log(`No voice for shots ${missing.join(', ')}: silent, timed from the text.`);
   { const limit = +(meta.limit || 90); let tot = use.reduce((a, x) => a + x.D, 0); // the reel limit: drop [low] shots (last first) until the part fits
     if (tot > limit && !opt('keep-low')) for (const x of [...use].reverse()) { if (tot <= limit) break; if (x.low) { tot -= x.D; use = use.filter((y) => y !== x); console.log(`part ${partNo} is over the ${limit} s limit: dropped the low-priority shot ${nn(x.i)}`); } }
     if (tot > limit) console.log(`WARNING: part ${partNo} is ${tot.toFixed(0)} s, over the ${limit} s reel limit: split it with [part N] or mark shots [low]`); else console.log(`part ${partNo}: ${tot.toFixed(0)} s (limit ${limit} s)`); }
+  // no picture flashes by: every picture stays at least min_picture seconds (front matter, default 2). A [cue] that would break
+  // that is dropped and the picture before it stays; quick lists are better built up inside one picture.
+  { const MINPIC = +(meta.min_picture || 2);
+    use.forEach((s) => { if (!s.cuts) return; let last = 0; s.cuts = s.cuts.filter((c) => { const at = cueTime(c, s); if (at - last >= MINPIC && s.D - at >= MINPIC) { last = at; return true; } console.log(`shot ${nn(s.i)}: [cue "${c.phrase}"] merged (its picture would be up under ${MINPIC} s)`); return false; }); }); }
   // how long each picture is on screen, so that animated clips can be rendered to length (essay/blender/animate.py)
   const timingFile = path.join(P, 'production', 'timing.json'), timing = partNo > 1 && nParts > 1 && fs.existsSync(timingFile) ? JSON.parse(fs.readFileSync(timingFile, 'utf8')) : {};
+  const beats = {};
   use.forEach((s, i) => {
     const Ltot = s.D + (i < use.length - 1 ? XF : 0), cuts = s.cuts || [];
     const o = [0, ...cuts.map((c) => cueTime(c, s) - XCUE * 0.6)];
-    o.forEach((from, k) => { timing[nn(s.i) + (k ? cuts[k - 1].letter : '')] = +(k < o.length - 1 ? o[k + 1] + XCUE - from : Ltot - from).toFixed(2); });
+    o.forEach((from, k) => { const key = nn(s.i) + (k ? cuts[k - 1].letter : ''); timing[key] = +(k < o.length - 1 ? o[k + 1] + XCUE - from : Ltot - from).toFixed(2);
+      beats[key] = { voice: s.wav, at: +(s.lead - from).toFixed(3), beats: Object.fromEntries((s.beats || []).map((b) => [b.phrase, +(cueTime(b, s) - from).toFixed(2)])) }; });
   });
   fs.mkdirSync(path.join(P, 'production'), { recursive: true }); fs.writeFileSync(timingFile, JSON.stringify(timing, null, 1) + '\n');
+  fs.writeFileSync(path.join(P, 'production', 'beats.json'), JSON.stringify(beats, null, 1) + '\n');
   if (opt('timing')) { console.log(timingFile); return; }
   let t = 0, chNo = 0; use.forEach((s) => { s.S = t; t += s.D; if (s.chapter) s.chapterNo = ++chNo; }); const total = t;
   // YouTube chapters for the description (the first must start at 0:00)
@@ -353,7 +374,7 @@ function renderPart(partNo, nParts) {
   if (scored) { // mood music that changes with the story, plus sound effects (essay/score.cjs)
     const { score, moods } = require('./score.cjs'), cuesM = [], sfx = [];
     if (moods.includes(music)) cuesM.push([0, music]);
-    use.forEach((s) => { if (s.music) cuesM.push([Math.max(0, s.S - 0.3), s.music]);
+    use.forEach((s) => { if (s.music) cuesM.push([Math.max(0, s.S - 0.3), s.music, s.musicLevel]);
       if (style.cutSfx && s.i > 0 && !s.chapter) sfx.push([Math.max(0, s.S - 0.05), style.cutSfx, 0.35]);
       (s.cutAt || []).forEach((tc2) => sfx.push([s.S + tc2, style.cutSfx || 'tick', 0.3]));
       if (style.riser && s.media && s.media.kind === 'clip') sfx.push([Math.max(0, s.S - 1.5), 'riser', 0.5]);
@@ -384,7 +405,9 @@ function renderPart(partNo, nParts) {
       ch.forEach((c, j) => { cues.push({ a: t0 + from + (j * (to - from)) / ch.length, b: t0 + from + ((j + 1) * (to - from)) / ch.length - 0.05, lines: c }); }); }); }
     if (s.quote) return; // the words are already on screen
     const cards = chunk(s.text, max), chars = cards.map((c) => c.join(' ').length), sum = chars.reduce((a, b) => a + b, 0) || 1; let a = s.S + s.lead;
-    cards.forEach((c, k) => { const len = (s.d * chars[k]) / sum; cues.push({ a, b: a + len - 0.04, lines: c }); a += len; }); });
+    // each card starts when its first words are spoken (same timing as the [cue] pictures); falls back to an even share of the line
+    let from = 0; const at = cards.map((c) => { if (!s.wav || !s.said) return null; const key = c.join(' ').toLowerCase().split(/\s+/).slice(0, 2).join(' '), ix = s.said.indexOf(key, from); if (ix < 0) return null; from = ix + 1; return voiceAt(ix, s); });
+    cards.forEach((c, k) => { const even = (s.d * chars[k]) / sum, start = at[k] != null ? s.S + s.lead + at[k] : a, next = k + 1 < cards.length ? (at[k + 1] != null ? s.S + s.lead + at[k + 1] : start + even) : s.S + s.lead + s.d; cues.push({ a: start, b: Math.max(start + 0.3, next - 0.04), lines: c }); a = start + even; }); });
   return cues; };
   const cues = cuesFor(style.captions.chars ?? 40);
   const fontsdir = path.join(__dirname, 'fonts'), esc = (p) => `'${p.replace(/\\/g, '/').replace(/:/g, '\\:')}'`, sub = (f) => `subtitles=${esc(f)}:fontsdir=${esc(fontsdir)}`; // quoted: Windows drive letters
@@ -432,7 +455,7 @@ function check() {
   // Pacing estimate: voice length if the file exists (minus Edge's padding), otherwise from the text
   let t = 0; const tl = shots.map((s, k) => { const i = s.i; const v = path.join(P, 'voice', nn(i) + '.mp3'); const words = spoken(s.text).split(' ').length;
     const d = s.media && s.media.kind === 'clip' && !spoken(s.text) ? s.media.end - s.media.start : s.quote && !spoken(s.text) ? s.quote.text.split(' ').length * 0.34 + 1.2 : fs.existsSync(v) && fs.statSync(v).size ? Math.max(0.5, dur(v) - 0.7 - 0.45 * (spoken(s.text).match(/[.!?]/g) || []).length) : spoken(s.text).length * 0.066;
-    const lead = LEAD + (s.chapter && i > 0 ? (style.chapterHold ?? 1.8) : 0), D = lead + d + (style.gap ?? 0.45) + (s.pause || 0); const r = { i: k, S: t, D, words, s }; t += D; return r; });
+    const lead = LEAD + (s.chapter && i > 0 && meta.chapter_cards !== 'off' ? (style.chapterHold ?? 1.8) : 0), D = lead + d + (style.gap ?? 0.45) + (s.pause || 0); const r = { i: k, S: t, D, words, s }; t += D; return r; });
   const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
   const words = tl.reduce((a, r) => a + r.words, 0), warn = [];
   const media = shots.filter((s) => s.media).map((s) => ({ ...s.media, have: fs.existsSync(path.join(P, 'media', s.media.file)) && fs.statSync(path.join(P, 'media', s.media.file)).size > 0 }));
@@ -441,7 +464,7 @@ function check() {
     if (clipSec > 90) warn.push(`${clipSec.toFixed(0)} s of borrowed footage: keep clips short (under ~90 s in total, each under ~25 s) and always credited.`); }
   console.log(`${shots.length} shots, ${words} words, about ${mmss(t)} (${(words / (t / 60)).toFixed(0)} words a minute)`);
   shots.forEach((s) => { (s.cuts || []).forEach((c) => { if (!['png', 'jpg', 'jpeg', 'webp'].some((e) => fs.existsSync(path.join(P, 'img', `${nn(s.i)}${c.letter}.${e}`)))) noImg.push(nn(s.i) + c.letter); });
-    const t = spoken(s.text); (t.match(/[^.!?]+[.!?]*/g) || []).forEach((sen) => { const items = (sen.match(/,/g) || []).length; if (items >= 2 && !(s.cuts || []).length && !(s.wcuts || []).length) console.log(`SYNC: shot ${nn(s.i)} names several things in one sentence ("${sen.trim().slice(0, 60)}..."): add a [cue "words"] picture for each, in the order they are spoken (docs/SYNC.md).`); }); });
+    const t = spoken(s.text); (t.match(/[^.!?]+[.!?]*/g) || []).forEach((sen) => { const items = (sen.match(/,/g) || []).length; if (items >= 2 && !(s.cuts || []).length && !(s.wcuts || []).length && !(s.beats || []).length) console.log(`SYNC: shot ${nn(s.i)} names several things in one sentence ("${sen.trim().slice(0, 60)}..."): add a [cue "words"] picture for each, in the order they are spoken (docs/SYNC.md).`); }); });
   { // SPEECH: will this read naturally once the voice is made? (docs/VOICE.md)
     let all = 0, contr = 0; const ws = (x) => x.split(/\s+/).filter(Boolean).length;
     shots.forEach((s) => { const t = spoken(s.text); if (!t) return; const n = nn(s.i), sens = (t.match(/[^.!?]+[.!?]+["”’)]*|[^.!?]+$/g) || []).map((x) => x.trim()), add = (m) => warn.push(`SPEECH: shot ${n} ${m}`);
@@ -467,7 +490,8 @@ function check() {
   const beats = tl.filter((r) => r.s.chapter || r.s.card || r.s.quote || r.s.pause || /\?/.test(r.s.text)).map((r) => r.S);
   let prev = 0; for (const b of [...beats, t]) { if (b - prev > 60) warn.push(`Nothing new on screen from ${mmss(prev)} to ${mmss(b)}: add a [card], a question or a [pause].`); prev = b; }
   const hook = tl.filter((r) => r.S < 15); if (!hook.some((r) => /\d|\?/.test(r.s.text) || r.s.card)) warn.push('The first 15 seconds have no number, question or card: sharpen the hook.');
-  cueSheet(meta, tl, t, false); warn.push(...musicProblems(meta, shots)); console.log(`\nScore: ${path.join(P, 'score.md')}`);
+  cueSheet(meta, tl, t, false); warn.push(...musicProblems(meta, shots));
+  warn.push(...require('./treatment.cjs').problems(tl.map((r) => ({ id: nn(r.s.i), desc: r.s.prompt || '', seconds: r.D, host: !!r.s.host, card: !!(r.s.card || r.s.quote), media: r.s.media ? { kind: r.s.media.kind, credit: r.s.media.credit, seconds: r.s.media.kind === 'clip' ? r.s.media.end - r.s.media.start : 0 } : undefined })), meta)); console.log(`\nScore: ${path.join(P, 'score.md')}`);
   console.log(warn.length ? '\nTo fix:\n- ' + warn.join('\n- ') : '\nPacing: no problems found.');
 }
 // ---------- media: what to fetch, and a download block for the phone ----------
@@ -503,10 +527,12 @@ function kit() {
       const title = String(meta.title || id).replace(/:.*/, '').toUpperCase() + (many ? '  PART ' + pn : ''), lines = [''];
       for (const w of title.split(/\s+/)) { if (lines[lines.length - 1] && (lines[lines.length - 1] + ' ' + w).length > 18) lines.push(w); else lines[lines.length - 1] = (lines[lines.length - 1] + ' ' + w).trim(); }
       const q = (p) => `'${p.replace(/\\/g, '/').replace(/:/g, '\\:')}'`, tmp = lines.map((l, k) => { const f = path.join(OUT, `.cover-${k}.txt`); fs.writeFileSync(f, l); return f; });
-      try { ff(['-ss', '1.2', '-i', vid, '-frames:v', '1', '-vf', tmp.map((f, k) => `drawtext=fontfile=${q(path.join(__dirname, 'fonts/Anton-Regular.ttf'))}:textfile=${q(f)}:expansion=none:fontcolor=white:fontsize=96:borderw=6:bordercolor=black:x=(w-text_w)/2:y=h*0.12+${k * 118}`).join(','), cover]); } catch (e) { md += '(cover frame failed)\n'; }
+      try { ff(['-ss', '1.2', '-i', vid, '-frames:v', '1', '-vf', tmp.map((f, k) => `drawtext=fontfile=${q(path.join(__dirname, 'fonts/Anton-Regular.ttf'))}:textfile=${q(f)}:expansion=none:fontcolor=white:fontsize=96:borderw=6:bordercolor=black:x=(w-text_w)/2:y=h*${ps[0] && ps[0].tag ? 0.2 : 0.12}+${k * 118}`).join(','), cover]); } catch (e) { md += '(cover frame failed)\n'; }
       tmp.forEach((f) => fs.rmSync(f, { force: true })); }
   }
   fs.writeFileSync(path.join(P, 'kit.md'), md); console.log(path.join(P, 'kit.md'));
 }
-const run = { plan, render, check, media, kit }[cmd];
+// every narration line as JSON, for tools that make the voices (the studio app)
+function lines() { const { meta, shots } = parse(); console.log(JSON.stringify(shots.filter((s) => spoken(s.text)).map((s) => ({ n: nn(s.i), text: spoken(s.text), voice: (s.say && s.say.voice) || meta.voice, rate: (s.say && s.say.rate) || meta.rate, pitch: (s.say && s.say.pitch) || meta.pitch || '', vol: (s.say && s.say.vol) || '' })))); }
+const run = { plan, render, check, media, kit, lines }[cmd];
 if (run) run(); else console.log('Commands: plan, render, check, media, kit');

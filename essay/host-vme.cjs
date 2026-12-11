@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-/* The animated host: renders every [host] moment of an essay with the v_me avatar (the `kuina` look) in the default house.
+/* The animated host: renders every [host] moment of an essay with the v_me avatar (the `default` look) in the default house.
    node essay/host-vme.cjs <id> [--scale 0.5] [--only 1,4] [--fps 24] [--v-only]     -> projects/<id>/host/NN-v.mp4 (9:16) and NN-h.mp4 (16:9, full-screen shots only)
    The essay engine (essay/essay.cjs) plays these clips in the framed window and the full-screen host shots. No photo of the host is ever used.
-   Needs: the v_me repo (env VME_DIR, default /home/user/v_me) with npm install done, and the look file hosts/kuina/v_me-look.json
-   (private; kept in the v_me repo under hosts/kuina/). The line she says is the shot's narration: projects/<id>/voice/NN.mp3 if it exists
+   Needs: the v_me repo (env VME_DIR, default /home/user/v_me) with npm install done, and the look file hosts/default/v_me-look.json
+   (private; kept in the v_me repo under hosts/default/). The line she says is the shot's narration: projects/<id>/voice/NN.mp3 if it exists
    (her real voice), otherwise silent with a synthetic mouth timed from the text. */
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), id = process.argv[2], args = process.argv.slice(3);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
 if (!id) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); process.exit(1); }
-const VME = process.env.VME_DIR || '/home/user/v_me', P = path.join(ROOT, 'projects', id), OUT = path.join(P, 'host'), WORK = path.join(OUT, '.work');
-const hostLook = (/^host_look:\s*(\S+)/m.exec((fs.readFileSync(path.join(P, 'script.md'), 'utf8').match(/^---\n([\s\S]*?)\n---/) || [])[1] || '') || [])[1] || null; // front matter host_look: sunshine | maroon | blackgold | mustard (hosts/kuina/looks/)
-const lookFile = [...(hostLook ? [path.join(ROOT, 'hosts/kuina/looks', hostLook + '.json')] : []), path.join(ROOT, 'hosts/kuina/v_me-look.json'), path.join(VME, 'hosts/kuina/v_me-look.json'), path.join(VME, 'public/avatars/looks/kuina.json')].find((f) => fs.existsSync(f));
-if (!lookFile) throw new Error('host look not found (hosts/kuina/v_me-look.json, private)');
+const VME = process.env.VME_DIR || '/home/user/v_me', P = ((r,i)=>{const a=require('path').join(r,'projects',i);return require('fs').existsSync(a)?a:require('path').join(r,'projects','test',i)})(ROOT, id), OUT = path.join(P, 'host'), WORK = path.join(OUT, '.work');
+const hostLook = (/^host_look:\s*(\S+)/m.exec((fs.readFileSync(path.join(P, 'script.md'), 'utf8').match(/^---\n([\s\S]*?)\n---/) || [])[1] || '') || [])[1] || null; // front matter host_look: sunshine | maroon | blackgold | mustard (hosts/default/looks/)
+const lookFile = [...(hostLook ? [path.join(ROOT, 'hosts/default/looks', hostLook + '.json')] : []), path.join(ROOT, 'hosts/default/v_me-look.json'), path.join(VME, 'hosts/default/v_me-look.json'), path.join(VME, 'public/avatars/looks/default.json')].find((f) => fs.existsSync(f));
+if (!lookFile) throw new Error('host look not found (hosts/default/v_me-look.json, private)');
 const look = JSON.parse(fs.readFileSync(lookFile, 'utf8'));
 // the shots with a [host ...] line: same parsing as essay.cjs (shot numbers = voice file numbers)
 const src = fs.readFileSync(path.join(P, 'script.md'), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '').replace(/<!--[\s\S]*?-->/g, '');

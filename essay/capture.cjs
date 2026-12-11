@@ -10,7 +10,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const [id, only] = process.argv.slice(2);
-const P = path.join(__dirname, '..', 'projects', id), list = JSON.parse(fs.readFileSync(path.join(P, 'capture.json'), 'utf8'));
+const P = ((r,i)=>{const a=require('path').join(r,'projects',i);return require('fs').existsSync(a)?a:require('path').join(r,'projects','test',i)})(path.join(__dirname, '..'), id), list = JSON.parse(fs.readFileSync(path.join(P, 'capture.json'), 'utf8'));
 fs.mkdirSync(path.join(P, 'media'), { recursive: true });
 const CLEAN = () => {
   const bad = /cookie|consent|privacy|onetrust|didomi|cmp|gdpr|banner|newsletter|subscribe|modal|popup|overlay|paywall|sticky|adhesion|interstitial/i;

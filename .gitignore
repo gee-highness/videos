@@ -16,3 +16,24 @@ projects/*/out/*.mp4
 projects/*/.work/
 projects/*/media/draft/
 projects/*/media/frames/
+
+# Media stays on the render laptop (owner, 8 Dec 2026): commit code and text only.
+# Pictures, clips, voices, finished videos and 3D files are rebuilt from the scripts and scenes.
+projects/**/img/
+projects/**/media/
+projects/**/out/
+projects/**/voice/
+projects/**/audio/
+projects/**/blend/
+projects/lab01-styles/assets/
+*.blend
+*.blend1
+*.mp4
+*.mov
+*.wav
+*.vrm
+orchestra/auditions/
+
+# reusable stock-footage library: clips and sheets stay on the laptop, index.json is text
+assets/stock/clips/
+assets/stock/sheets/

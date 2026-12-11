@@ -1,20 +1,37 @@
 {
-  "dusk-colour": {
-    "about": "Colour version of archive-noir for rendered 3D sets (es02): warm light against cool dusk, gentle contrast.",
-    "prompt": "Cinematic photorealistic still, warm practical light against a cool dusk, soft grain. No faces, no logos, no watermarks.",
-    "aspect": "9:16",
-    "placeholder": "0x161616",
-    "grade": "eq=contrast=1.04:saturation=0.96:gamma=1.06",
-    "accentAss": "&H008AD5FF",
-    "zoom": 0.06,
-    "moves": ["in", "out", "in", "hold"],
-    "pause": 0.45,
-    "gap": 0.45,
-    "pad": [98, 146.83, 196, 233.08],
-    "padVolume": 0.8,
-    "musicVolume": 0.12,
-    "captions": { "font": "Noto Sans Mono", "size": 0.042, "sizeVertical": 0.038, "marginV": 0.05, "marginVVertical": 0.2, "box": "&H26000000" }
-  },
+ "dusk-colour": {
+  "about": "Colour version of archive-noir for rendered 3D sets (es02): warm light against cool dusk, gentle contrast.",
+  "prompt": "Cinematic photorealistic still, warm practical light against a cool dusk, soft grain. No faces, no logos, no watermarks.",
+  "aspect": "9:16",
+  "placeholder": "0x161616",
+  "grade": "eq=contrast=1.04:saturation=0.96:gamma=1.06",
+  "accentAss": "&H008AD5FF",
+  "zoom": 0.06,
+  "moves": [
+   "in",
+   "out",
+   "in",
+   "hold"
+  ],
+  "pause": 0.45,
+  "gap": 0.45,
+  "pad": [
+   98,
+   146.83,
+   196,
+   233.08
+  ],
+  "padVolume": 0.8,
+  "musicVolume": 0.12,
+  "captions": {
+   "font": "Noto Sans Mono",
+   "size": 0.042,
+   "sizeVertical": 0.038,
+   "marginV": 0.05,
+   "marginVVertical": 0.2,
+   "box": "&H26000000"
+  }
+ },
  "retro-office": {
   "about": "Muted, foggy, symmetrical AI stills: 1980s-90s offices, CRT screens, lone humanoid robots, institutional teal-grey and beige, cool fluorescent light. The look of the 'AI take over backfired' essay.",
   "prompt": "Cinematic still, 16:9. Retro-futuristic corporate dystopia in muted institutional tones (teal-grey #4B5E5B, beige-grey #9EA292, charcoal #1C2523, cyan CRT glow #67B7C7). Symmetrical eye-level composition, lots of empty space, 1990s offices and public buildings, cool overhead fluorescents, soft atmospheric haze, light halation, fine 35mm film grain, desaturated, quiet and eerie documentary mood. Smooth white humanoid robots with dark joints where people would be. No text, no logos, no watermarks.",
@@ -100,8 +117,8 @@
   ],
   "pause": 0.4,
   "gap": 0.4,
-  "chapterHold": 2.0,
-  "scoreVolume": 1.0,
+  "chapterHold": 2,
+  "scoreVolume": 1,
   "musicVolume": 0.12,
   "accentAss": "&H006EA9C9",
   "captions": {
@@ -133,8 +150,8 @@
   ],
   "pause": 0.2,
   "gap": 0.18,
-  "chapterHold": 0.0,
-  "scoreVolume": 1.0,
+  "chapterHold": 0,
+  "scoreVolume": 1,
   "musicVolume": 0.12,
   "accentAss": "&H006EA9C9",
   "captions": {
@@ -181,8 +198,8 @@
   ],
   "pause": 0.2,
   "gap": 0.18,
-  "chapterHold": 0.0,
-  "scoreVolume": 1.0,
+  "chapterHold": 0,
+  "scoreVolume": 1,
   "musicVolume": 0.12,
   "accentAss": "&H006EA9C9",
   "captions": {
@@ -207,5 +224,46 @@
   "xfadeDur": 0.35,
   "cutSfx": "hush",
   "riser": false
+ },
+ "pop-news": {
+  "about": "The pop edit for news reels shot in the loft (animated clips): bold word-by-word captions raised clear of the news desk, gentle zoom (the clips already move), clean slides and fades only (no wipes or circles that cut a wall screen in half), a whoosh on every cut.",
+  "prompt": "Cinematic editorial still, 16:9, glossy and moody, shallow depth of field, rich contrast. Palette: ivory #F2EBDD, champagne gold #C9A96E, deep plum #3B1E2E, midnight navy #14192B. Warm tungsten light against cool blue night, soft haze, subtle film grain, luxury magazine look, symmetrical framing. No recognisable real people, no faces in focus, no text, no logos, no watermarks.",
+  "aspect": "16:9",
+  "placeholder": "0x14192b",
+  "grade": "eq=saturation=1.15:contrast=1.06:brightness=0.01,unsharp=3:3:0.4",
+  "zoom": 0.06,
+  "moves": [
+   "in",
+   "hold",
+   "in",
+   "out"
+  ],
+  "pause": 0.2,
+  "gap": 0.18,
+  "chapterHold": 0,
+  "scoreVolume": 1,
+  "musicVolume": 0.12,
+  "accentAss": "&H006EA9C9",
+  "captions": {
+   "font": "Anton",
+   "size": 0.05,
+   "sizeVertical": 0.046,
+   "marginV": 0.1,
+   "marginVVertical": 0.3,
+   "box": "&H26000000",
+   "chars": 26,
+   "charsVertical": 18,
+   "mode": "pop",
+   "upper": true
+  },
+  "xfade": [
+   "fade",
+   "smoothleft",
+   "smoothright",
+   "fade"
+  ],
+  "xfadeDur": 0.25,
+  "cutSfx": "whoosh",
+  "riser": true
  }
 }

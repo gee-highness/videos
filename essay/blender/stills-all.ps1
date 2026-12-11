@@ -5,7 +5,8 @@ param([string]$Project = 'es02', [string[]]$Only, [ValidateSet('draft', 'final')
 $blender = (Get-ChildItem "C:\Program Files\Blender Foundation\Blender *\blender.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Set-Location $root
-if (-not $Only) { $Only = (Get-Content "projects\$Project\blender\shots.txt" -Raw).Trim() -split '\s+' }
+$pd = if (Test-Path "projects\$Project") { "projects\$Project" } else { "projects\test\$Project" }   # old projects live in projects\test
+if (-not $Only) { $Only = (Get-Content "$pd\blender\shots.txt" -Raw).Trim() -split '\s+' }
 $failed = @()
 foreach ($id in $Only) {
     $ok = $false

@@ -1,5 +1,7 @@
 # Getting media (images and video) for a video
 
+**Order of preference (owner, 9 Dec 2026): media about the exact topic first (e.g. Nvidia's own images and clips for an Nvidia line), then the library, then generic stock only as a fallback, and every fallback you use is added to the library.** **Look in the reusable library** (`node essay/stock.cjs search <words>`; this laptop can download free stock clips directly with `node essay/stock.cjs get <term>`: Mixkit works, Pexels and Pixabay block automated downloads). Style and shot-list method: `docs/BROLL_STYLE.md`. Everything collected is saved in `assets/stock/` for later videos.
+
 The cloud machine cannot download from Wikimedia or YouTube, so the user's phone (Termux) does the downloads. The tool is `essay/media-kit.cjs`.
 
 ## The steps
@@ -19,3 +21,4 @@ The cloud machine cannot download from Wikimedia or YouTube, so the user's phone
 - Record what worked (queries that found good material, sites that blocked) in `docs/LESSONS.md`.
 
 Worked example: `projects/es04/media-brief.json` (the Pete Edochie tribute).
+- **News round-up videos (lv01 and after):** B-roll is the topic itself: screenshots of the public article, filing, post or app being discussed (cropped, with the source chip), licensed or official images and short clips. For each story, list in `media-brief.json` the 3 to 6 items wanted, tagged by the words that trigger them. Clips of recent events usually are not clearable: use official channels (government, company press kits, NASA, court and parliament feeds that allow reuse) and a credited screenshot, or fall back to a motion graphic.

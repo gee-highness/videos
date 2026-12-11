@@ -1,0 +1,508 @@
+{
+ "shots": {
+  "10": {
+   "zone": "desk",
+   "screen": "wall_israel",
+   "host": false
+  },
+  "11": {
+   "zone": "board",
+   "items": [
+    "p_capitol",
+    "clock"
+   ]
+  },
+  "12": {
+   "zone": "desk",
+   "screen": "wall_troops",
+   "host": false
+  },
+  "13": {
+   "zone": "board",
+   "items": [
+    "p_riyadh",
+    "riyadh",
+    "tanker"
+   ]
+  },
+  "14": {
+   "zone": "desk",
+   "screen": "wall_oil",
+   "host": false
+  },
+  "15": {
+   "zone": "window",
+   "print": "p_fed",
+   "lens": 60,
+   "wave": true
+  },
+  "01": {
+   "zone": "desk",
+   "screen": "wall_chip",
+   "move": {
+    "push": 0.07,
+    "shake": 0.2
+   }
+  },
+  "02": {
+   "zone": "board",
+   "items": [
+    "p_court",
+    "indictment",
+    "shao"
+   ]
+  },
+  "03": {
+   "zone": "board",
+   "items": [
+    "p_servers",
+    "indictment",
+    "megaspeed"
+   ]
+  },
+  "04": {
+   "zone": "desk",
+   "screen": "wall_12h",
+   "explain": 0.7
+  },
+  "05": {
+   "zone": "board",
+   "items": [
+    "p_nvidiahq",
+    "recall",
+    "notcharged"
+   ]
+  },
+  "06": {
+   "zone": "lounge",
+   "listen": true
+  },
+  "07": {
+   "zone": "desk",
+   "screen": "wall_anthropic"
+  },
+  "08": {
+   "zone": "board",
+   "items": [
+    "p_capitol",
+    "twoweek",
+    "law"
+   ]
+  },
+  "09": {
+   "zone": "board",
+   "items": [
+    "p_knesset",
+    "eisen"
+   ]
+  }
+ },
+ "cards": {
+  "wall_chip": {
+   "kind": "screen",
+   "photo": "nvidia-gpu-2.jpg",
+   "lines": [
+    {
+     "text": "NVIDIA B200 · H200",
+     "size": 1.3
+    },
+    {
+     "text": "ABOUT $2.5 BILLION OF SERVERS",
+     "color": "amber",
+     "size": 0.8
+    },
+    {
+     "text": "ALLEGED, SDNY",
+     "size": 0.7
+    },
+    {
+     "text": "DID THEY REACH CHINA?",
+     "color": "coral",
+     "size": 1.3
+    }
+   ]
+  },
+  "wall_12h": {
+   "kind": "screen",
+   "photo": "capitol-2.jpg",
+   "lines": [
+    {
+     "text": "12 HOURS",
+     "size": 2.4
+    },
+    {
+     "text": "CLOSED DOORS · HOUSE COMMITTEES",
+     "color": "amber",
+     "size": 0.7
+    },
+    {
+     "text": "1 DECEMBER 2026",
+     "size": 0.8
+    }
+   ]
+  },
+  "wall_anthropic": {
+   "kind": "screen",
+   "photo": "servers-2.jpg",
+   "lines": [
+    {
+     "text": "ANTHROPIC",
+     "size": 1.4
+    },
+    {
+     "text": "NEXT MODEL DELAYED",
+     "color": "amber"
+    },
+    {
+     "text": "AT LEAST 6 WEEKS",
+     "color": "coral",
+     "size": 1.3
+    },
+    {
+     "text": "NOVEMBER TO JANUARY",
+     "size": 0.6
+    }
+   ]
+  },
+  "wall_israel": {
+   "kind": "screen",
+   "photo": "knesset-2.jpg",
+   "lines": [
+    {
+     "text": "ISRAEL: KNESSET VOTE",
+     "size": 1.1
+    },
+    {
+     "text": "THURSDAY 10 DECEMBER",
+     "color": "amber",
+     "size": 0.8
+    },
+    {
+     "text": "A MINORITY GOVERNMENT NEEDS",
+     "size": 0.65
+    },
+    {
+     "text": "MORE YES THAN NO",
+     "color": "coral",
+     "size": 1.2
+    },
+    {
+     "text": "NOT 61",
+     "size": 0.7
+    }
+   ]
+  },
+  "wall_troops": {
+   "kind": "screen",
+   "photo": "capitol-1.jpg",
+   "lines": [
+    {
+     "text": "FUNDING DEADLINE",
+     "size": 1.1
+    },
+    {
+     "text": "MIDNIGHT FRIDAY 11 DEC",
+     "color": "amber",
+     "size": 0.8
+    },
+    {
+     "text": "TRUMP, 7 DEC (CLAIM):",
+     "size": 0.65
+    },
+    {
+     "text": "FORCED TO MOVE OUR TROOPS",
+     "color": "coral",
+     "size": 0.8
+    }
+   ]
+  },
+  "wall_oil": {
+   "kind": "screen",
+   "photo": "oil-pump-1.jpg",
+   "lines": [
+    {
+     "text": "OIL, 9 DECEMBER",
+     "size": 0.9
+    },
+    {
+     "text": "BRENT ABOUT $90",
+     "color": "amber",
+     "size": 1.5
+    },
+    {
+     "text": "WTI ABOUT $82",
+     "size": 1.2
+    },
+    {
+     "text": "PER BARREL",
+     "size": 0.6
+    }
+   ]
+  },
+  "indictment": {
+   "kind": "card",
+   "paper": "cream",
+   "frame": "ink",
+   "lines": [
+    {
+     "text": "US v. LIAW, CHANG, SHAO"
+    },
+    {
+     "text": "SDNY · 8 DEC 2026",
+     "color": "red"
+    },
+    {
+     "text": "ALLEGED: $2.5BN OF SERVERS",
+     "size": 0.7
+    }
+   ]
+  },
+  "shao": {
+   "kind": "card",
+   "paper": "yellow",
+   "lines": [
+    {
+     "text": "SHUWEI 'SAM' SHAO"
+    },
+    {
+     "text": "CHARGED · 8 DEC",
+     "color": "red",
+     "size": 1.1
+    },
+    {
+     "text": "BELIEVED IN CHINA",
+     "size": 0.7
+    }
+   ]
+  },
+  "megaspeed": {
+   "kind": "card",
+   "paper": "blue",
+   "frame": "red",
+   "lines": [
+    {
+     "text": "MEGASPEED",
+     "size": 1.4
+    },
+    {
+     "text": "SAYS: NEVER AN EMPLOYEE",
+     "color": "blue",
+     "size": 0.6
+    },
+    {
+     "text": "DENIES",
+     "color": "red",
+     "size": 1.2
+    }
+   ]
+  },
+  "notcharged": {
+   "kind": "card",
+   "paper": "green",
+   "lines": [
+    {
+     "text": "NVIDIA",
+     "size": 1.2
+    },
+    {
+     "text": "NOT CHARGED",
+     "color": "red",
+     "size": 1.1
+    }
+   ]
+  },
+  "recall": {
+   "kind": "card",
+   "lines": [
+    {
+     "text": "'I DON'T RECALL'"
+    },
+    {
+     "text": "'I DON'T KNOW'"
+    },
+    {
+     "text": "250+ TIMES, LAWMAKERS SAY",
+     "color": "red",
+     "size": 0.6
+    }
+   ]
+  },
+  "law": {
+   "kind": "card",
+   "paper": "blue",
+   "lines": [
+    {
+     "text": "PROPOSED LAW"
+    },
+    {
+     "text": "WAIT 60 TO 90 DAYS",
+     "color": "red",
+     "size": 0.9
+    }
+   ]
+  },
+  "twoweek": {
+   "kind": "card",
+   "paper": "yellow",
+   "lines": [
+    {
+     "text": "ANTHROPIC'S OWN WAIT",
+     "size": 0.8
+    },
+    {
+     "text": "14 DAYS",
+     "color": "red",
+     "size": 1.8
+    }
+   ]
+  },
+  "eisen": {
+   "kind": "card",
+   "paper": "cream",
+   "frame": "ink",
+   "lines": [
+    {
+     "text": "EISENKOT",
+     "size": 1.3
+    },
+    {
+     "text": "vs",
+     "color": "red",
+     "size": 0.7
+    },
+    {
+     "text": "NETANYAHU",
+     "size": 1.1
+    }
+   ]
+  },
+  "clock": {
+   "kind": "card",
+   "paper": "yellow",
+   "lines": [
+    {
+     "text": "FUNDING ENDS"
+    },
+    {
+     "text": "MIDNIGHT",
+     "color": "red",
+     "size": 1.6
+    },
+    {
+     "text": "FRIDAY 11 DEC",
+     "size": 0.7
+    }
+   ]
+  },
+  "riyadh": {
+   "kind": "card",
+   "paper": "cream",
+   "lines": [
+    {
+     "text": "RIYADH TOWER HIT"
+    },
+    {
+     "text": "13 INJURED",
+     "color": "red",
+     "size": 1.3
+    }
+   ]
+  },
+  "tanker": {
+   "kind": "card",
+   "lines": [
+    {
+     "text": "TANKER FIRE",
+     "color": "red",
+     "size": 1.2
+    },
+    {
+     "text": "NEAR HORMUZ · 7 DEC",
+     "size": 0.8
+    }
+   ]
+  },
+  "p_court": {
+   "kind": "photo",
+   "photo": "sdny-court-2.jpg",
+   "credit": "Federal court, NYC. ajay_suresh, CC BY 4.0"
+  },
+  "p_servers": {
+   "kind": "photo",
+   "photo": "servers-2.jpg",
+   "credit": "Server racks. PiDatacenters, CC BY-SA 4.0"
+  },
+  "p_nvidiahq": {
+   "kind": "photo",
+   "photo": "nvidia-hq-1.jpg",
+   "credit": "Nvidia HQ. Daniel J. Prostak, CC BY-SA 4.0"
+  },
+  "p_knesset": {
+   "kind": "photo",
+   "photo": "knesset-1.jpg",
+   "credit": "The Knesset. Clema12, CC BY-SA 4.0"
+  },
+  "p_capitol": {
+   "kind": "photo",
+   "photo": "capitol-2.jpg",
+   "credit": "US Capitol. Martin Falbisoner, CC BY-SA 3.0"
+  },
+  "p_riyadh": {
+   "kind": "photo",
+   "photo": "kingdom-centre-1.jpg",
+   "credit": "Riyadh skyline. B.alotaby, CC BY-SA 4.0"
+  },
+  "p_fed": {
+   "kind": "photo",
+   "photo": "eccles-1.jpg",
+   "credit": "The Federal Reserve. Public domain"
+  }
+ },
+ "media": [
+  {
+   "name": "nvidia-gpu",
+   "search": "Nvidia H100 GPU",
+   "count": 2
+  },
+  {
+   "name": "capitol",
+   "search": "United States Capitol building",
+   "count": 2
+  },
+  {
+   "name": "servers",
+   "search": "data center server racks",
+   "count": 2
+  },
+  {
+   "name": "knesset",
+   "search": "Knesset building Jerusalem",
+   "count": 2
+  },
+  {
+   "name": "oil-pump",
+   "search": "oil pumpjack",
+   "count": 2
+  },
+  {
+   "name": "sdny-court",
+   "search": "Daniel Patrick Moynihan United States Courthouse",
+   "count": 2
+  },
+  {
+   "name": "nvidia-hq",
+   "search": "Nvidia Endeavor headquarters",
+   "count": 2
+  },
+  {
+   "name": "kingdom-centre",
+   "search": "Kingdom Centre Riyadh",
+   "count": 2
+  },
+  {
+   "name": "eccles",
+   "search": "Eccles Federal Reserve Board Building",
+   "count": 2
+  }
+ ]
+}

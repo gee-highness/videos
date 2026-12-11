@@ -12,7 +12,7 @@ const words = (t) => (String(t).match(/[A-Za-z0-9£$€%'’\-]+/g) || []).lengt
 const sentences = (t) => String(t).replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z"“'‘\[(0-9])/).map((s) => s.trim()).filter(Boolean);
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const projectDir = (id) => path.join(ROOT, 'projects', id);
+const projectDir = (id) => { const a = path.join(ROOT, 'projects', id); return fs.existsSync(a) ? a : path.join(ROOT, 'projects', 'test', id); };
 const today = () => new Date().toISOString().slice(0, 10);
 const rng = (seed) => { let s = 0; for (const c of String(seed)) s = (s * 31 + c.charCodeAt(0)) >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 module.exports = { ROOT, hash, readJSON, writeJSON, writeText, ensureDir, exists, mmss, words, sentences, slug, esc, projectDir, today, rng };

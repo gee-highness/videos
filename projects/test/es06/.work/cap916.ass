@@ -1,0 +1,70 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Noto Sans Mono,73,&H00FFFFFF,&H00FFFFFF,&H26000000,&H26000000,0,0,0,0,100,100,0,0,3,13,0,2,60,60,384,1
+Style: Title,Noto Sans Mono,173,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,0,2,5,60,60,0,1
+Style: Quote,Noto Sans Mono,99,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,1,0,0,100,100,0,0,1,0,2,5,86,86,0,1
+Style: Credit,Noto Sans Mono,45,&H00DDDDDD,&H00DDDDDD,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,4,1,1,27,60,58,1
+Style: Name,Noto Sans Mono,124,&H00FFFFFF,&H00FFFFFF,&H26000000,&H26000000,1,0,0,0,100,100,0,0,3,16,0,7,0,0,0,1
+Style: Sticker,Noto Sans Mono,53,&H00101010,&H00101010,&H004BC8F5,&H004BC8F5,0,0,0,0,100,100,0,0,3,15,0,7,0,0,0,1
+Style: Src,Noto Sans Mono,45,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,1,0,3,10,0,7,0,0,0,1
+Style: Tag,Noto Sans Mono,69,&H00101010,&H00101010,&H004BC8F5,&H004BC8F5,0,0,0,0,100,100,1,0,3,15,0,9,0,0,0,1
+Style: Fx,Noto Sans Mono,10,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 4,0:00:00.40,0:00:03.80,Tag,,0,0,0,,{\an9\move(1580,250,1037,250,0,260)\fad(0,220)}BRUSSELS · SUNDAY
+Dialogue: 1,0:00:09.56,0:00:11.41,Fx,,0,0,0,,{\fad(250,250)}{\an7\pos(0,0)\bord0\shad0\1c&H000000&\1a&H40&\p1}m 0 0 l 1080 0 1080 1920 0 1920{\p0}
+Dialogue: 2,0:00:09.56,0:00:11.41,Title,,0,0,0,,{\fad(300,250)\an5\pos(540,768)}{\fs69\1c&H008AD5FF}PART 2\N{\fs95\1c&HFFFFFF&}The woman
+Dialogue: 4,0:00:22.16,0:00:25.76,Src,,0,0,0,,{\fad(180,180)\an7\pos(54,144)}SOURCE · AP, 7 DEC
+Dialogue: 1,0:00:20.01,0:00:21.86,Fx,,0,0,0,,{\fad(250,250)}{\an7\pos(0,0)\bord0\shad0\1c&H000000&\1a&H40&\p1}m 0 0 l 1080 0 1080 1920 0 1920{\p0}
+Dialogue: 2,0:00:20.01,0:00:21.86,Title,,0,0,0,,{\fad(300,250)\an5\pos(540,768)}{\fs69\1c&H008AD5FF}PART 3\N{\fs95\1c&HFFFFFF&}The visit
+Dialogue: 1,0:00:45.62,0:00:47.47,Fx,,0,0,0,,{\fad(250,250)}{\an7\pos(0,0)\bord0\shad0\1c&H000000&\1a&H40&\p1}m 0 0 l 1080 0 1080 1920 0 1920{\p0}
+Dialogue: 2,0:00:45.62,0:00:47.47,Title,,0,0,0,,{\fad(300,250)\an5\pos(540,768)}{\fs69\1c&H008AD5FF}PART 4\N{\fs95\1c&HFFFFFF&}The hunt
+Dialogue: 1,0:00:54.66,0:00:57.35,Fx,,0,0,0,,{\fad(300,300)}{\an7\pos(0,0)\bord0\shad0\1c&H000000&\1a&H80&\p1}m 0 0 l 1080 0 1080 1920 0 1920{\p0}
+Dialogue: 2,0:00:54.66,0:00:57.35,Title,,0,0,0,,{\fad(300,300)\an5\pos(540,768)\t(0,600,\fscx100\fscy100)\fscx92\fscy92}{\fs136}MOST WANTED\N{\fs69\1c&H008AD5FF}Belgium and Europe
+Dialogue: 1,0:00:57.75,0:00:59.60,Fx,,0,0,0,,{\fad(250,250)}{\an7\pos(0,0)\bord0\shad0\1c&H000000&\1a&H40&\p1}m 0 0 l 1080 0 1080 1920 0 1920{\p0}
+Dialogue: 2,0:00:57.75,0:00:59.60,Title,,0,0,0,,{\fad(300,250)\an5\pos(540,768)}{\fs69\1c&H008AD5FF}PART 5\N{\fs95\1c&HFFFFFF&}The question
+Dialogue: 3,0:00:00.25,0:00:03.11,Cap,,0,0,0,,A convicted murderer\Njust walked out of prison.
+Dialogue: 3,0:00:03.15,0:00:03.73,Cap,,0,0,0,,No tunnel.
+Dialogue: 3,0:00:03.77,0:00:04.35,Cap,,0,0,0,,No weapon.
+Dialogue: 3,0:00:04.39,0:00:06.33,Cap,,0,0,0,,She wore her daughter's\Nclothes.
+Dialogue: 3,0:00:07.47,0:00:07.68,Cap,,0,0,0,,Wait.
+Dialogue: 3,0:00:07.72,0:00:08.92,Cap,,0,0,0,,How does that even work?
+Dialogue: 3,0:00:11.46,0:00:13.81,Cap,,0,0,0,,She's forty-four, a\Nformer psychiatrist.
+Dialogue: 3,0:00:13.85,0:00:15.85,Cap,,0,0,0,,In March, a court\Nconvicted her of
+Dialogue: 3,0:00:15.89,0:00:18.59,Cap,,0,0,0,,murdering her then\Nhusband in twenty nineteen.
+Dialogue: 3,0:00:18.63,0:00:19.37,Cap,,0,0,0,,Thirty years.
+Dialogue: 3,0:00:21.91,0:00:24.81,Cap,,0,0,0,,Her boyfriend and two\Ndaughters came to visit on Sunday.
+Dialogue: 3,0:00:24.85,0:00:26.07,Cap,,0,0,0,,They got a private room.
+Dialogue: 3,0:00:26.81,0:00:30.03,Cap,,0,0,0,,In there, she swapped\Nclothes with her fifteen-year-old.
+Dialogue: 3,0:00:30.07,0:00:31.37,Cap,,0,0,0,,The girl stayed behind.
+Dialogue: 3,0:00:31.41,0:00:32.30,Cap,,0,0,0,,Her mother left.
+Dialogue: 3,0:00:33.04,0:00:35.86,Cap,,0,0,0,,Meticulously planned, a\Nprison spokesperson said.
+Dialogue: 3,0:00:35.90,0:00:37.55,Cap,,0,0,0,,The two look very much\Nalike.
+Dialogue: 3,0:00:37.59,0:00:39.95,Cap,,0,0,0,,By the time staff\Nnoticed the change, the
+Dialogue: 3,0:00:39.99,0:00:41.53,Cap,,0,0,0,,exit door was already\Nopen.
+Dialogue: 3,0:00:42.27,0:00:44.98,Cap,,0,0,0,,Police say she left with\Nher boyfriend and her other daughter.
+Dialogue: 3,0:00:47.52,0:00:50.21,Cap,,0,0,0,,Ninety minutes later,\Npolice found the getaway
+Dialogue: 3,0:00:50.25,0:00:52.47,Cap,,0,0,0,,car in Couvin, near the\NFrench border.
+Dialogue: 3,0:00:52.51,0:00:53.77,Cap,,0,0,0,,She wasn't in custody.
+Dialogue: 3,0:00:54.51,0:00:57.11,Cap,,0,0,0,,She's now on Belgium's\Nand Europe's most wanted lists.
+Dialogue: 3,0:00:59.65,0:01:00.87,Cap,,0,0,0,,Here's the awkward part.
+Dialogue: 3,0:01:00.91,0:01:03.81,Cap,,0,0,0,,This is a high-tech\Nprison, opened in twenty twenty-two.
+Dialogue: 3,0:01:04.55,0:01:05.77,Cap,,0,0,0,,A union leader says more\Nhuman control could've stopped it.
+Dialogue: 3,0:01:05.81,0:01:06.68,Cap,,0,0,0,,Unions call the prison\Nunderstaffed and too
+Dialogue: 3,0:01:06.72,0:01:07.15,Cap,,0,0,0,,reliant on technology.
+Dialogue: 3,0:01:07.89,0:01:09.17,Cap,,0,0,0,,It's not the first time.
+Dialogue: 3,0:01:09.21,0:01:11.75,Cap,,0,0,0,,In November, another\Nprisoner got out of Haren.
+Dialogue: 3,0:01:11.79,0:01:13.62,Cap,,0,0,0,,He was caught in central\NBrussels.
+Dialogue: 3,0:01:14.36,0:01:16.52,Cap,,0,0,0,,The prison says a\Nsecurity review is under
+Dialogue: 3,0:01:16.56,0:01:18.71,Cap,,0,0,0,,way, and a criminal\Ninvestigation is open.
+Dialogue: 3,0:01:19.45,0:01:20.95,Cap,,0,0,0,,Would you have spotted\Nthe swap?
+Dialogue: 3,0:01:20.99,0:01:21.62,Cap,,0,0,0,,Tell me below.
+Dialogue: 3,0:01:21.66,0:01:22.53,Cap,,0,0,0,,Check your sources.
+Dialogue: 3,0:01:22.57,0:01:23.68,Cap,,0,0,0,,See you in the next one.

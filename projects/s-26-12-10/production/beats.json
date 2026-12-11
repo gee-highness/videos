@@ -1,0 +1,109 @@
+{
+ "10": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v10.wav",
+  "at": 0.25,
+  "beats": {}
+ },
+ "11": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v11.wav",
+  "at": 0.25,
+  "beats": {
+   "midnight": 5.28
+  }
+ },
+ "12": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v12.wav",
+  "at": 0.25,
+  "beats": {
+   "troops": 2.54
+  }
+ },
+ "13": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v13.wav",
+  "at": 0.25,
+  "beats": {
+   "Saudi": 3,
+   "tanker": 4.55
+  }
+ },
+ "14": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v14.wav",
+  "at": 0.25,
+  "beats": {
+   "ninety dollars": 0.9
+  }
+ },
+ "15": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v15.wav",
+  "at": 0.25,
+  "beats": {
+   "Fed": 0.5
+  }
+ },
+ "01": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v01.wav",
+  "at": 0.25,
+  "beats": {
+   "billions": 0.5,
+   "China": 2.87
+  }
+ },
+ "02": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v02.wav",
+  "at": 0.25,
+  "beats": {
+   "Prosecutors": 0.5,
+   "Sam Shao": 4.33
+  }
+ },
+ "03": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v03.wav",
+  "at": 0.25,
+  "beats": {
+   "never worked": 1.91
+  }
+ },
+ "04": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v04.wav",
+  "at": 0.25,
+  "beats": {
+   "twelve hours": 1.15
+  }
+ },
+ "05": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v05.wav",
+  "at": 0.25,
+  "beats": {
+   "two hundred and fifty times": 2.16,
+   "isn't charged": 5.19
+  }
+ },
+ "06": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v06.wav",
+  "at": 0.25,
+  "beats": {}
+ },
+ "07": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v07.wav",
+  "at": 0.25,
+  "beats": {
+   "Anthropic": 0.79,
+   "six weeks": 3.71
+  }
+ },
+ "08": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v08.wav",
+  "at": 0.25,
+  "beats": {
+   "law": 1.02
+  }
+ },
+ "09": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-10\\.work\\v09.wav",
+  "at": 0.25,
+  "beats": {
+   "Eisenkot": 2.45,
+   "Netanyahu": 4.25
+  }
+ }
+}

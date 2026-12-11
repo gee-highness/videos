@@ -11,13 +11,17 @@ from mathutils import Vector, Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import project
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import optimize
 P, args = project.load(sys.argv)
 PROJ, kit, helpers, SHOTS, engine_name, CAMERA, ACTION = P.path, P.kit, P.helpers, P.SHOTS, P.engine_name, P.CAMERA, P.ACTION
 
 DRAWINGS = 12.5
-PROFILE = {"check": (360, 640, 8), "draft": (360, 640, 8), "final": (720, 1280, 16)}
+PROFILE = {"check": (360, 640, 8), "draft": (360, 640, 6), "final": (720, 1280, 8)}       # 8 samples looks like 16 on a phone
+if P.landscape:                                              # long videos: 16:9, drawn at 1280x720 and finished at 1920x1080
+    PROFILE = {k: (h, w, s) for k, (w, h, s) in PROFILE.items()}
 # bloom and vignette in RGB; no grain (it bloats the file)
-GRADE = ("scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,format=gbrp,split[a][b];"
+GRADE = ("scale=" + ("1920:1080" if P.landscape else "1080:1920") + ":flags=lanczos,unsharp=5:5:0.5,format=gbrp,split[a][b];"
          "[b]lutrgb=r='max(val-170,0)':g='max(val-170,0)':b='max(val-170,0)',gblur=sigma=22[g];"
          "[a][g]blend=all_mode=screen,vignette=PI/6,format=yuv420p")
 
@@ -79,6 +83,7 @@ def animate(shot):
     for key, value in (("volumetric_tile_size", "8"), ("volumetric_samples", 48), ("shadow_ray_count", 1), ("shadow_step_count", 6), ("fast_gi_ray_count", 2)):
         try: setattr(sc.eevee, key, value)
         except Exception: pass
+    if sc.get("standard_view"): sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"   # brand colours stay true
     sc.render.use_motion_blur = False        # drawings held for two frames stay crisp
     sc.render.use_overwrite = True
     sc.render.image_settings.file_format = "PNG"
@@ -93,6 +98,9 @@ def animate(shot):
     focal = cam.data.lens
     move = CAMERA.get(shot, {})
     action = ACTION.get(shot)
+
+    if mode != "check":                      # game and VFX tricks: batching, level of detail, texture budget (lib/optimize.py)
+        print("OPTIMIZE", optimize.prepare(sc, action, seconds), flush=True)
 
     previous_state = previous_file = None
     rendered = held = 0

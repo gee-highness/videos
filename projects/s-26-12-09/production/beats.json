@@ -1,0 +1,104 @@
+{
+ "10": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v10.wav",
+  "at": 0.25,
+  "beats": {
+   "YouTube": 0.5,
+   "Meta": 0.92,
+   "unregulated corners": 3.32
+  }
+ },
+ "11": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v11.wav",
+  "at": 0.25,
+  "beats": {}
+ },
+ "12": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v12.wav",
+  "at": 0.25,
+  "beats": {
+   "move the problem": 1.65,
+   "Tell me below": 2.88,
+   "See you": 5.22
+  }
+ },
+ "01": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v01.wav",
+  "at": 0.25,
+  "beats": {
+   "under-sixteens": 2.34,
+   "May": 4.41
+  }
+ },
+ "02": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v02.wav",
+  "at": 0.25,
+  "beats": {}
+ },
+ "03": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v03.wav",
+  "at": 0.25,
+  "beats": {
+   "YouTube": 0.5,
+   "TikTok": 0.9,
+   "Snapchat": 1.71,
+   "Instagram": 2.7,
+   "Facebook": 3.34,
+   "X": 4.09,
+   "Reddit": 4.95,
+   "Twitch": 5.48
+  }
+ },
+ "04": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v04.wav",
+  "at": 0.25,
+  "beats": {
+   "Ofcom": 1.55,
+   "hundreds": 5.05
+  }
+ },
+ "05": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v05.wav",
+  "at": 0.25,
+  "beats": {
+   "WhatsApp": 2.01,
+   "Spotify": 3.69,
+   "school tools": 4.55,
+   "YouTube Kids": 5.81
+  }
+ },
+ "06": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v06.wav",
+  "at": 0.25,
+  "beats": {
+   "your age": 1.07,
+   "photo ID": 2.55,
+   "bank records": 3.13,
+   "digital ID": 3.94,
+   "face scan": 4.92
+  }
+ },
+ "07": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v07.wav",
+  "at": 0.25,
+  "beats": {
+   "eighteen million": 2.06,
+   "ten percent": 3.36
+  }
+ },
+ "08": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v08.wav",
+  "at": 0.25,
+  "beats": {
+   "tech companies": 4.41
+  }
+ },
+ "09": {
+  "voice": "D:\\Code\\videos\\projects\\s-26-12-09\\.work\\v09.wav",
+  "at": 0.25,
+  "beats": {
+   "Australia": 1.44,
+   "age checks": 3.22
+  }
+ }
+}

@@ -13,6 +13,7 @@ function lint(v, opts = {}) {
   const research = opts.research !== undefined ? opts.research : readJSON(path.join(P, 'research.json'), null);
   const factIds = research ? new Set((research.facts || []).map((f) => f.id)) : null;
   const quotes = research ? (research.quotes || []).map((q) => q.text) : null;
+  require('../../essay/treatment.cjs').problems(v.shots.map((s) => { const m = s.clip ? { kind: 'clip' } : s.shot ? { kind: 'shot' } : null; if (m) { const t = String(s.clip || s.shot), c = t.split('|'); m.credit = (c[1] || '').trim(); const r = /([\d:.]+)-([\d:.]+)/.exec(c[0]); if (r && m.kind === 'clip') { const tc = (x) => x.includes(':') ? x.split(':').reduce((a, q) => a * 60 + +q, 0) : +x; m.seconds = tc(r[2]) - tc(r[1]); } } return { id: s.id, desc: s.desc, seconds: s.duration, host: !!s.host, media: m || undefined }; }), v.meta).forEach((x) => add('WARN', x.split(':')[0], x.slice(x.indexOf(':') + 2)));
   // ----- length
   const limit = parseFloat(v.meta.limit) || (long ? cfg.long.max : cfg.shortLimit);
   if (long) { if (v.metrics.seconds < cfg.long.min) add('FAIL', 'LENGTH', `${mmss(v.metrics.seconds)} is under the 10 minute floor (${v.metrics.words} words; a 15 minute video needs about ${Math.round(cfg.long.target / 60 * cfg.wpm)})`);

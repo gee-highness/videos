@@ -1,0 +1,10 @@
+media/
+audio/*.wav
+audio/*.mp3
+audio/*.ass
+*.blend1
+# anything showing the owner's own likeness stays off this public repo
+blend/studio.blend
+blend/*-me.blend
+out/half.mp4
+out/*-me.*

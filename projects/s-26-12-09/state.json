@@ -1,0 +1,14 @@
+{
+  "id": "s-26-12-09",
+  "stage": "checked",
+  "history": [
+    {
+      "stage": "checked",
+      "ok": true,
+      "when": "2026-12-08T19:14:50.103Z",
+      "note": ""
+    }
+  ],
+  "blockers": [],
+  "next": "Make the voices (traj voice plan), then ingest them."
+}

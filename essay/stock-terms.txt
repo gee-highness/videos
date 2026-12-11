@@ -1,0 +1,105 @@
+# standing B-roll vocabulary: one search term per line (essay/stock.cjs seed)
+# people and media
+camera
+audience
+crowd
+interview
+microphone
+podcast
+newsroom
+journalist
+press conference
+vlogger
+selfie
+# screens and tech
+smartphone
+social media
+typing
+laptop
+computer code
+data center
+server
+circuit board
+microchip
+artificial intelligence
+robot
+cyber security
+hacker
+drone
+satellite
+video call
+# money and economy
+stock market
+money
+bank
+inflation
+shopping
+price
+factory
+container ship
+port
+oil
+gas station
+tanker
+fuel
+# politics and law
+government
+capitol
+courtroom
+judge
+gavel
+flag
+protest
+voting
+police
+border
+airport
+airplane
+# world and conflict
+city aerial
+skyscraper
+night city
+map
+soldier
+military
+explosion
+smoke
+ship at sea
+desert
+# health and science
+hospital
+doctor
+laboratory
+microscope
+virus
+vaccine
+medicine
+space
+rocket
+earth
+telescope
+# climate and nature
+heatwave
+storm
+flood
+wildfire
+solar panels
+wind turbine
+# sport and culture
+football
+stadium
+boxing
+cinema
+red carpet
+concert
+theater
+music
+# society
+school
+children
+family
+street
+subway
+traffic
+construction
+water

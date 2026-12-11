@@ -1,0 +1,20 @@
+{
+  "id": "l-26-12-13",
+  "stage": "picked",
+  "history": [
+    {
+      "stage": "picked",
+      "ok": true,
+      "when": "2026-12-09T13:38:49.576Z",
+      "note": "long"
+    },
+    {
+      "stage": "checked",
+      "ok": false,
+      "when": "2026-12-09T14:24:07.275Z",
+      "note": ""
+    }
+  ],
+  "blockers": [],
+  "next": "Research: fill research.json (traj research init, traj research check)."
+}

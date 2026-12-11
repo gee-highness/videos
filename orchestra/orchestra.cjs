@@ -5,6 +5,7 @@
    Every mood is composed, not looped: an intro, a theme, an answer, a fuller second half, a cadence into the next cue.
    Moods: see MOODS. Orchestral hits for sfx: see HITS (anything else falls back to the synth sounds in essay/score.cjs). */
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+let emotions = { resolve: () => null }; try { emotions = require('../traj/script/moods.cjs'); } catch {}
 const SR = 44100, DIR = path.join(__dirname, 'samples');
 const available = () => fs.existsSync(DIR) && fs.readdirSync(DIR).length > 20;
 
@@ -107,7 +108,7 @@ function extended(s, need) {
 
 // ---------------------------------------------------------------- the stage
 class Stage {
-  constructor(dur) { this.n = Math.ceil((dur + 6) * SR); this.dry = [new Float32Array(this.n), new Float32Array(this.n)]; this.send = [new Float32Array(this.n), new Float32Array(this.n)]; }
+  constructor(dur) { this.level = 0.5; this.n = Math.ceil((dur + 6) * SR); this.dry = [new Float32Array(this.n), new Float32Array(this.n)]; this.send = [new Float32Array(this.n), new Float32Array(this.n)]; }
   // one note: instrument, MIDI pitch, start (s), length (s), velocity 0..1
   note(name, midi, t, dur, vel = 0.6) {
     if (t < 0 || !isFinite(t)) return; const I = INST[name], s = pick(name, midi, vel);
@@ -116,7 +117,7 @@ class Stage {
     const need = Math.ceil(len * SR * rate) + 8, w = I.sus ? extended(s, need) : wav(s);
     const i0 = Math.round(t * SR), m = Math.min(Math.round(len * SR), this.n - i0, Math.floor((w.n - 2) / rate));
     const att = I.sus ? I.att * (1.4 - 0.8 * vel) : 0.002, rs = I.sus ? Math.round(dur * SR) : Math.round((len - 0.25) * SR);
-    const amp = I.gain * (0.3 + 0.7 * vel), th = ((I.pan + 1) * Math.PI) / 4, gl = Math.cos(th) * Math.SQRT2, gr = Math.sin(th) * Math.SQRT2, wet = 0.32 * (I.wet || 1);
+    const amp = I.gain * (0.3 + 0.7 * vel) * (0.6 + 0.8 * this.level), th = ((I.pan + 1) * Math.PI) / 4, gl = Math.cos(th) * Math.SQRT2, gr = Math.sin(th) * Math.SQRT2, wet = 0.32 * (I.wet || 1);
     for (let i = 0; i < m; i++) {
       const p = i * rate, j = p | 0, f = p - j;
       let l = w.L[j] + (w.L[j + 1] - w.L[j]) * f, r = w.R[j] + (w.R[j + 1] - w.R[j]) * f;
@@ -253,6 +254,92 @@ const MOODS = {
     melody(c, 'clStac', 65, 77, 0.5, [[0.5, 0.5, 0.5, 0.5, 1, 1], [1, 0.5, 0.5, 2]], 5, 4);
     c.each((t, ch, i) => { if (i % 4 === 3) c.st.note('glock', near(ch.root, 84), t + 3.5 * c.beat, 0.5, 0.45); });
   } },
+  // ---- the emotion palette (docs/MUSIC_PLAN.md section 2) ----
+  // creeping fear: low strings on a held root, tuba and soft timpani every two bars, a high tremolo cluster that grows
+  dread: { bpm: 54, key: 6, mode: 'minor', prog: ['1', '7', '2:harm', '1', '6', '1', '5:harm', '1'], play(c) {
+    pad(c, ['vc', 'vla'], 0.3, 0.55, [[43, 55], [50, 62]]); bass(c, 'cb', 0.5);
+    c.each((t, ch, i) => { if (i % 2 === 0) { c.st.note('tuba', ch.root + 24 + (ch.root + 24 < 30 ? 12 : 0), t, c.bar * 2, 0.3 + 0.25 * c.lvl(t)); c.st.note('timp', ch.root + 36, t, 1.5, 0.3); }
+      if (i >= 2) { const hi = 80 + (ch.root % 12 > 6 ? -12 : 0); c.st.chord('vlnTrem', [near(ch.root, hi), near(ch.root + 1, hi + 1)], t, c.bar, 0.12 + 0.4 * c.lvl(t)); }
+      if (i >= 3 && i % 3 === 0) c.st.note('bsnStac', near(ch.pcs[1], 48), t + 2 * c.beat, 0.6, 0.35); });
+  } },
+  // something is off, not yet frightening: sparse, irregular harp, a low clarinet with long rests, a soft high shimmer
+  unease: { bpm: 62, key: 1, mode: 'minor', prog: ['1', '1', '6', '1', '4', '1', '7', '1'], play(c) {
+    bass(c, 'cb', 0.2);
+    c.each((t, ch, i) => { const n = 1 + Math.floor(rnd() * 3); for (let k = 0; k < n; k++) c.st.note('harp', near(choose(ch.pcs), 62 + Math.floor(rnd() * 14)), t + rnd() * c.bar * 0.9, 2, 0.22 + 0.1 * rnd());
+      if (i >= 2) c.st.chord('vlnTrem', [near(ch.root, 86)], t, c.bar, 0.08 + 0.15 * c.lvl(t)); });
+    melody(c, 'cl', 50, 64, 0.3, [[3, 1, 4], [2, 2, 4]], 1, 1);
+  } },
+  // a crisis, a deadline: driving spiccato eighths, pizzicato quarters, timpani on 1 and 3, brass stabs on the off-beats
+  urgency: { bpm: 132, key: 4, mode: 'minor', prog: ['1', '1', '6', '7', '1', '1', '4', '5:harm'], play(c) {
+    c.each((t, ch, i) => { const r = ch.root + 36;
+      for (let k = 0; k < 8; k++) c.st.note(k % 2 ? 'vlaSpic' : 'vcSpic', k % 4 === 2 ? r + 7 : r + (k % 2 ? 12 : 0), t + k * c.beat / 2, c.beat / 2, 0.35 + 0.3 * c.lvl(t) + 0.1 * (k % 4 === 0));
+      for (let k = 0; k < 4; k++) c.st.note('cbPizz', r - 12 + (k === 2 ? 7 : 0), t + k * c.beat, c.beat, 0.7);
+      c.st.note('timp', r, t, 1, 0.5); c.st.note('timp', r, t + 2 * c.beat, 1, 0.45);
+      if (i >= 1) { [1.5, 3.5].forEach((b) => { c.st.chord('hnStac', voice(ch, null, [[55, 64], [60, 69]]), t + b * c.beat, c.beat / 2, 0.55); }); c.st.note('tptStac', near(ch.pcs[2], 72), t + 2.5 * c.beat, c.beat / 2, 0.5); } });
+    melody(c, 'clStac', 62, 76, 0.5, [[0.5, 0.5, 1, 0.5, 0.5, 1], [0.5, 0.5, 1, 2]], 2);
+  } },
+  // scale and wonder: a wide string pad, a slow horn chorale, trombones from bar 4, slow harp, timpani swells, a long trumpet line
+  awe: { bpm: 60, key: 2, mode: 'lydian', prog: ['1', '2', '5', '1', '4', '2', '6', '1'], play(c) {
+    pad(c, ['vc', 'vla', 'vln2', 'vln'], 0.3, 0.7, [[38, 52], [50, 64], [62, 74], [69, 83]], true); bass(c, 'cb', 0.5);
+    c.each((t, ch, i) => { c.st.chord('hn', voice(ch, null, [[48, 58], [55, 65], [60, 69]]), t, c.bar, 0.35 + 0.25 * c.lvl(t));
+      if (i >= 4) c.st.chord('tbn', [ch.root + 36, near(ch.pcs[2], 55)], t, c.bar, 0.3 + 0.25 * c.lvl(t));
+      c.st.note('harp', near(ch.pcs[(i * 2) % 3], 69 + (i % 3) * 3), t + 2 * c.beat, 3, 0.3);
+      if (i % 4 === 3) for (let k = 0; k < 14; k++) c.st.note('timp', ch.root + 36, t + c.bar - 1.8 + k * 0.13, 0.5, 0.15 + k * 0.045); });
+    melody(c, 'tpt', 66, 81, 0.4, [[4, 4], [3, 1, 4]], 4);
+  } },
+  // things could go well: rising harp arpeggios, a warm pad, a climbing flute, a horn answer, glockenspiel sparkle
+  hope: { bpm: 76, key: 7, mode: 'major', prog: ['1', '5', '6', '4', '1', '5', '4', '5'], play(c) {
+    pad(c, ['vc', 'vla', 'vln2'], 0.28, 0.5); bass(c, 'cb', 0.28);
+    c.each((t, ch, i) => { const v = voice(ch, null, [[55, 67], [62, 72], [67, 79], [71, 84]]); for (let k = 0; k < 8; k++) c.st.note('harp', v[[0, 1, 2, 3, 1, 2, 3, 3][k]] + (k > 4 ? 12 : 0), t + k * c.beat / 2, c.beat, 0.28 + 0.08 * (k === 0));
+      if (i % 4 === 3) [0, 1, 2].forEach((k) => c.st.note('glock', near(ch.pcs[k], 88 + k * 2), t + (2 + k * 0.5) * c.beat, 0.6, 0.32)); });
+    melody(c, 'fl', 74, 88, 0.45, [[2, 1, 1, 4], [1, 1, 2, 4]], 1);
+    c.each((t, ch, i) => { if (i >= 6) c.st.chord('hn', voice(ch, null, [[53, 62], [57, 67]]), t, c.bar, 0.3); });
+  } },
+  // how we got here, old film: a solo oboe over low strings, a bassoon counter-line, one harp note a bar, no percussion
+  history: { bpm: 58, key: 9, mode: 'dorian', prog: ['1', '4', '1', '5', '1', '7', '4', '1'], play(c) {
+    pad(c, ['vc', 'vla'], 0.2, 0.35, [[43, 57], [53, 65]]); bass(c, 'cb', 0.2);
+    c.each((t, ch, i) => c.st.note('harp', near(ch.root, 57), t, 3, 0.3));
+    melody(c, 'ob', 62, 76, 0.45, [[2, 1, 1, 4], [3, 1, 2, 2]], 1);
+    melody(c, 'bsn', 45, 57, 0.35, [[4, 4], [2, 2, 4]], 3, 1);
+  } },
+  // thinking and numbers: a pizzicato pulse and arpeggio in eighths, glockenspiel accents, harp, light staccato flute. Clear, forward, never emotional.
+  data: { bpm: 104, key: 2, mode: 'dorian', prog: ['1', '1', '4', '5', '1', '7', '4', '5'], play(c) {
+    c.each((t, ch, i) => { const r = ch.root + 36, v = voice(ch, null, [[62, 72], [67, 77], [71, 81]]);
+      for (let k = 0; k < 8; k++) { c.st.note('cbPizz', k % 4 === 2 ? r + 7 : r, t + k * c.beat / 2, c.beat / 2, 0.5); c.st.note('vlnPizz', v[[0, 1, 2, 1, 0, 1, 2, 1][k]], t + k * c.beat / 2 + 0.01, c.beat / 2, 0.36); }
+      if (i % 2 === 0) c.st.note('glock', near(ch.pcs[2], 91), t, 0.6, 0.35); c.st.note('harp', near(ch.pcs[1], 69), t + 1.5 * c.beat, 2, 0.28); });
+    melody(c, 'flStac', 76, 88, 0.35, [[0.5, 0.5, 0.5, 0.5, 1, 1], [1, 0.5, 0.5, 2]], 2, 1);
+  } },
+  // the channel's signature, "now we are speculating": no pulse, a floating pad, slow rising harp, glockenspiel twinkles, a high shimmer, a flute with rests
+  speculation: { bpm: 60, key: 5, mode: 'lydian', prog: ['1', '2', '1', '5', '1', '2', '6', '1'], play(c) {
+    pad(c, ['vla', 'vln2', 'vln'], 0.22, 0.4, [[57, 67], [64, 74], [69, 81]]);
+    c.each((t, ch, i) => { c.st.note('cb', ch.root + 24 + (ch.root + 24 < 28 ? 12 : 0), t, c.bar, 0.2);
+      const v = voice(ch, null, [[62, 74], [66, 79], [71, 84]]); [0, 1, 2].forEach((k) => c.st.note('harp', v[k] + 12 * (i % 2), t + k * c.beat * 1.2, 3, 0.25));
+      if (i >= 1) c.st.chord('vlnTrem', [near(ch.pcs[2], 90)], t, c.bar, 0.08 + 0.18 * c.lvl(t));
+      if (rnd() < 0.6) c.st.note('glock', near(choose(ch.pcs), 90 + Math.floor(rnd() * 6)), t + rnd() * c.bar * 0.9, 0.8, 0.25); });
+    melody(c, 'fl', 72, 86, 0.32, [[3, 1, 4], [2, 2, 4]], 2, 1);
+  } },
+  // the turn, the surprising fact: strings climbing under a swelling brass chorale, a trumpet melody, cymbal swell and timpani roll
+  reveal: { bpm: 84, key: 0, mode: 'major', prog: ['1', '5', '6', '4', '1', '4', '5', '1'], play(c) {
+    pad(c, ['vc', 'vla', 'vln2', 'vln'], 0.35, 0.8, [[43, 57], [55, 67], [62, 76], [69, 84]], true); bass(c, 'cb', 0.5);
+    c.each((t, ch, i) => { c.st.chord('hn', voice(ch, null, [[53, 62], [60, 69]]), t, c.bar, 0.3 + 0.35 * c.lvl(t)); c.st.note('tbn', ch.root + 36, t, c.bar, 0.25 + 0.3 * c.lvl(t));
+      if (i % 4 === 0) { c.st.note('crash', null, t, 3, 0.55); c.st.note('timp', ch.root + 36, t, 2, 0.6); }
+      if (i % 4 === 3) { c.st.note('swell', null, t + c.bar - 3.2, 4, 0.45); for (let k = 0; k < 12; k++) c.st.note('timp', ch.root + 36, t + c.bar - 1.5 + k * 0.125, 0.5, 0.18 + k * 0.05); } });
+    melody(c, 'tpt', 64, 79, 0.55, [[1.5, 0.5, 1, 1, 2, 2], [0.75, 0.25, 1, 2, 4]], 2);
+  } },
+  // calm confidence, the conclusion: a warm string chorale, a horn melody, a cello counter-melody, soft timpani at each phrase start
+  resolve: { bpm: 72, key: 10, mode: 'major', prog: ['1', '4', '5', '1', '6', '4', '5', '1'], play(c) {
+    pad(c, ['vc', 'vla', 'vln2'], 0.3, 0.55); bass(c, 'cb', 0.3);
+    c.each((t, ch, i) => { if (i % 4 === 0) c.st.note('timp', ch.root + 36, t, 2, 0.3); });
+    melody(c, 'hn', 57, 72, 0.5, [[2, 1, 1, 4], [3, 1, 2, 2]], 0);
+    melody(c, 'vc', 45, 60, 0.4, [[4, 4], [2, 2, 4]], 2, 1);
+  } },
+  // absurd, "of course they did": a dry walking pizzicato bass, staccato bassoon on the off-beats, a clarinet answer, one triangle tick a bar
+  irony: { bpm: 100, key: 7, mode: 'minor', prog: ['1', '1', '4', '5:harm', '1', '6', '4', '5:harm'], play(c) {
+    c.each((t, ch, i) => { const r = ch.root + 36; [0, 1, 2, 3].forEach((k) => c.st.note('cbPizz', k % 2 ? r + 7 : r + (k === 2 ? 12 : 0), t + k * c.beat, c.beat, 0.55));
+      const v = voice(ch, null, [[60, 69], [64, 72]]); [1.5, 3.5].forEach((b) => c.st.chord('vlaPizz', v, t + b * c.beat, c.beat / 2, 0.4)); c.st.note('tri', null, t + 3 * c.beat, 0.4, 0.22); });
+    melody(c, 'bsnStac', 46, 62, 0.5, [[0.5, 0.5, 1, 0.5, 0.5, 1], [1, 1, 0.5, 0.5, 1]], 1);
+    melody(c, 'clStac', 65, 77, 0.45, [[0.5, 1, 0.5, 2], [1, 1, 2]], 5, 1);
+  } },
   none: { bpm: 60, key: 0, mode: 'major', prog: ['1'], play() {} },
 };
 // sustained strings: smooth voice leading, a phrase-long swell when swell is set
@@ -313,7 +400,9 @@ function score(file, dur, cues, sfx = [], opts = {}) {
   seed = opts.seed ?? 11;
   const st = new Stage(dur), list = [...cues].sort((a, b) => a[0] - b[0]);
   for (let c = 0; c < list.length; c++) {
-    const [a, mood] = list[c], b = c + 1 < list.length ? list[c + 1][0] : dur, M = MOODS[mood];
+    let [a, mood, level] = list[c]; const b = c + 1 < list.length ? list[c + 1][0] : dur;
+    const alias = emotions.resolve(mood); if (alias) { mood = alias.mood; level = level ?? alias.level ?? undefined; }      // `fear`, `grief`, `forecast`... (docs/MUSIC_PLAN.md section 3)
+    st.level = level ?? 0.5; const M = MOODS[mood];
     if (!M) throw new Error(`unknown music mood "${mood}" (moods: ${Object.keys(MOODS).join(', ')})`);
     if (mood === 'none' || b - a < 1) continue;
     const beat = 60 / M.bpm, beats = 4, bar = beat * beats, key = opts.key ?? M.key;
@@ -326,6 +415,7 @@ function score(file, dur, cues, sfx = [], opts = {}) {
     // the cue's own length decides the shape: a single bar is just the bed; two bars already carry the mood's rhythm
     if (bars < 2) { pad(ctx, ['vc', 'vla', 'vln2'], 0.25, 0.35); bass(ctx, 'cb', 0.25); } else M.play(ctx);
   }
+  st.level = 0.5;
   for (const [at, name, vol = 1] of sfx) if (HITS[name]) HITS[name](st, at, vol);
   // hall: dry stage + convolution reverb (ffmpeg afir), then loudness to about -20 LUFS, limiter
   const tmp = file + '.parts'; fs.mkdirSync(tmp, { recursive: true });

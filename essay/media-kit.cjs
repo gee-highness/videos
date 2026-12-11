@@ -18,7 +18,7 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), [id, sub, arg] = process.argv.slice(2);
 if (!id) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); process.exit(1); }
-const P = path.join(ROOT, 'projects', id), briefFile = path.join(P, 'media-brief.json');
+const P = ((r,i)=>{const a=require('path').join(r,'projects',i);return require('fs').existsSync(a)?a:require('path').join(r,'projects','test',i)})(ROOT, id), briefFile = path.join(P, 'media-brief.json');
 const sleep = (ms) => execFileSync('sleep', [String(ms / 1000)]);
 
 function ingest(dir) {
@@ -41,6 +41,8 @@ function ingest(dir) {
   const thumbs = vids.map((f, i) => { const t = path.join(rv, `v${i}.jpg`), p = probe(f); try { execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(Math.max(0.5, (p.d || 3) / 3)), '-i', f, '-frames:v', '1', t]); } catch {} return t; }).filter((t) => fs.existsSync(t));
   for (let k = 0; k < thumbs.length; k += 20) sheet(thumbs.slice(k, k + 20), path.join(rv, `videos-${k / 20 + 1}.jpg`), 5, (f) => f);
   console.log(`${imgs.length} images, ${vids.length} videos: ${path.join(P, 'media-review.md')} and contact sheets in ${rv}. Look at the sheets before choosing.`);
+  // owner rule (9 Dec 2026): every clip we collect is saved in the reusable library (assets/stock) for later videos
+  try { execFileSync(process.execPath, [path.join(__dirname, 'stock.cjs'), 'harvest', id], { stdio: 'inherit' }); } catch (e) { console.log('library harvest failed: ' + e.message); }
 }
 
 function build() {

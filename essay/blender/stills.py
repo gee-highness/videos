@@ -9,6 +9,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import project
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import optimize
 P, args = project.load(sys.argv)
 PROJ, kit, helpers, SHOTS, engine_name = P.path, P.kit, P.helpers, P.SHOTS, P.engine_name
 mode, only = args[0], set(args[1:])
@@ -60,6 +62,9 @@ for n, (shot, build) in enumerate(SHOTS.items()):
         for key, value in (("volumetric_tile_size", "8"), ("volumetric_samples", 64), ("shadow_ray_count", 2), ("shadow_step_count", 8), ("fast_gi_ray_count", 2)):
             try: setattr(sc.eevee, key, value)
             except Exception: pass
+        if sc.get("standard_view"): sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"   # brand colours stay true
+        if not final:                                    # drafts: texture budget and level of detail make them 2-4x faster
+            optimize.settings(sc); optimize.lod(sc); optimize.slim_textures()
         sc.render.use_motion_blur = False
         sc.frame_set(1)
         png = os.path.join(bpy.app.tempdir, shot + ".png")

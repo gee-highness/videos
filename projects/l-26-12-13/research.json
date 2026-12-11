@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "l-26-12-13",
+  "topic": "Weekly round-up 5-11 Dec 2026. Story 1 filled so far: Nvidia, Megaspeed and the chip-smuggling case (full notes in research-nvidia.md); other stories still to add.",
+  "retrieved": "2026-12-09",
+  "sources": [
+    {"key": "IND1", "title": "Indictment, United States v. Liaw, Chang and Sun, 26 Cr. 100 (ER), Doc. 2", "outlet": "US District Court SDNY (via Justice Department)", "url": "justice.gov (PDF saved locally)", "date": "2026-03-17", "tier": 1, "archive_url": "", "retrieved": "2026-12-09", "paywalled": false},
+    {"key": "IND2", "title": "Sealed superseding indictment S2 26 Cr. 100 (ER), adds Shuwei Shao", "outlet": "US District Court SDNY (via Justice Department)", "url": "justice.gov/sites/default/files/2026-12/shao_indictment.pdf", "date": "2026-12-08", "tier": 1, "archive_url": "", "retrieved": "2026-12-09", "paywalled": false},
+    {"key": "BIS", "title": "Department of Commerce Revises License Review Policy for Semiconductors Exported to China", "outlet": "Bureau of Industry and Security", "url": "https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china", "date": "2026-01-13", "tier": 1, "archive_url": "", "retrieved": "2026-12-09", "paywalled": false},
+    {"key": "CNBC7", "title": "Nvidia general counsel Tim Teter (Dan Mangan)", "outlet": "CNBC", "url": "https://www.cnbc.com/2026/12/07/nvidia-tim-teter-congress-jensen-huang.html", "date": "2026-12-07", "tier": 2, "archive_url": "", "retrieved": "2026-12-09", "paywalled": false},
+    {"key": "CBS6", "title": "Justice Department investigation of Alice Huang, foreign agent violations", "outlet": "CBS News", "url": "https://www.cbsnews.com/news/alice-huang-justice-department-investigation-foreign-agent-violations-nvidia/", "date": "2026-12-06", "tier": 2, "archive_url": "", "retrieved": "2026-12-09", "paywalled": false},
+    {"key": "AKIN", "title": "BIS interim final rule on remote access (client alert)", "outlet": "Akin Gump", "url": "PDF saved locally", "date": "2026-11-20", "tier": 2, "archive_url": "", "retrieved": "2026-12-09", "paywalled": false}
+  ],
+  "facts": [
+    {"id": "f1", "text": "Superseding indictment unsealed 8 Dec 2026 in the Southern District of New York adds Shuwei 'Sam' Shao to a case against Yih-Shyan Liaw and Ruei-Tsang Chang; three counts: conspiracy to violate the Export Control Reform Act, to smuggle, to defraud the US. These are allegations.", "label": "fact", "sources": ["IND2"], "date": "2026-12-08", "confidence": "high"},
+    {"id": "f2", "text": "Nvidia is not a defendant and is not accused in either indictment; Attorney General Blanche said on 6 Dec prosecutors have no evidence to charge the Nvidia CEO or anyone else at the chipmaker.", "label": "fact", "sources": ["IND1", "IND2", "CBS6"], "date": "2026-12-06", "confidence": "high"},
+    {"id": "f3", "text": "The March indictment alleges at least about $2.5 billion of servers with Nvidia chips were sold to a Southeast Asian pass-through firm ('Company-1') since 2024, with dummy servers used to pass audits.", "label": "allegation", "sources": ["IND1"], "date": "2026-03-17", "confidence": "high"},
+    {"id": "f4", "text": "The superseding indictment says Super Micro put Megaspeed on a compliance hold in Feb 2025 and Nvidia put Megaspeed on a no-sell list in or about June 2025.", "label": "allegation", "sources": ["IND2"], "date": "2025-06-01", "confidence": "high"},
+    {"id": "f5", "text": "BIS (13 Jan 2026): licences for Nvidia H200, AMD MI325X and similar chips to China reviewed case by case with three conditions; follows Trump's 8 Dec 2025 announcement.", "label": "fact", "sources": ["BIS"], "date": "2026-01-13", "confidence": "high"},
+    {"id": "f6", "text": "BIS remote-access rule (released 16 Nov, effective 19 Nov 2026) adds licence requirements for Indonesia, Malaysia, Singapore, Thailand and Brazil and an end-use control on remote compute for China-headquartered firms; comments due 19 Jan 2027.", "label": "fact", "sources": ["AKIN"], "date": "2026-11-19", "confidence": "medium"},
+    {"id": "f7", "text": "Conglomerate-1 (the alleged Megaspeed anchor customer) was added to the Department of War's list of Chinese military companies in June 2026 and is challenging it in court.", "label": "fact", "sources": ["IND2"], "date": "2026-06-01", "confidence": "high"},
+    {"id": "f8", "text": "FBI is examining whether Alice Huang violated the foreign-agent law; she has not been charged.", "label": "unverified", "sources": ["CBS6"], "date": "2026-12-06", "confidence": "medium"}
+  ],
+  "quotes": [
+    {"id": "q1", "speaker": "Jensen Huang", "role": "Nvidia chief executive", "text": "I didn't know until later, quite a bit later, in fact.", "date": "2026-12-01", "source": "CNBC7", "context": "House closed-door interview, on when he learned Nvidia blocked Megaspeed sales"},
+    {"id": "q2", "speaker": "Tim Teter", "role": "Nvidia general counsel", "text": "I told him that we should do it, and he accepted it.", "date": "2026-12-02", "source": "CNBC7", "context": "House closed-door interview, on telling Huang about the October 2025 block"},
+    {"id": "q3", "speaker": "Todd Blanche", "role": "US Attorney General", "text": "no evidence to charge the Nvidia CEO or anyone else at the chipmaker", "date": "2026-12-06", "source": "CBS6", "context": "Face the Nation (paraphrase marks per CBS)"},
+    {"id": "q4", "speaker": "Reps. Brian Mast and John Moolenaar", "role": "House committee leaders", "text": "his explanations left us with more questions on how Jensen Huang was running his company", "date": "2026-12-07", "source": "CNBC7", "context": "statement on Teter's testimony"}
+  ],
+  "numbers": [
+    {"id": "n1", "text": "Servers sold to Company-1 since 2024 (allegation)", "value": 2.5, "unit": "billion USD (at least, approximately)", "date": "2026-03-17", "source": "IND1", "forecast": false},
+    {"id": "n2", "text": "Servers diverted late Apr to mid-May 2025 (allegation)", "value": 510, "unit": "million USD (approximately)", "date": "2026-03-17", "source": "IND1", "forecast": false},
+    {"id": "n3", "text": "Huang 'I do not recall' count in the transcript (CNBC tally)", "value": 140, "unit": "times (about)", "date": "2026-12-05", "source": "CNBC7", "forecast": false}
+  ],
+  "timeline": [
+    {"date": "2022-10", "text": "First US licence requirements on advanced chips to China", "source": "IND1"},
+    {"date": "2025-02", "text": "Super Micro places Megaspeed on compliance hold", "source": "IND2"},
+    {"date": "2025-06", "text": "Nvidia puts Megaspeed on no-sell list", "source": "IND2"},
+    {"date": "2025-12-08", "text": "Trump announces H200 sales to China", "source": "BIS"},
+    {"date": "2026-01-13", "text": "BIS case-by-case H200 licence rule", "source": "BIS"},
+    {"date": "2026-03-17", "text": "First indictment (Liaw, Chang, Sun)", "source": "IND1"},
+    {"date": "2026-12-01", "text": "Huang House interview (closed)", "source": "CNBC7"},
+    {"date": "2026-12-02", "text": "Teter House interview (closed)", "source": "CNBC7"},
+    {"date": "2026-12-08", "text": "Superseding indictment adds Shao", "source": "IND2"},
+    {"date": "2026-12-10", "text": "Huang House Intelligence classified briefing (scheduled)", "source": "CNBC7"},
+    {"date": "2026-12-17", "text": "Lutnick public hearing (scheduled)", "source": "CBS6"}
+  ],
+  "precedents": [
+    {"what": "Earlier chip-smuggling arrests (news link in Mar 2025 messages; DOJ release Aug 2025)", "when": "2025", "outcome": "named in the indictments as prompts for the defendants' worry", "source": "IND1"}
+  ],
+  "counterarguments": [
+    {"text": "Huang and Nvidia say Nvidia followed export law and found no evidence Megaspeed diverted chips; Megaspeed denies wrongdoing and says Shao was never an employee.", "source": "CNBC7"}
+  ],
+  "open_questions": [
+    "No-sell date: June 2025 (indictment) vs Teter's October 2025 order: separate actions?",
+    "NYT 9 Nov claim about the Commerce probe halted after a general-counsel email: not found",
+    "10-Q China revenue and risk-factor text not read",
+    "Federal Register dates for the Jan 2026 and Nov 2026 rules",
+    "Outcome of the 10 Dec classified briefing; 17 Dec Lutnick hearing"
+  ],
+  "corrections": [
+    "Feb 2025 hold was by Super Micro, not Nvidia",
+    "Alice Huang foreign-agent story is CBS 6 Dec, not 29 Nov; Teter session was 2 Dec",
+    "$2.5 billion went to Company-1, not Megaspeed",
+    "Sun is not named in the 8 Dec indictment"
+  ]
+}

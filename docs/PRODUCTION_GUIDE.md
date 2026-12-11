@@ -172,7 +172,7 @@ Never insert a narrated shot into a script whose voices exist: the files are num
 - `--vertical-only` renders just the 9:16 version, in about half the time.
 - Voice choice: read `docs/PREFERENCES.md` and `docs/VOICE.md` first.
 - Licensed photos and clips: `essay/media-kit.cjs` (`docs/MEDIA.md`).
-- The host series "Kuina's Neighbourhood" uses style `pop`. Documentary essays without the host (es02) use realistic Blender.
+- Documentary essays without the host (es02) use realistic Blender.
 
 Two kinds of picture change, which can be used together:
 
@@ -357,3 +357,13 @@ Rules in `INDEX.md` (music from the orchestra, the v_me house, the host) were wr
 - Host files stay private; this repo is public.
 
 **First milestone:** stage 1 with four buttons (check, timing, animate, assemble) for one project, plus the queue.
+
+## Render speed (laptop, 2 GB card): measured 9 Dec 2026
+`animate.py` runs `essay/blender/lib/optimize.py` on every picture: static batching (everything that never moves is joined),
+level of detail for dense unseen meshes, set textures at 512 (host, cards, screens and icons stay full), cheaper shadow, ray and
+GI resolution, and 8 samples for finals. Measured per drawing, before and after: studio loft 12 s to 2.5 s, exterior 6.5 s to
+2.1 s, story wall 4.5 s to 1.4 s, simple scenes 2.1 s to 1.1 s, with no visible difference at phone size.
+Rules that keep it fast: the card's memory is the limit (watch `nvidia-smi`, stay under 1.9 GB); more samples cost linearly;
+a cropped render does not help (the cost is geometry, not pixels). When an action moves something, move the object or hide it:
+`merge_static` finds moving things by playing the picture first.
+

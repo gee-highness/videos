@@ -1,0 +1,689 @@
+{
+ "pack": "vme-studio/1",
+ "project": {
+  "id": "pack-demo",
+  "format": "short"
+ },
+ "meta": {
+  "title": "This Week: Five Stories You Can't Ignore",
+  "style": "pop-news",
+  "voice": "en-US-BrianMultilingualNeural",
+  "rate": "+15%",
+  "pitch": "-2Hz",
+  "music": "tension",
+  "limit": "90",
+  "chapter_cards": "off",
+  "tags": "TheTrajectory News Nvidia AI Israel Shutdown Iran Teaser",
+  "status": "draft v2 (9 Dec 2026), POST LATE THURSDAY 10 Dec after the Israel vote; fill the lines in variants.md first (Israel result, Fed, funding votes); research in research.md and ../lv01/research-*.md",
+  "sources": "research.md"
+ },
+ "shots": [
+  {
+   "chapter": "The hook",
+   "picture": "the host at the news desk, the video wall behind showing the Nvidia chip card: did they reach China",
+   "move": "in",
+   "text": "Did billions of dollars of Nvidia servers end up in China?",
+   "music": {
+    "mood": "tension",
+    "why": "low held pulse: something went missing"
+   },
+   "beats": [
+    "billions",
+    "China"
+   ],
+   "pause": 0.3,
+   "scene": {
+    "zone": "desk",
+    "screen": "wall_chip",
+    "move": {
+     "push": 0.07,
+     "shake": 0.2
+    }
+   }
+  },
+  {
+   "picture": "the story wall, the indictment card and a new name card pinned on the board",
+   "move": "in",
+   "text": "Prosecutors say some did, and this week they charged a Chinese businessman, Sam Shao.",
+   "beats": [
+    "Prosecutors",
+    "Sam Shao"
+   ],
+   "scene": {
+    "zone": "board",
+    "items": [
+     "p_court",
+     "indictment",
+     "shao"
+    ]
+   }
+  },
+  {
+   "picture": "the story wall, the buyer company card with a denies stamp pinned on the board",
+   "move": "in",
+   "text": "The company that got the servers says he never worked for it.",
+   "beats": [
+    "never worked"
+   ],
+   "scene": {
+    "zone": "board",
+    "items": [
+     "p_servers",
+     "indictment",
+     "megaspeed"
+    ]
+   }
+  },
+  {
+   "picture": "the host at the news desk, the video wall showing 12 hours behind closed doors",
+   "move": "in",
+   "text": "Nvidia's boss spent twelve hours behind closed doors with Congress.",
+   "beats": [
+    "twelve hours"
+   ],
+   "scene": {
+    "zone": "desk",
+    "screen": "wall_12h",
+    "explain": 0.7
+   }
+  },
+  {
+   "picture": "the story wall, a tally card of I don't recall answers beside the not charged card",
+   "move": "in",
+   "text": "He answered \"I don't know\" or \"I don't recall\" over two hundred and fifty times, lawmakers say. Nvidia isn't charged.",
+   "beats": [
+    "two hundred and fifty times",
+    "isn't charged"
+   ],
+   "scene": {
+    "zone": "board",
+    "items": [
+     "p_nvidiahq",
+     "recall",
+     "notcharged"
+    ]
+   }
+  },
+  {
+   "picture": "the host in the lounge chair, listening, the second voice off camera",
+   "move": "in",
+   "text": "Okay. What else happened this week?",
+   "say": {
+    "voice": "en-US-EmmaMultilingualNeural",
+    "rate": "+34%",
+    "pitch": "+1Hz"
+   },
+   "scene": {
+    "zone": "lounge",
+    "listen": true
+   }
+  },
+  {
+   "chapter": "The week",
+   "picture": "the host at the news desk, the video wall showing the Anthropic six-week delay",
+   "move": "in",
+   "text": "An AI lab, Anthropic, is delaying its next model by at least six weeks.",
+   "music": {
+    "mood": "wonder",
+    "why": "cool shimmer: a speed limit"
+   },
+   "beats": [
+    "Anthropic",
+    "six weeks"
+   ],
+   "scene": {
+    "zone": "desk",
+    "screen": "wall_anthropic"
+   }
+  },
+  {
+   "picture": "the story wall, the proposed-law card and the fourteen-day card pinned on the board",
+   "move": "in",
+   "text": "Its boss wants a law making labs wait before AI builds its successors.",
+   "beats": [
+    "law"
+   ],
+   "scene": {
+    "zone": "board",
+    "items": [
+     "p_capitol",
+     "twoweek",
+     "law"
+    ]
+   }
+  },
+  {
+   "picture": "the story wall, the Eisenkot versus Netanyahu card pinned on the board",
+   "move": "in",
+   "text": "In Israel, a former army chief, Gadi Eisenkot, set out to replace Netanyahu.",
+   "music": {
+    "mood": "tension",
+    "why": "low held pulse: a vote"
+   },
+   "beats": [
+    "Eisenkot",
+    "Netanyahu"
+   ],
+   "scene": {
+    "zone": "board",
+    "items": [
+     "p_knesset",
+     "eisen"
+    ]
+   }
+  },
+  {
+   "picture": "the news desk, the video wall showing what the Knesset vote needs",
+   "move": "in",
+   "text": "His government doesn't have a majority of its own, so parliament voted on it Thursday.",
+   "scene": {
+    "zone": "desk",
+    "screen": "wall_israel",
+    "host": false
+   }
+  },
+  {
+   "picture": "the story wall, the midnight Friday funding clock card on the board",
+   "move": "in",
+   "text": "In Washington, the government runs out of money at midnight Friday.",
+   "music": {
+    "mood": "tension",
+    "why": "low held pulse: a deadline"
+   },
+   "beats": [
+    "midnight"
+   ],
+   "scene": {
+    "zone": "board",
+    "items": [
+     "p_capitol",
+     "clock"
+    ]
+   }
+  },
+  {
+   "picture": "the news desk, the video wall showing the troops threat",
+   "move": "in",
+   "text": "The president says a shutdown would force him to move troops.",
+   "beats": [
+    "troops"
+   ],
+   "scene": {
+    "zone": "desk",
+    "screen": "wall_troops",
+    "host": false
+   }
+  },
+  {
+   "picture": "the story wall, a Riyadh tower card and a tanker fire card pinned on the board",
+   "move": "in",
+   "text": "That's tied to the Iran war. A Houthi strike hit a Saudi skyscraper, and a tanker caught fire near Hormuz.",
+   "beats": [
+    "Saudi",
+    "tanker"
+   ],
+   "scene": {
+    "zone": "board",
+    "items": [
+     "p_riyadh",
+     "riyadh",
+     "tanker"
+    ]
+   }
+  },
+  {
+   "picture": "the news desk, the video wall showing the oil price card",
+   "move": "in",
+   "text": "Oil sits near ninety dollars a barrel.",
+   "beats": [
+    "ninety dollars"
+   ],
+   "pause": 1.2,
+   "scene": {
+    "zone": "desk",
+    "screen": "wall_oil",
+    "host": false
+   }
+  },
+  {
+   "chapter": "The question",
+   "picture": "the host at the window inside the loft, a credited photo of the Federal Reserve pinned on the wall beside it",
+   "move": "in",
+   "text": "And the Fed made its call on rates. So which of these changes your year? Full breakdown, Sunday.",
+   "music": {
+    "mood": "wonder",
+    "why": "the hum returns, a loose end"
+   },
+   "beats": [
+    "Fed"
+   ],
+   "pause": 0.3,
+   "scene": {
+    "zone": "window",
+    "print": "p_fed",
+    "lens": 60,
+    "wave": true
+   }
+  }
+ ],
+ "cards": {
+  "wall_chip": {
+   "kind": "screen",
+   "photo": "nvidia-gpu-2.jpg",
+   "lines": [
+    {
+     "text": "NVIDIA B200 · H200",
+     "size": 1.3
+    },
+    {
+     "text": "ABOUT $2.5 BILLION OF SERVERS",
+     "color": "amber",
+     "size": 0.8
+    },
+    {
+     "text": "ALLEGED, SDNY",
+     "size": 0.7
+    },
+    {
+     "text": "DID THEY REACH CHINA?",
+     "color": "coral",
+     "size": 1.3
+    }
+   ]
+  },
+  "wall_12h": {
+   "kind": "screen",
+   "photo": "capitol-2.jpg",
+   "lines": [
+    {
+     "text": "12 HOURS",
+     "size": 2.4
+    },
+    {
+     "text": "CLOSED DOORS · HOUSE COMMITTEES",
+     "color": "amber",
+     "size": 0.7
+    },
+    {
+     "text": "1 DECEMBER 2026",
+     "size": 0.8
+    }
+   ]
+  },
+  "wall_anthropic": {
+   "kind": "screen",
+   "photo": "servers-2.jpg",
+   "lines": [
+    {
+     "text": "ANTHROPIC",
+     "size": 1.4
+    },
+    {
+     "text": "NEXT MODEL DELAYED",
+     "color": "amber"
+    },
+    {
+     "text": "AT LEAST 6 WEEKS",
+     "color": "coral",
+     "size": 1.3
+    },
+    {
+     "text": "NOVEMBER TO JANUARY",
+     "size": 0.6
+    }
+   ]
+  },
+  "wall_israel": {
+   "kind": "screen",
+   "photo": "knesset-2.jpg",
+   "lines": [
+    {
+     "text": "ISRAEL: KNESSET VOTE",
+     "size": 1.1
+    },
+    {
+     "text": "THURSDAY 10 DECEMBER",
+     "color": "amber",
+     "size": 0.8
+    },
+    {
+     "text": "A MINORITY GOVERNMENT NEEDS",
+     "size": 0.65
+    },
+    {
+     "text": "MORE YES THAN NO",
+     "color": "coral",
+     "size": 1.2
+    },
+    {
+     "text": "NOT 61",
+     "size": 0.7
+    }
+   ]
+  },
+  "wall_troops": {
+   "kind": "screen",
+   "photo": "capitol-1.jpg",
+   "lines": [
+    {
+     "text": "FUNDING DEADLINE",
+     "size": 1.1
+    },
+    {
+     "text": "MIDNIGHT FRIDAY 11 DEC",
+     "color": "amber",
+     "size": 0.8
+    },
+    {
+     "text": "TRUMP, 7 DEC (CLAIM):",
+     "size": 0.65
+    },
+    {
+     "text": "FORCED TO MOVE OUR TROOPS",
+     "color": "coral",
+     "size": 0.8
+    }
+   ]
+  },
+  "wall_oil": {
+   "kind": "screen",
+   "photo": "oil-pump-1.jpg",
+   "lines": [
+    {
+     "text": "OIL, 9 DECEMBER",
+     "size": 0.9
+    },
+    {
+     "text": "BRENT ABOUT $90",
+     "color": "amber",
+     "size": 1.5
+    },
+    {
+     "text": "WTI ABOUT $82",
+     "size": 1.2
+    },
+    {
+     "text": "PER BARREL",
+     "size": 0.6
+    }
+   ]
+  },
+  "indictment": {
+   "kind": "card",
+   "paper": "cream",
+   "frame": "ink",
+   "lines": [
+    {
+     "text": "US v. LIAW, CHANG, SHAO"
+    },
+    {
+     "text": "SDNY · 8 DEC 2026",
+     "color": "red"
+    },
+    {
+     "text": "ALLEGED: $2.5BN OF SERVERS",
+     "size": 0.7
+    }
+   ]
+  },
+  "shao": {
+   "kind": "card",
+   "paper": "yellow",
+   "lines": [
+    {
+     "text": "SHUWEI 'SAM' SHAO"
+    },
+    {
+     "text": "CHARGED · 8 DEC",
+     "color": "red",
+     "size": 1.1
+    },
+    {
+     "text": "BELIEVED IN CHINA",
+     "size": 0.7
+    }
+   ]
+  },
+  "megaspeed": {
+   "kind": "card",
+   "paper": "blue",
+   "frame": "red",
+   "lines": [
+    {
+     "text": "MEGASPEED",
+     "size": 1.4
+    },
+    {
+     "text": "SAYS: NEVER AN EMPLOYEE",
+     "color": "blue",
+     "size": 0.6
+    },
+    {
+     "text": "DENIES",
+     "color": "red",
+     "size": 1.2
+    }
+   ]
+  },
+  "notcharged": {
+   "kind": "card",
+   "paper": "green",
+   "lines": [
+    {
+     "text": "NVIDIA",
+     "size": 1.2
+    },
+    {
+     "text": "NOT CHARGED",
+     "color": "red",
+     "size": 1.1
+    }
+   ]
+  },
+  "recall": {
+   "kind": "card",
+   "lines": [
+    {
+     "text": "'I DON'T RECALL'"
+    },
+    {
+     "text": "'I DON'T KNOW'"
+    },
+    {
+     "text": "250+ TIMES, LAWMAKERS SAY",
+     "color": "red",
+     "size": 0.6
+    }
+   ]
+  },
+  "law": {
+   "kind": "card",
+   "paper": "blue",
+   "lines": [
+    {
+     "text": "PROPOSED LAW"
+    },
+    {
+     "text": "WAIT 60 TO 90 DAYS",
+     "color": "red",
+     "size": 0.9
+    }
+   ]
+  },
+  "twoweek": {
+   "kind": "card",
+   "paper": "yellow",
+   "lines": [
+    {
+     "text": "ANTHROPIC'S OWN WAIT",
+     "size": 0.8
+    },
+    {
+     "text": "14 DAYS",
+     "color": "red",
+     "size": 1.8
+    }
+   ]
+  },
+  "eisen": {
+   "kind": "card",
+   "paper": "cream",
+   "frame": "ink",
+   "lines": [
+    {
+     "text": "EISENKOT",
+     "size": 1.3
+    },
+    {
+     "text": "vs",
+     "color": "red",
+     "size": 0.7
+    },
+    {
+     "text": "NETANYAHU",
+     "size": 1.1
+    }
+   ]
+  },
+  "clock": {
+   "kind": "card",
+   "paper": "yellow",
+   "lines": [
+    {
+     "text": "FUNDING ENDS"
+    },
+    {
+     "text": "MIDNIGHT",
+     "color": "red",
+     "size": 1.6
+    },
+    {
+     "text": "FRIDAY 11 DEC",
+     "size": 0.7
+    }
+   ]
+  },
+  "riyadh": {
+   "kind": "card",
+   "paper": "cream",
+   "lines": [
+    {
+     "text": "RIYADH TOWER HIT"
+    },
+    {
+     "text": "13 INJURED",
+     "color": "red",
+     "size": 1.3
+    }
+   ]
+  },
+  "tanker": {
+   "kind": "card",
+   "lines": [
+    {
+     "text": "TANKER FIRE",
+     "color": "red",
+     "size": 1.2
+    },
+    {
+     "text": "NEAR HORMUZ · 7 DEC",
+     "size": 0.8
+    }
+   ]
+  },
+  "p_court": {
+   "kind": "photo",
+   "photo": "sdny-court-2.jpg",
+   "credit": "Federal court, NYC. ajay_suresh, CC BY 4.0"
+  },
+  "p_servers": {
+   "kind": "photo",
+   "photo": "servers-2.jpg",
+   "credit": "Server racks. PiDatacenters, CC BY-SA 4.0"
+  },
+  "p_nvidiahq": {
+   "kind": "photo",
+   "photo": "nvidia-hq-1.jpg",
+   "credit": "Nvidia HQ. Daniel J. Prostak, CC BY-SA 4.0"
+  },
+  "p_knesset": {
+   "kind": "photo",
+   "photo": "knesset-1.jpg",
+   "credit": "The Knesset. Clema12, CC BY-SA 4.0"
+  },
+  "p_capitol": {
+   "kind": "photo",
+   "photo": "capitol-2.jpg",
+   "credit": "US Capitol. Martin Falbisoner, CC BY-SA 3.0"
+  },
+  "p_riyadh": {
+   "kind": "photo",
+   "photo": "kingdom-centre-1.jpg",
+   "credit": "Riyadh skyline. B.alotaby, CC BY-SA 4.0"
+  },
+  "p_fed": {
+   "kind": "photo",
+   "photo": "eccles-1.jpg",
+   "credit": "The Federal Reserve. Public domain"
+  }
+ },
+ "media": [
+  {
+   "name": "nvidia-gpu",
+   "search": "Nvidia H100 GPU",
+   "count": 2
+  },
+  {
+   "name": "capitol",
+   "search": "United States Capitol building",
+   "count": 2
+  },
+  {
+   "name": "servers",
+   "search": "data center server racks",
+   "count": 2
+  },
+  {
+   "name": "knesset",
+   "search": "Knesset building Jerusalem",
+   "count": 2
+  },
+  {
+   "name": "oil-pump",
+   "search": "oil pumpjack",
+   "count": 2
+  },
+  {
+   "name": "sdny-court",
+   "search": "Daniel Patrick Moynihan United States Courthouse",
+   "count": 2
+  },
+  {
+   "name": "nvidia-hq",
+   "search": "Nvidia Endeavor headquarters",
+   "count": 2
+  },
+  {
+   "name": "kingdom-centre",
+   "search": "Kingdom Centre Riyadh",
+   "count": 2
+  },
+  {
+   "name": "eccles",
+   "search": "Eccles Federal Reserve Board Building",
+   "count": 2
+  }
+ ],
+ "research": "# s-26-12-10 research (read 9 Dec 2026 evening)\nLabels: FACT / CLAIM / REPORTED / UNVERIFIED. Sources at the end. Not read: Bloomberg, The Hill, Axios (403); DOJ filing; Fed statement (404 at publication time).\n\n## Script line -> evidence\n| Line | Label | Evidence |\n|---|---|---|\n| \"Did billions of dollars of Nvidia servers end up in China?\" | question | indictment alleges about $2.5bn of server equipment incl. B200/H200 GPUs, bought to resell to Megaspeed in violation of export controls [TC] [IND2] |\n| Prosecutors charged Sam Shao this week | FACT (charge) / ALLEGATION | SDNY superseding indictment unsealed 8 Dec: Shuwei \"Sam\" Shao, Yih-Shyan \"Wally\" Liaw, Ruei-Tsang \"Steven\" Chang; Export Control Reform Act, conspiracy to smuggle, conspiracy to defraud the US; Shao believed in China [TC] [YF] |\n| \"The company that got the servers says he never worked for it\" | CLAIM (Megaspeed, Wed 9 Dec) | Shao \"is not and has never been an employee\", never authorised to act for it; it reserves rights and is investigating [CNBC9] |\n| (cut for length) NYT: Megaspeed executives had contact with China's Ministry of State Security | REPORTED | officials cautioned no evidence yet that Chinese intelligence set Megaspeed up as a front [CNBC9] [YF]; keep for the long video |\n| 12 hours behind closed doors | FACT | closed House interview 1 Dec, about 12 hours [CBS] |\n| \"I don't know\"/\"I don't recall\" over 250 times | CLAIM (Mast and Moolenaar, joint statement 4 Dec) | \"more than 250 times\" [CBS]. Bloomberg's \"260\" not confirmed: do not use |\n| Nvidia isn't charged | FACT | no company or executive charged [TC] |\n| (cut) Nvidia: \"We are cooperating with the U.S. government and law enforcement to aid its work on this matter.\" | CLAIM (Nvidia) | [TC] |\n| (long video) Moolenaar: \"I don't find that believable, quite frankly.\" | CLAIM | on the no-sell-list explanation [CBS] |\n| Anthropic delays next model at least six weeks | CLAIM (Amodei, 30 Nov) | \"delayed the pretraining of our next model by at least six weeks\" [YF-AI]; reason not a safety or security incident [GIZ] |\n| Wants a law making labs wait before AI builds successors | REPORTED | proposes 60-90 days in law; Anthropic's own wait is 14 days [TC] |\n| Israel: Eisenkot set out to replace Netanyahu; no majority of his own; parliament vote Thursday | FACT | 47 of 120 committed vs 46 against, rest unclear; simple majority of votes cast needed; vote moved from 2 pm to 3:30 pm Thursday by the Arrangements Committee (Times of Israel liveblog) [REUTERS] [ToI] [AJ9]. RESULT: fill from variants.md |\n| US funding runs out at midnight Friday | REPORTED | statute \"through December 11\"; CBS says expires 12 a.m. 12 Dec [CBS-YF]. House CR to 19 March (Cole text 8 Dec), Senate wants a bigger package with Iran-war money, NDAA, farm bill; Senate procedural vote postponed 7 Dec; House vote planned Wed 9 Dec under suspension (two-thirds). Results unread |\n| President says a shutdown would force him to move troops | CLAIM (Trump, Truth Social, 7 Dec) | \"forced to move our Troops\"; \"will not be in a position to give any further Foreign Aid\" [GOVEXEC]. REPORTED (CBS): Hegseth preparing to halt Ukraine support and withdraw from Europe, from a document CBS says it saw; unverified by me (my earlier \"not found\" is superseded) |\n| Houthi strike hit a Saudi skyscraper | REPORTED | Riyadh Kingdom Tower, 13 injured (7 Saudi, 6 foreign), Saudi Civil Defense via CNBC; Houthis told residents to evacuate (CLAIM Yahya Saree); date 8 or 9 Dec conflicts [GULFNEWS] [GOTRADE] |\n| A tanker caught fire near Hormuz | FACT (UKMTO) | Mon 7 Dec 20:32 UAE time, LNG tanker hit by unidentified projectile about 9 nm NE of Khasab, Oman, fire, crew safe; Qatar says it was the Nakilat tanker Umm Slal in an \"Iranian attack\" (CLAIM) [GULFNEWS] |\n| Oil near ninety dollars | REPORTED | Brent about $90.8, WTI about $82.3 on 9 Dec; Tue 8 Dec settle Brent $90.75 [GOTRADE] |\n| The Fed made its call on rates | FACT (event) | decision 2 pm ET Wed 9 Dec; expected quarter-point rise to 4.00-4.25%, unanimous in the CNBC survey; OUTCOME not published in anything readable [CNBC-FED] |\n\n## More for the long video (not in the teaser)\n- Treasury, 8 Dec: Operation Economic Outcast; CLAIM (Bessent) \"a reckoning, a reckoning for those who thought themselves beyond its reach\"; Iran GDP down 25% in the year to March (his claim). Locations of the designated network conflict between sources.\n- Iran: 9 Dec national holiday, flu and fuel (CLAIM, spokeswoman Mohajerani). Vance 7 Dec: threat near Hormuz does not warrant major combat operations. A US fighter jet lost 5 Dec was mistakenly targeted by a US aircraft, pilot rescued (REPORTED, preliminary).\n- Huang: closed House Intelligence briefing Thu 10 Dec on Alice Huang and export controls (FACT as reported); Huang admitted sex with Alice Huang \"three to four times\" (CBS); Rubio spring memo (REPORTED); NVDA down about 31% this year, eased 1% on 8 Dec (REPORTED); Mast and Moolenaar: \"Congress must act to pass export control legislation before the end of the year.\"\n- Democrats on the war: Duckworth amendment; Kaine says Republicans and White House showed \"an openness\" to barring offensive Iran funding; DeLauro: House bill \"does not bar funding for the Iran war.\"\n- Judicial selection: Eisenkot's camp voted to cancel Netanyahu-era judge-panel changes (Reuters). UTJ deal includes draft exemptions; two UTJ MKs did not join.\n\n## Corrections to earlier lv01 notes\n- \"260\" don't-know count: it is \"more than 250\" (Mast and Moolenaar).\n- Shao: Liaw and Chang were charged earlier (March); Shao is the new defendant.\n- Hegseth/Ukraine: reported by CBS from a document, so not dropped; keep as REPORTED.\n\n## Re-check before posting (Thursday night)\n1. Israel result and tally (variants.md). 2. Fed result. 3. House and Senate funding votes. 4. Huang briefing outcome. 5. Whether Brent/WTI changed.\n\n## Sources\n[TC] techcrunch.com/2026/12/08/us-charges-three-men...; [CNBC9] cnbc.com/2026/12/09/megaspeed-nvidia-china-spy-chip-diversion.html; [YF] finance.yahoo.com/technology/ai/articles/us-department-justice-reportedly-alleges...; [CBS] cbsnews.com/news/jensen-huang-transcript-release/; [IND2] superseding indictment (read earlier, ../lv01/research-nvidia.md); [YF-AI] finance.yahoo.com Anthropic delays training; [GIZ] gizmodo.com Anthropic delays...; [REUTERS] timeslive.co.za 2026-12-09 knesset-set-to-hold-confidence-vote...; [ToI] timesofisrael.com with-hours-to-spare...; [AJ9] aljazeera.com 2026/12/9...; [CBS-YF] yahoo.com house-unveils-bill-avoid-shutdown; [GOVEXEC] govexec.com 2026/12 federal-workers-face-risk-government-shutdown...; [GULFNEWS] gulfnews.com ...us-unveils-new-sanctions-on-iran-houthis-attack-saudi-gas-station; [GOTRADE] heygotrade.com oil-price-rises-houthi-drone...; [CNBC-FED] cnbc.com/2026/12/09/fed-rate-decision-december-2026-live-updates.html\n\n## Conflicts and blocked sources: resolved (9 Dec evening)\n- **Vote time:** 3:30 pm Israel time Thursday 10 Dec. FACT: Times of Israel liveblog 9 Dec, 5:12 pm: the Arrangements Committee moved the vote \"originally scheduled for 2 p.m.\" to 3:30 pm. Al Jazeera's 2 pm is the superseded Speaker's letter. Knesset's own page unreadable. Script says only \"Thursday\".\n- **Seats:** 47 committed to Eisenkot, 46 for Netanyahu's bloc, rest unclear; with UTJ's 7, JTA expects 51 to 54 Jewish-party votes vs 46; two UTJ MKs (Stark, Porush) and Yashar's Elyasaf Peretz may vote no; Tropper's seat passes to Nir Hagbi (expected yes) at 1:17 pm Thursday. Arab parties expected to vote yes or abstain (REPORTED).\n- **Riyadh Kingdom Tower strike:** Wednesday 9 Dec, early (Arab News dated 9 Dec; Al Jazeera 9 Dec). FACT: 13 injured (7 Saudi, 6 residents of six nationalities). REPORTED: coalition's Turki al-Maliki says two ballistic missiles aimed at Riyadh were destroyed; also a cruise missile and two drones. CLAIM (Houthi spokesman Yahya Saree, Tuesday): tower a \"legitimate target\". Alwaleed bin Talal said repairs begin next day. Script line stays \"hit a Saudi skyscraper\".\n- **Shao / Super Micro:** consistent. March 2026 indictment: Liaw, Chang and Ting-Wei \"Willy\" Sun (Sun pleaded guilty). 8 Dec 2026 superseding indictment adds Shao; Liaw = Super Micro co-founder, Chang = general manager of its Taiwan office (per prosecutors, REPORTED); Super Micro statement: \"Megaspeed could not pass Supermicro's compliance process.\" Allegation: dummy servers. Shao worked with Megaspeed to finance procurement and coordinate shipment to China. Custody: reports differ. DOJ release URL: justice.gov/usao-sdny/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china (not read directly).\n- **Funding:** House bill (CR to 19 March) released 8 Dec; vote scheduled Wed 9 Dec; Senate procedural vote Wed on a bigger package; results not found.\n- **Fed:** statement not yet published at fetch time; recheck Thursday.\n- **Still blocked:** Bloomberg, The Hill, Axios, Forbes (403); the AP and Reuters sites refuse automated fetches; Chrome extension not connected. Used syndicated copies (Yahoo, CBS, ToI, Arab News, Al Jazeera) instead.\n",
+ "notes": "Teaser for lv01 (Sunday 13 Dec). Loft only, no real faces: cards, screens, props. Host on screen about a third. Cards are replaced by credited real media (indictment page, headlines) once ingested (docs/MEDIA.md, source order in BROLL_STYLE.md). The Israel line is a stub: replace with the result from variants.md.",
+ "kit": {
+  "caption": "Five stories from this week, in 70 seconds. The full round-up is out Sunday.",
+  "pinned": "Which story should we go deeper on Sunday?",
+  "hashtags": [
+   "TheTrajectory",
+   "News",
+   "Nvidia"
+  ],
+  "cover": "shot 01"
+ }
+}

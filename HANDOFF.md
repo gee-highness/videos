@@ -27,7 +27,7 @@ Local, offline, photorealistic image and video generator with a saved Character 
   2. `vme storyboard <script.vme.json> [--character slug] [--max-shots N]`: reads the script with v_me's cursor timing, makes one draft spec per beat (framing, room, lighting, expression, gesture, spoken line, camera move) in `specs/`, attaches matching room/pose refs, and prints the v_me command that would render reference stills. **It renders nothing.** Check and confirm each spec as usual. Then `vme assemble specs/<name>.storyboard.json` joins the newest picture of each shot into one video with v_me's camera moves and crossfades (MP4 with ffmpeg, else animated WebP).
   3. `vme export <images> --videos <repo> --project <id>`: copies pictures into `projects/<id>/img/` as clean JPEGs (no prompt or names embedded) and appends an "AI-generated pictures" section to `image-credits.md`. It **refuses pictures that contain saved people** unless `--include-people`. It never runs git.
 - **Not done:** no UI for any of this yet (CLI and Claude Code only); `say` length is estimated from word count (v_me measures real audio); motion between keyframes is camera moves and crossfades, not true per-frame avatar pose tracking (that needs v_me's renderer plus Wan/ControlNet, untested); v_me audio is not mixed in.
-- **Confidentiality:** the videos repo is public. The channel host's look, photos and notes are private (`hosts/kuina/` in the private v_me repo). Never put them or a description of her appearance in anything committed.
+- **Confidentiality:** the videos repo is public. Never commit a host's private look, photos or notes.
 
 ## Rules to keep
 - Never start a render the user has not approved; the server requires `confirmed:true` and a matching `spec_hash`.
@@ -83,7 +83,7 @@ Driver scripts used for this are not in the repo (they lived in the session scra
 - `describe.py` + People "Describe from photos": age/gender (insightface genderage) and hair/skin colour (pixels) from the 8 clearest photos; only fills empty fields.
 - Settings engine radios are disabled when the engine can't run (the old "Realistic Vision SD1.5 (CPU)" radio kept getting picked by mistake).
 - Expressions: `Spec.expressions` (Create > Expressions chips) renders one image per expression with the same seed; count follows. The swap keeps the base render's expression, so expressions are set before the swap.
-- `photogen library rescan [slug]` (People > Re-scan photos) re-detects faces in the ORIGINAL photos with insightface and rebuilds crop, quality, angle and fingerprint; backup in `<person>/.backup-before-rescan`. People saved under the demo backend had fixed centre-box fake faces (all 'front 100%'). Ran 2026-12-01 on amara/kuina/kunesha. Angle now comes from detector landmarks (`faces.angle_from_kps`).
+- `photogen library rescan [slug]` (People > Re-scan photos) re-detects faces in the ORIGINAL photos with insightface and rebuilds crop, quality, angle and fingerprint; backup in `<person>/.backup-before-rescan`. People saved under the demo backend had fixed centre-box fake faces (all 'front 100%'). Ran 2026-12-01 on amara/kunesha and others. Angle now comes from detector landmarks (`faces.angle_from_kps`).
 - A failed face swap keeps the unswapped render instead of losing it.
 - Realistic estimate recalibrated (`REALISTIC_SEC_PER_STEP_MP=160`, +90 s when the face swap will run). Measured: 512x640x25 = 47 min while swapping.
 - UI smoke test (headless CDP, 2026-12-01): Create renders, 10 expression chips toggle, no script errors.

@@ -7,9 +7,11 @@
 param([string]$Project = 'es02', [ValidateSet('draft', 'final')][string]$Mode = 'draft', [Parameter(ValueFromRemainingArguments)][string[]]$Ids)
 
 $root = Split-Path (Split-Path $PSScriptRoot)
+if ($Mode -eq 'final' -and -not $env:RENDER_APPROVED) { Write-Host "A final render needs the owner's approval (CLAUDE.md). Approve it in the V-Me Studio queue, or set `$env:RENDER_APPROVED = '1' after the owner says yes in chat, then run again."; exit 1 }
 $blender = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-if (-not $Ids) { $Ids = (Get-Content "$root\projects\$Project\blender\shots.txt" -Raw).Trim() -split '\s+' }
+$pd = if (Test-Path "$root\projects\$Project") { "$root\projects\$Project" } else { "$root\projects\test\$Project" }   # old projects live in projects\test
+if (-not $Ids) { $Ids = (Get-Content "$pd\blender\shots.txt" -Raw).Trim() -split '\s+' }
 
 $failed = @()
 foreach ($id in $Ids) {
